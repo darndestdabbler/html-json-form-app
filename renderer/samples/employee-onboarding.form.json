@@ -1,0 +1,236 @@
+{
+  "formTitle": "Employee Onboarding",
+  "formDescription": "Collect personal, employment, and benefits information for a new hire.",
+  "formVersion": "1.0",
+  "createdBy": "AccessFormJson.Extractor",
+  "createdDate": "2026-04-17T09:40:00Z",
+  "submittedBy": "",
+  "submittedDate": "",
+  "status": "blank",
+  "configuration": {},
+  "sections": [
+    {
+      "sectionId": "welcome",
+      "sectionTitle": "Before You Begin",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "welcome-note",
+          "fieldLabel": "Complete each tab and save your progress at any time.",
+          "fieldType": "label",
+          "helpText": "Welcome Note"
+        }
+      ]
+    },
+    {
+      "sectionId": "onboarding-details",
+      "sectionTitle": "Onboarding Details",
+      "sectionType": "tabbed",
+      "tabs": [
+        {
+          "tabId": "personal-info",
+          "tabTitle": "Personal Info",
+          "fields": [
+            {
+              "fieldId": "first-name",
+              "fieldLabel": "First Name",
+              "fieldType": "text",
+              "required": true,
+              "value": ""
+            },
+            {
+              "fieldId": "last-name",
+              "fieldLabel": "Last Name",
+              "fieldType": "text",
+              "required": true,
+              "value": ""
+            },
+            {
+              "fieldId": "personal-email",
+              "fieldLabel": "Personal Email",
+              "fieldType": "email",
+              "required": true,
+              "value": ""
+            },
+            {
+              "fieldId": "birth-date",
+              "fieldLabel": "Birth Date",
+              "fieldType": "date",
+              "value": ""
+            },
+            {
+              "fieldId": "preferred-contact",
+              "fieldLabel": "Preferred Contact Method",
+              "fieldType": "radio",
+              "value": null,
+              "options": [
+                {
+                  "value": "Email",
+                  "label": "Email"
+                },
+                {
+                  "value": "Phone",
+                  "label": "Phone"
+                },
+                {
+                  "value": "Text",
+                  "label": "Text Message"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "tabId": "employment",
+          "tabTitle": "Employment",
+          "fields": [
+            {
+              "fieldId": "start-date",
+              "fieldLabel": "Start Date",
+              "fieldType": "date",
+              "required": true,
+              "value": ""
+            },
+            {
+              "fieldId": "employment-type",
+              "fieldLabel": "Employment Type",
+              "fieldType": "dropdown",
+              "required": true,
+              "value": "",
+              "options": [
+                {
+                  "value": "FullTime",
+                  "label": "Full Time"
+                },
+                {
+                  "value": "PartTime",
+                  "label": "Part Time"
+                },
+                {
+                  "value": "Contract",
+                  "label": "Contract"
+                }
+              ]
+            },
+            {
+              "fieldId": "department-choice",
+              "fieldLabel": "Department",
+              "fieldType": "dropdown",
+              "value": "",
+              "options": [
+                {
+                  "value": "Engineering",
+                  "label": "Engineering"
+                },
+                {
+                  "value": "HumanResources",
+                  "label": "Human Resources"
+                },
+                {
+                  "value": "Marketing",
+                  "label": "Marketing"
+                }
+              ]
+            },
+            {
+              "fieldId": "work-location",
+              "fieldLabel": "Work Location",
+              "fieldType": "radio",
+              "value": null,
+              "options": [
+                {
+                  "value": "Onsite",
+                  "label": "On-site"
+                },
+                {
+                  "value": "Hybrid",
+                  "label": "Hybrid"
+                },
+                {
+                  "value": "Remote",
+                  "label": "Remote"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "tabId": "benefits",
+          "tabTitle": "Benefits",
+          "fields": [
+            {
+              "fieldId": "medical-plan",
+              "fieldLabel": "Medical Plan",
+              "fieldType": "radio",
+              "value": null,
+              "options": [
+                {
+                  "value": "Standard",
+                  "label": "Standard"
+                },
+                {
+                  "value": "Premium",
+                  "label": "Premium"
+                },
+                {
+                  "value": "Waive",
+                  "label": "Waive Coverage"
+                }
+              ]
+            },
+            {
+              "fieldId": "retirement-enrollment",
+              "fieldLabel": "Enroll in 401(k)",
+              "fieldType": "checkbox",
+              "value": false
+            },
+            {
+              "fieldId": "wellness-programs",
+              "fieldLabel": "Wellness Programs",
+              "fieldType": "checkbox-group",
+              "value": [],
+              "options": [
+                {
+                  "value": "GymReimbursement",
+                  "label": "Gym Reimbursement"
+                },
+                {
+                  "value": "TransitBenefit",
+                  "label": "Transit Benefit"
+                },
+                {
+                  "value": "MeditationApp",
+                  "label": "Meditation App"
+                }
+              ]
+            },
+            {
+              "fieldId": "tshirt-size",
+              "fieldLabel": "T-Shirt Size",
+              "fieldType": "dropdown",
+              "value": "",
+              "options": [
+                {
+                  "value": "S",
+                  "label": "Small"
+                },
+                {
+                  "value": "M",
+                  "label": "Medium"
+                },
+                {
+                  "value": "L",
+                  "label": "Large"
+                },
+                {
+                  "value": "XL",
+                  "label": "Extra Large"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

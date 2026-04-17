@@ -1,0 +1,71 @@
+{
+  "formTitle": "Simple Contact Form",
+  "formDescription": "Send a message and we will follow up by email or phone.",
+  "formVersion": "1.0",
+  "createdBy": "AccessFormJson.Extractor",
+  "createdDate": "2026-04-17T09:30:00Z",
+  "submittedBy": "",
+  "submittedDate": "",
+  "status": "blank",
+  "configuration": {},
+  "sections": [
+    {
+      "sectionId": "contact-details",
+      "sectionTitle": "Contact Details",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "full-name",
+          "fieldLabel": "Full Name",
+          "fieldType": "text",
+          "required": true,
+          "placeholder": "Jane Doe",
+          "helpText": "Enter the name you would like us to use when we reply.",
+          "value": "",
+          "validation": {
+            "minLength": 2,
+            "maxLength": 80
+          }
+        },
+        {
+          "fieldId": "email-address",
+          "fieldLabel": "Email Address",
+          "fieldType": "email",
+          "required": true,
+          "placeholder": "jane@example.com",
+          "value": "",
+          "validation": {
+            "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+            "patternMessage": "Enter a valid email address."
+          }
+        },
+        {
+          "fieldId": "phone-number",
+          "fieldLabel": "Phone Number",
+          "fieldType": "phone",
+          "placeholder": "(555) 123-4567",
+          "helpText": "Optional, but include an area code if you want a call back.",
+          "value": "",
+          "validation": {
+            "inputMask": "(###) ###-####",
+            "pattern": "^\\(\\d{3}\\) \\d{3}-\\d{4}$",
+            "patternMessage": "Use the format (555) 123-4567."
+          }
+        },
+        {
+          "fieldId": "message",
+          "fieldLabel": "Message",
+          "fieldType": "textarea",
+          "required": true,
+          "rows": 5,
+          "placeholder": "How can we help?",
+          "value": "",
+          "validation": {
+            "minLength": 10,
+            "maxLength": 1000
+          }
+        }
+      ]
+    }
+  ]
+}

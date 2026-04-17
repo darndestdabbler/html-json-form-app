@@ -1,0 +1,191 @@
+{
+  "formTitle": "Expense Report",
+  "formDescription": "Monthly employee expense report submission",
+  "formVersion": "1.0",
+  "createdBy": "AccessFormJson.Extractor",
+  "createdDate": "2026-04-17T09:35:00Z",
+  "submittedBy": "",
+  "submittedDate": "",
+  "status": "blank",
+  "configuration": {},
+  "sections": [
+    {
+      "sectionId": "employee-info",
+      "sectionTitle": "Employee Information",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "employee-name",
+          "fieldLabel": "Employee Name",
+          "fieldType": "text",
+          "required": true,
+          "placeholder": "Taylor Smith",
+          "value": "",
+          "validation": {
+            "minLength": 2,
+            "maxLength": 80
+          }
+        },
+        {
+          "fieldId": "department",
+          "fieldLabel": "Department",
+          "fieldType": "dropdown",
+          "required": true,
+          "value": "",
+          "options": [
+            {
+              "value": "Finance",
+              "label": "Finance"
+            },
+            {
+              "value": "Operations",
+              "label": "Operations"
+            },
+            {
+              "value": "Sales",
+              "label": "Sales"
+            }
+          ]
+        },
+        {
+          "fieldId": "trip-start-date",
+          "fieldLabel": "Trip Start Date",
+          "fieldType": "date",
+          "required": true,
+          "value": ""
+        },
+        {
+          "fieldId": "trip-end-date",
+          "fieldLabel": "Trip End Date",
+          "fieldType": "date",
+          "required": true,
+          "value": "",
+          "validation": {
+            "customRule": "field:trip-start-date <= field:trip-end-date",
+            "customRuleMessage": "Trip end date must be on or after the trip start date."
+          }
+        }
+      ]
+    },
+    {
+      "sectionId": "expense-lines",
+      "sectionTitle": "Expense Line Items",
+      "sectionType": "repeating",
+      "minRows": 1,
+      "maxRows": 20,
+      "fields": [
+        {
+          "fieldId": "expense-date",
+          "fieldLabel": "Expense Date",
+          "fieldType": "date",
+          "required": true,
+          "value": ""
+        },
+        {
+          "fieldId": "expense-category",
+          "fieldLabel": "Category",
+          "fieldType": "dropdown",
+          "required": true,
+          "value": "",
+          "options": [
+            {
+              "value": "Meals",
+              "label": "Meals"
+            },
+            {
+              "value": "Lodging",
+              "label": "Lodging"
+            },
+            {
+              "value": "Mileage",
+              "label": "Mileage"
+            },
+            {
+              "value": "Supplies",
+              "label": "Supplies"
+            }
+          ]
+        },
+        {
+          "fieldId": "amount",
+          "fieldLabel": "Amount",
+          "fieldType": "currency",
+          "required": true,
+          "value": null,
+          "validation": {
+            "min": 0,
+            "step": 0.01
+          }
+        },
+        {
+          "fieldId": "notes",
+          "fieldLabel": "Notes",
+          "fieldType": "text",
+          "placeholder": "What was this expense for?",
+          "value": ""
+        }
+      ],
+      "rows": [
+        {
+          "expense-date": "",
+          "expense-category": "",
+          "amount": null,
+          "notes": ""
+        }
+      ]
+    },
+    {
+      "sectionId": "approval",
+      "sectionTitle": "Approval",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "approval-status",
+          "fieldLabel": "Approval Status",
+          "fieldType": "radio",
+          "required": true,
+          "value": null,
+          "options": [
+            {
+              "value": "Approved",
+              "label": "Approved"
+            },
+            {
+              "value": "Denied",
+              "label": "Denied"
+            },
+            {
+              "value": "NeedsRevision",
+              "label": "Needs Revision"
+            }
+          ]
+        },
+        {
+          "fieldId": "denial-reason",
+          "fieldLabel": "Denial Reason",
+          "fieldType": "textarea",
+          "rows": 4,
+          "placeholder": "Explain why the report was denied.",
+          "value": "",
+          "visibleWhen": {
+            "fieldId": "approval-status",
+            "operator": "equals",
+            "value": "Denied"
+          },
+          "validation": {
+            "minLength": 10,
+            "maxLength": 500
+          }
+        },
+        {
+          "fieldId": "manager-comments",
+          "fieldLabel": "Manager Comments",
+          "fieldType": "textarea",
+          "rows": 4,
+          "placeholder": "Optional comments for the employee.",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

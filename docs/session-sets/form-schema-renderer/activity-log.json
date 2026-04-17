@@ -1,0 +1,104 @@
+{
+  "sessionSetName": "form-schema-renderer",
+  "createdDate": "2026-04-17T09:21:05.961139+00:00",
+  "totalSessions": 4,
+  "entries": [
+    {
+      "sessionNumber": 1,
+      "stepNumber": 1,
+      "stepKey": "session-1/schema",
+      "dateTime": "2026-04-17T09:30:54.531206+00:00",
+      "description": "Created the draft 2020-12 schema in schemas/form-schema.json covering form metadata, field types, section types, validation rules, options, and conditional visibility.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 2,
+      "stepKey": "session-1/simple-sample",
+      "dateTime": "2026-04-17T09:30:54.532192+00:00",
+      "description": "Added renderer/samples/simple-contact.form.json with a standard contact form covering text, email, phone, and textarea fields.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 3,
+      "stepKey": "session-1/expense-sample",
+      "dateTime": "2026-04-17T09:30:54.532192+00:00",
+      "description": "Added renderer/samples/expense-report.form.json demonstrating standard sections, a repeating section, conditional visibility, and a cross-field validation rule.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 4,
+      "stepKey": "session-1/onboarding-sample",
+      "dateTime": "2026-04-17T09:30:54.532192+00:00",
+      "description": "Added renderer/samples/employee-onboarding.form.json demonstrating a tabbed section with radio, checkbox-group, dropdown, checkbox, and date fields.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 5,
+      "stepKey": "session-1/validation",
+      "dateTime": "2026-04-17T09:30:54.533190+00:00",
+      "description": "Validated all three sample forms against schemas/form-schema.json using jsonschema Draft 2020-12 in the project virtual environment.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 6,
+      "stepKey": "session-1/readme",
+      "dateTime": "2026-04-17T09:30:54.533190+00:00",
+      "description": "Created schemas/README.md with schema structure notes, section types, and a field-type quick reference table.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 7,
+      "stepKey": "session-1/build-check",
+      "dateTime": "2026-04-17T09:30:54.533190+00:00",
+      "description": "Ran dotnet build src/AccessFormJson.Contracts/ successfully after adding the schema and sample form assets.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 8,
+      "stepKey": "session-1/session-verification",
+      "dateTime": "2026-04-17T09:32:15.340924+00:00",
+      "description": "Completed external session verification with verdict ISSUES_FOUND.",
+      "status": "issues-found",
+      "routedApiCalls": [
+        {
+          "model": "gemini-pro",
+          "taskType": "session-verification",
+          "inputTokens": 10405,
+          "outputTokens": 1201,
+          "costUsd": 0.025016249999999997
+        }
+      ]
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 9,
+      "stepKey": "session-1/session-verification-retry",
+      "dateTime": "2026-04-17T09:33:32.407147+00:00",
+      "description": "Completed verification retry with verdict VERIFIED.",
+      "status": "complete",
+      "routedApiCalls": [
+        {
+          "model": "opus",
+          "taskType": "session-verification",
+          "inputTokens": 11307,
+          "outputTokens": 474,
+          "costUsd": 0.20515499999999998
+        }
+      ]
+    }
+  ]
+}

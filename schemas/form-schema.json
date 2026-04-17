@@ -1,7 +1,933 @@
 {
-    "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://darndestdabbler.github.io/html-json-form-app/form-schema.json",
-    "title": "AccessFormJson Form Definition (placeholder)",
-    "description": "Placeholder. The real JSON Schema is produced by the form-schema-renderer session set.",
-    "type": "object"
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://darndestdabbler.github.io/html-json-form-app/schemas/form-schema.json",
+  "title": "AccessFormJson Form Definition",
+  "description": "Schema for standalone .form.json files rendered and filled by the single-file HTML form renderer.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "formTitle",
+    "sections"
+  ],
+  "properties": {
+    "formTitle": {
+      "type": "string",
+      "minLength": 1
+    },
+    "formDescription": {
+      "type": "string"
+    },
+    "formVersion": {
+      "type": "string"
+    },
+    "createdBy": {
+      "type": "string"
+    },
+    "createdDate": {
+      "$ref": "#/$defs/dateTimeOrEmpty"
+    },
+    "submittedBy": {
+      "type": "string"
+    },
+    "submittedDate": {
+      "$ref": "#/$defs/dateTimeOrEmpty"
+    },
+    "status": {
+      "$ref": "#/$defs/formStatus"
+    },
+    "configuration": {
+      "type": "object"
+    },
+    "sections": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/section"
+      }
+    }
+  },
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "dateTimeOrEmpty": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date-time"
+        },
+        {
+          "type": "string",
+          "const": ""
+        }
+      ]
+    },
+    "formStatus": {
+      "type": "string",
+      "enum": [
+        "blank",
+        "in-progress",
+        "submitted"
+      ]
+    },
+    "fieldValue": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "object"
+        }
+      ]
+    },
+    "option": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "label"
+      ],
+      "properties": {
+        "value": {
+          "type": "string",
+          "minLength": 1
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "validation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "minLength": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "maxLength": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "pattern": {
+          "type": "string",
+          "minLength": 1
+        },
+        "patternMessage": {
+          "type": "string",
+          "minLength": 1
+        },
+        "min": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "max": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ]
+        },
+        "step": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "inputMask": {
+          "type": "string",
+          "minLength": 1
+        },
+        "customRule": {
+          "type": "string",
+          "minLength": 1
+        },
+        "customRuleMessage": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "dependentRequired": {
+        "pattern": [
+          "patternMessage"
+        ],
+        "customRule": [
+          "customRuleMessage"
+        ]
+      }
+    },
+    "visibleWhen": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "fieldId",
+            "operator",
+            "value"
+          ],
+          "properties": {
+            "fieldId": {
+              "$ref": "#/$defs/identifier"
+            },
+            "operator": {
+              "const": "equals"
+            },
+            "value": {
+              "$ref": "#/$defs/fieldValue"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "fieldId",
+            "operator",
+            "value"
+          ],
+          "properties": {
+            "fieldId": {
+              "$ref": "#/$defs/identifier"
+            },
+            "operator": {
+              "const": "notEquals"
+            },
+            "value": {
+              "$ref": "#/$defs/fieldValue"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "fieldId",
+            "operator",
+            "value"
+          ],
+          "properties": {
+            "fieldId": {
+              "$ref": "#/$defs/identifier"
+            },
+            "operator": {
+              "const": "in"
+            },
+            "value": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "fieldId",
+            "operator"
+          ],
+          "properties": {
+            "fieldId": {
+              "$ref": "#/$defs/identifier"
+            },
+            "operator": {
+              "const": "notEmpty"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "fieldId",
+            "operator"
+          ],
+          "properties": {
+            "fieldId": {
+              "$ref": "#/$defs/identifier"
+            },
+            "operator": {
+              "const": "empty"
+            }
+          }
+        }
+      ]
+    },
+    "baseField": {
+      "type": "object",
+      "required": [
+        "fieldId",
+        "fieldLabel",
+        "fieldType"
+      ],
+      "properties": {
+        "fieldId": {
+          "$ref": "#/$defs/identifier"
+        },
+        "fieldLabel": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fieldType": {
+          "type": "string"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "defaultValue": {},
+        "placeholder": {
+          "type": "string"
+        },
+        "helpText": {
+          "type": "string"
+        },
+        "readOnly": {
+          "type": "boolean"
+        },
+        "visible": {
+          "type": "boolean"
+        },
+        "value": {},
+        "validation": {
+          "$ref": "#/$defs/validation"
+        },
+        "visibleWhen": {
+          "$ref": "#/$defs/visibleWhen"
+        },
+        "options": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/option"
+          }
+        },
+        "rows": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "textField": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/baseField"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "fieldType": {
+              "const": "text"
+            },
+            "defaultValue": {
+              "type": "string"
+            },
+            "value": {
+              "type": "string"
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "textareaField": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/baseField"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "fieldType": {
+              "const": "textarea"
+            },
+            "defaultValue": {
+              "type": "string"
+            },
+            "value": {
+              "type": "string"
+            },
+            "rows": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "numberField": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/baseField"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "fieldType": {
+              "const": "number"
+            },
+            "defaultValue": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "value": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "dateField": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/baseField"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "fieldType": {
+              "const": "date"
+            },
+            "defaultValue": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date",
+              "pattern": "^$|^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "value": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "date",
+              "pattern": "^$|^\\d{4}-\\d{2}-\\d{2}$"
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "timeField": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/baseField"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "fieldType": {
+              "const": "time"
+            },
+            "defaultValue": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "time",
+              "pattern": "^$|^\\d{2}:\\d{2}$"
+            },
+            "value": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "format": "time",
+              "pattern": "^$|^\\d{2}:\\d{2}$"
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "dateTimeField": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/baseField"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "fieldType": {
+              "const": "datetime"
+            },
+            "defaultValue": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Local date and time in the format YYYY-MM-DDTHH:MM or YYYY-MM-DDTHH:MM:SS.",
+              "pattern": "^$|^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(?::\\d{2})?$"
+            },
+            "value": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Local date and time in the format YYYY-MM-DDTHH:MM or YYYY-MM-DDTHH:MM:SS.",
+              "pattern": "^$|^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(?::\\d{2})?$"
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "checkboxField": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/baseField"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "fieldType": {
+              "const": "checkbox"
+            },
+            "defaultValue": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "value": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "checkboxGroupField": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/baseField"
+        },
+        {
+          "type": "object",
+          "required": [
+            "options"
+          ],
+          "properties": {
+            "fieldType": {
+              "const": "checkbox-group"
+            },
+            "defaultValue": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "value": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "radioField": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/baseField"
+        },
+        {
+          "type": "object",
+          "required": [
+            "options"
+          ],
+          "properties": {
+            "fieldType": {
+              "const": "radio"
+            },
+            "defaultValue": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "value": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "dropdownField": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/baseField"
+        },
+        {
+          "type": "object",
+          "required": [
+            "options"
+          ],
+          "properties": {
+            "fieldType": {
+              "const": "dropdown"
+            },
+            "defaultValue": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "value": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "emailField": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/baseField"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "fieldType": {
+              "const": "email"
+            },
+            "defaultValue": {
+              "type": "string",
+              "format": "email"
+            },
+            "value": {
+              "type": "string"
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "phoneField": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/baseField"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "fieldType": {
+              "const": "phone"
+            },
+            "defaultValue": {
+              "type": "string"
+            },
+            "value": {
+              "type": "string"
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "currencyField": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/baseField"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "fieldType": {
+              "const": "currency"
+            },
+            "defaultValue": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "value": {
+              "type": [
+                "number",
+                "null"
+              ]
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "labelField": {
+      "type": "object",
+      "required": [
+        "fieldId",
+        "fieldLabel",
+        "fieldType"
+      ],
+      "properties": {
+        "fieldId": {
+          "$ref": "#/$defs/identifier"
+        },
+        "fieldLabel": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The static text content displayed by the renderer for this label."
+        },
+        "fieldType": {
+          "const": "label"
+        },
+        "helpText": {
+          "type": "string"
+        },
+        "visible": {
+          "type": "boolean"
+        },
+        "visibleWhen": {
+          "$ref": "#/$defs/visibleWhen"
+        }
+      },
+      "additionalProperties": false
+    },
+    "field": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/textField"
+        },
+        {
+          "$ref": "#/$defs/textareaField"
+        },
+        {
+          "$ref": "#/$defs/numberField"
+        },
+        {
+          "$ref": "#/$defs/dateField"
+        },
+        {
+          "$ref": "#/$defs/timeField"
+        },
+        {
+          "$ref": "#/$defs/dateTimeField"
+        },
+        {
+          "$ref": "#/$defs/checkboxField"
+        },
+        {
+          "$ref": "#/$defs/checkboxGroupField"
+        },
+        {
+          "$ref": "#/$defs/radioField"
+        },
+        {
+          "$ref": "#/$defs/dropdownField"
+        },
+        {
+          "$ref": "#/$defs/emailField"
+        },
+        {
+          "$ref": "#/$defs/phoneField"
+        },
+        {
+          "$ref": "#/$defs/currencyField"
+        },
+        {
+          "$ref": "#/$defs/labelField"
+        }
+      ]
+    },
+    "tab": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tabId",
+        "tabTitle",
+        "fields"
+      ],
+      "properties": {
+        "tabId": {
+          "$ref": "#/$defs/identifier"
+        },
+        "tabTitle": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fields": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/field"
+          }
+        }
+      }
+    },
+    "baseSection": {
+      "type": "object",
+      "required": [
+        "sectionId",
+        "sectionTitle",
+        "sectionType"
+      ],
+      "properties": {
+        "sectionId": {
+          "$ref": "#/$defs/identifier"
+        },
+        "sectionTitle": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sectionType": {
+          "type": "string"
+        },
+        "fields": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/field"
+          }
+        },
+        "tabs": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/tab"
+          }
+        },
+        "minRows": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "maxRows": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/repeatingRow"
+          }
+        }
+      }
+    },
+    "standardSection": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/baseSection"
+        },
+        {
+          "type": "object",
+          "required": [
+            "fields"
+          ],
+          "properties": {
+            "sectionType": {
+              "const": "standard"
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "repeatingSection": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/baseSection"
+        },
+        {
+          "type": "object",
+          "required": [
+            "fields"
+          ],
+          "properties": {
+            "sectionType": {
+              "const": "repeating"
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "tabbedSection": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/baseSection"
+        },
+        {
+          "type": "object",
+          "required": [
+            "tabs"
+          ],
+          "properties": {
+            "sectionType": {
+              "const": "tabbed"
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "repeatingRow": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/identifier"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/fieldValue"
+      }
+    },
+    "section": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/standardSection"
+        },
+        {
+          "$ref": "#/$defs/repeatingSection"
+        },
+        {
+          "$ref": "#/$defs/tabbedSection"
+        }
+      ]
+    }
+  }
 }
