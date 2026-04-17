@@ -208,6 +208,32 @@
       "description": "Staged all Session-2 changes (CLAUDE.md, AGENTS.md, GEMINI.md updates; new README.md; new scripts/setup-venv.sh and scripts/setup-venv.ps1; activity-log.json updates; new session-reviews/session-002.md; new issue-logs/session-2.json) and created the Session-2 follow-up commit on top of Session 1's Initial Commit.",
       "status": "complete",
       "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 9,
+      "stepKey": "session-2/change-log",
+      "dateTime": "2026-04-17T08:56:05.961153+00:00",
+      "description": "Last-session step: generated change-log.md via route() (task_type=documentation). Model: gemini-pro. Input tokens: 9140. Output tokens: 829. Cost: $0.0617. The change-log.md file marks the solution-setup session set as complete for find_active_session_set().",
+      "status": "complete",
+      "routedApiCalls": [
+        {
+          "model": "gemini-pro",
+          "taskType": "documentation",
+          "inputTokens": 9140,
+          "outputTokens": 829,
+          "costUsd": 0.061748000000000004
+        }
+      ]
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 10,
+      "stepKey": "session-2/change-log-cleanup",
+      "dateTime": "2026-04-17T08:56:56.944620+00:00",
+      "description": "Rewrote change-log.md to address two minor issues surfaced by the auto-verifier on the documentation route: (1) flattened the Deliverables list to one concrete item per bullet (no nested sub-bullets), matching the requested structure; (2) made the Deferred item about docs/planning/ precise about it being an unwritten directory of guidance files referenced by the orchestrator docs. Also removed the router's merged verifier trailer, which had been appended with malformed severity labels and truncated issue text.",
+      "status": "complete",
+      "routedApiCalls": []
     }
   ]
 }
