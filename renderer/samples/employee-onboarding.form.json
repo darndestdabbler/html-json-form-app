@@ -8,6 +8,49 @@
   "submittedDate": "",
   "status": "blank",
   "configuration": {},
+  "navigation": {
+    "navigationTitle": "Onboarding Steps",
+    "groups": [
+      {
+        "groupId": "onboarding-overview",
+        "groupLabel": "Onboarding Details",
+        "target": {
+          "sectionId": "onboarding-details",
+          "tabId": "personal-info",
+          "fieldId": "first-name"
+        },
+        "children": [
+          {
+            "groupId": "onboarding-personal",
+            "groupLabel": "Personal Info",
+            "target": {
+              "sectionId": "onboarding-details",
+              "tabId": "personal-info",
+              "fieldId": "first-name"
+            }
+          },
+          {
+            "groupId": "onboarding-employment",
+            "groupLabel": "Employment",
+            "target": {
+              "sectionId": "onboarding-details",
+              "tabId": "employment",
+              "fieldId": "start-date"
+            }
+          },
+          {
+            "groupId": "onboarding-benefits",
+            "groupLabel": "Benefits",
+            "target": {
+              "sectionId": "onboarding-details",
+              "tabId": "benefits",
+              "fieldId": "medical-plan"
+            }
+          }
+        ]
+      }
+    ]
+  },
   "sections": [
     {
       "sectionId": "welcome",

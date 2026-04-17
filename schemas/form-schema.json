@@ -38,6 +38,9 @@
     "configuration": {
       "type": "object"
     },
+    "navigation": {
+      "$ref": "#/$defs/navigation"
+    },
     "sections": {
       "type": "array",
       "minItems": 1,
@@ -111,6 +114,84 @@
         "label": {
           "type": "string",
           "minLength": 1
+        }
+      }
+    },
+    "navigationTarget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sectionId",
+        "fieldId"
+      ],
+      "properties": {
+        "sectionId": {
+          "$ref": "#/$defs/identifier"
+        },
+        "tabId": {
+          "$ref": "#/$defs/identifier"
+        },
+        "fieldId": {
+          "$ref": "#/$defs/identifier"
+        }
+      }
+    },
+    "navigationGroup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "groupId",
+        "groupLabel"
+      ],
+      "properties": {
+        "groupId": {
+          "$ref": "#/$defs/identifier"
+        },
+        "groupLabel": {
+          "type": "string",
+          "minLength": 1
+        },
+        "target": {
+          "$ref": "#/$defs/navigationTarget"
+        },
+        "children": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/navigationGroup"
+          }
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "target"
+          ]
+        },
+        {
+          "required": [
+            "children"
+          ]
+        }
+      ]
+    },
+    "navigation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "groups"
+      ],
+      "properties": {
+        "navigationTitle": {
+          "type": "string",
+          "minLength": 1
+        },
+        "groups": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/navigationGroup"
+          }
         }
       }
     },

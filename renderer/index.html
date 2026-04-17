@@ -494,6 +494,153 @@
             font-size: 1.05rem;
         }
 
+        .field-label {
+            font-weight: 700;
+            letter-spacing: 0.01em;
+        }
+
+        .choice-group {
+            display: grid;
+            gap: 10px;
+        }
+
+        .choice-option {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            min-height: 46px;
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: rgba(255, 255, 255, 0.88);
+        }
+
+        .choice-option input {
+            margin-top: 3px;
+        }
+
+        .choice-option span {
+            flex: 1 1 auto;
+        }
+
+        .currency-wrap {
+            display: flex;
+            align-items: stretch;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: rgba(255, 255, 255, 0.88);
+            overflow: hidden;
+        }
+
+        .currency-wrap:focus-within {
+            outline: 3px solid rgba(15, 118, 110, 0.22);
+            outline-offset: 2px;
+        }
+
+        .currency-symbol {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 48px;
+            padding: 0 14px;
+            background: rgba(15, 118, 110, 0.08);
+            border-right: 1px solid var(--border);
+            font-weight: 700;
+            color: var(--accent-strong);
+        }
+
+        .currency-wrap .field-control {
+            border: 0;
+            border-radius: 0;
+            background: transparent;
+        }
+
+        .repeat-stack {
+            display: grid;
+            gap: 16px;
+        }
+
+        .repeat-row {
+            border: 1px solid rgba(30, 62, 74, 0.12);
+            border-radius: var(--radius-md);
+            background: rgba(255, 255, 255, 0.58);
+            overflow: hidden;
+        }
+
+        .repeat-row-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 14px 18px;
+            border-bottom: 1px solid rgba(30, 62, 74, 0.1);
+            background: rgba(255, 255, 255, 0.68);
+        }
+
+        .repeat-row-head strong {
+            font-size: 1rem;
+        }
+
+        .repeat-row-head span {
+            color: var(--muted);
+            font-size: 0.92rem;
+        }
+
+        .repeat-row-grid {
+            display: grid;
+            gap: 18px;
+            padding: 18px;
+        }
+
+        .repeat-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 4px;
+        }
+
+        .repeat-count {
+            color: var(--muted);
+            font-size: 0.92rem;
+        }
+
+        .tab-shell {
+            display: grid;
+        }
+
+        .tab-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 18px 22px 0;
+        }
+
+        .tab-button {
+            min-height: 44px;
+            padding: 0 16px;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.76);
+            color: var(--muted);
+            font-weight: 700;
+        }
+
+        .tab-button.is-active {
+            background: var(--accent-soft);
+            border-color: rgba(15, 118, 110, 0.28);
+            color: var(--accent-strong);
+        }
+
+        .tab-panel {
+            padding-top: 18px;
+        }
+
+        .tab-panel[hidden] {
+            display: none;
+        }
+
         .unsupported-note {
             margin: 0;
             padding: 20px 22px 24px;
@@ -672,6 +819,7 @@
             fileName: "",
             hasUnsavedChanges: false,
             activeGroupId: "",
+            activeTabs: new Map(),
             fieldRegistry: new Map(),
             navigationEntries: [],
             sectionObserver: null,
@@ -684,10 +832,15 @@
             "number",
             "date",
             "checkbox",
+            "checkbox-group",
             "dropdown",
             "label",
             "email",
-            "phone"
+            "phone",
+            "radio",
+            "time",
+            "datetime",
+            "currency"
         ]);
 
         const appTitle = document.getElementById("app-title");
@@ -823,6 +976,7 @@
             state.fileName = sourceName;
             state.hasUnsavedChanges = false;
             state.activeGroupId = "";
+            state.activeTabs.clear();
 
             normalizeFormData(state.formData);
             submittedByInput.disabled = false;
@@ -841,9 +995,45 @@
             formData.submittedDate = typeof formData.submittedDate === "string" ? formData.submittedDate : "";
             formData.status = typeof formData.status === "string" ? formData.status : "blank";
             formData.configuration = formData.configuration && typeof formData.configuration === "object" ? formData.configuration : {};
+            formData.configuration.activeTabs = formData.configuration.activeTabs && typeof formData.configuration.activeTabs === "object"
+                ? formData.configuration.activeTabs
+                : {};
 
             for (const section of formData.sections) {
-                if (section.sectionType === "standard" && Array.isArray(section.fields)) {
+                if (section.sectionType === "tabbed" && Array.isArray(section.tabs)) {
+                    for (const tab of section.tabs) {
+                        for (const field of tab.fields || []) {
+                            normalizeFieldValue(field, formData.status === "blank");
+                        }
+                    }
+
+                    const activeTabId = resolveActiveTabId(section);
+                    if (activeTabId) {
+                        setActiveTabState(section.sectionId, activeTabId, false);
+                    }
+                    continue;
+                }
+
+                if (section.sectionType === "repeating" && Array.isArray(section.fields)) {
+                    if (!Array.isArray(section.rows)) {
+                        section.rows = [];
+                    }
+
+                    if (section.rows.length === 0) {
+                        const targetRowCount = Math.max(Number(section.minRows) || 0, 0);
+                        for (let index = 0; index < targetRowCount; index += 1) {
+                            section.rows.push(createRepeatingRowData(section, true));
+                        }
+                    }
+
+                    for (const row of section.rows) {
+                        normalizeRepeatingRow(section, row, formData.status === "blank");
+                    }
+
+                    continue;
+                }
+
+                if (Array.isArray(section.fields)) {
                     for (const field of section.fields) {
                         normalizeFieldValue(field, formData.status === "blank");
                     }
@@ -856,28 +1046,110 @@
                 return;
             }
 
-            const hasValue = Object.prototype.hasOwnProperty.call(field, "value");
+            field.value = getNormalizedFieldValue(field, field.value, applyDefaultValue);
+        }
+
+        function normalizeRepeatingRow(section, row, applyDefaultValue) {
+            for (const field of section.fields || []) {
+                if (!field || field.fieldType === "label") {
+                    continue;
+                }
+
+                row[field.fieldId] = getNormalizedFieldValue(field, row[field.fieldId], applyDefaultValue);
+            }
+        }
+
+        function getNormalizedFieldValue(field, currentValue, applyDefaultValue) {
+            const hasValue = currentValue !== undefined;
             const defaultValue = Object.prototype.hasOwnProperty.call(field, "defaultValue") ? field.defaultValue : undefined;
-            const shouldApplyDefault = applyDefaultValue && isValueEmpty(field.fieldType, field.value) && defaultValue !== undefined;
+            const shouldApplyDefault = applyDefaultValue && isValueEmpty(field.fieldType, currentValue) && defaultValue !== undefined;
 
-            if (!hasValue || shouldApplyDefault) {
-                if (shouldApplyDefault || defaultValue !== undefined) {
-                    field.value = cloneValue(defaultValue);
-                    return;
+            if (shouldApplyDefault) {
+                return cloneValue(defaultValue);
+            }
+
+            if (hasValue) {
+                return normalizeValueShape(field.fieldType, currentValue);
+            }
+
+            if (defaultValue !== undefined) {
+                return cloneValue(defaultValue);
+            }
+
+            switch (field.fieldType) {
+                case "checkbox":
+                    return false;
+                case "checkbox-group":
+                    return [];
+                case "number":
+                case "currency":
+                    return null;
+                case "radio":
+                    return null;
+                default:
+                    return "";
+            }
+        }
+
+        function normalizeValueShape(fieldType, value) {
+            if (fieldType === "checkbox") {
+                return Boolean(value);
+            }
+
+            if (fieldType === "checkbox-group") {
+                return Array.isArray(value) ? value : [];
+            }
+
+            if (fieldType === "number" || fieldType === "currency") {
+                if (value === "" || value === undefined) {
+                    return null;
                 }
 
-                switch (field.fieldType) {
-                    case "checkbox":
-                        field.value = false;
-                        break;
-                    case "number":
-                    case "currency":
-                        field.value = null;
-                        break;
-                    default:
-                        field.value = "";
-                        break;
+                return value === null ? null : Number(value);
+            }
+
+            return value;
+        }
+
+        function createRepeatingRowData(section, applyDefaultValue) {
+            const row = {};
+
+            for (const field of section.fields || []) {
+                if (!field || field.fieldType === "label") {
+                    continue;
                 }
+
+                row[field.fieldId] = getNormalizedFieldValue(field, undefined, applyDefaultValue);
+            }
+
+            return row;
+        }
+
+        function resolveActiveTabId(section) {
+            const tabs = Array.isArray(section.tabs) ? section.tabs : [];
+            const storedTabId = state.activeTabs.get(section.sectionId)
+                || (state.formData && state.formData.configuration && state.formData.configuration.activeTabs
+                    ? state.formData.configuration.activeTabs[section.sectionId]
+                    : "");
+
+            if (storedTabId && tabs.some((tab) => tab.tabId === storedTabId)) {
+                return storedTabId;
+            }
+
+            return tabs[0] ? tabs[0].tabId : "";
+        }
+
+        function setActiveTabState(sectionId, tabId, shouldMarkDirty = false) {
+            if (!sectionId || !tabId || !state.formData) {
+                return;
+            }
+
+            state.activeTabs.set(sectionId, tabId);
+            state.formData.configuration.activeTabs = state.formData.configuration.activeTabs || {};
+            state.formData.configuration.activeTabs[sectionId] = tabId;
+
+            if (shouldMarkDirty) {
+                markFormDirty();
             }
         }
 
@@ -922,51 +1194,238 @@
             title.textContent = section.sectionTitle || "Untitled Section";
             head.appendChild(title);
 
-            if (section.sectionType !== "standard") {
+            if (section.sectionType === "repeating") {
+                const details = document.createElement("p");
+                details.textContent = buildRepeatingSummary(section);
+                head.appendChild(details);
+            } else if (section.sectionType === "tabbed") {
                 const typeLabel = document.createElement("p");
-                typeLabel.textContent = `${humanizeSectionType(section.sectionType)} rendering is planned for Session 3.`;
+                typeLabel.textContent = "Switch tabs to move between related field groups without losing your progress.";
                 head.appendChild(typeLabel);
             }
 
             sectionCard.appendChild(head);
 
-            if (section.sectionType !== "standard" || !Array.isArray(section.fields)) {
-                const unsupported = document.createElement("p");
-                unsupported.className = "unsupported-note";
-                unsupported.textContent = "This section type is preserved in the JSON model, but the interactive renderer for it has not been added yet.";
-                sectionCard.appendChild(unsupported);
-                return sectionCard;
+            switch (section.sectionType) {
+                case "repeating":
+                    renderRepeatingSection(sectionCard, section);
+                    break;
+                case "tabbed":
+                    renderTabbedSection(sectionCard, section);
+                    break;
+                default:
+                    renderStandardSection(sectionCard, section);
+                    break;
+            }
+
+            return sectionCard;
+        }
+
+        function renderStandardSection(sectionCard, section) {
+            if (!Array.isArray(section.fields)) {
+                appendUnsupportedNote(sectionCard, "This section does not define a field collection.");
+                return;
             }
 
             const grid = document.createElement("div");
             grid.className = "section-grid";
 
             for (const field of section.fields) {
-                grid.appendChild(renderField(section, field));
+                grid.appendChild(renderField({ section, tabId: "", row: null, rowIndex: null }, field));
             }
 
             sectionCard.appendChild(grid);
-            return sectionCard;
         }
 
-        function renderField(section, field) {
+        function renderRepeatingSection(sectionCard, section) {
+            if (!Array.isArray(section.fields)) {
+                appendUnsupportedNote(sectionCard, "This repeating section does not define row fields.");
+                return;
+            }
+
+            const grid = document.createElement("div");
+            grid.className = "section-grid";
+
+            const stack = document.createElement("div");
+            stack.className = "repeat-stack";
+            grid.appendChild(stack);
+
+            for (let rowIndex = 0; rowIndex < section.rows.length; rowIndex += 1) {
+                const row = section.rows[rowIndex];
+                stack.appendChild(renderRepeatingRow(section, row, rowIndex));
+            }
+
+            const controls = document.createElement("div");
+            controls.className = "repeat-controls";
+
+            const count = document.createElement("span");
+            count.className = "repeat-count";
+            count.textContent = `${section.rows.length} row${section.rows.length === 1 ? "" : "s"} in this section.`;
+            controls.appendChild(count);
+
+            const actions = document.createElement("div");
+            actions.className = "toolbar-actions";
+
+            const addButton = document.createElement("button");
+            addButton.type = "button";
+            addButton.className = "button secondary";
+            addButton.textContent = "Add Row";
+            addButton.disabled = Number.isFinite(Number(section.maxRows)) && section.rows.length >= Number(section.maxRows);
+            addButton.addEventListener("click", () => {
+                section.rows.push(createRepeatingRowData(section, true));
+                markFormDirty();
+                renderForm();
+
+                const firstFieldId = getFirstInteractiveFieldId(section.fields);
+                const registryEntry = firstFieldId
+                    ? findRegistryEntry(section.sectionId, firstFieldId, "", section.rows.length - 1)
+                    : null;
+                if (registryEntry) {
+                    focusElementAfterScroll(registryEntry.focusElement);
+                }
+            });
+            actions.appendChild(addButton);
+
+            const removeButton = document.createElement("button");
+            removeButton.type = "button";
+            removeButton.className = "button secondary";
+            removeButton.textContent = "Remove Row";
+            removeButton.disabled = section.rows.length <= Math.max(Number(section.minRows) || 0, 0);
+            removeButton.addEventListener("click", () => {
+                const lastRow = section.rows[section.rows.length - 1];
+                if (!lastRow) {
+                    return;
+                }
+
+                if (isRepeatingRowFilled(section, lastRow)) {
+                    const confirmed = window.confirm("The last row contains values. Remove it anyway?");
+                    if (!confirmed) {
+                        return;
+                    }
+                }
+
+                section.rows.pop();
+                markFormDirty();
+                renderForm();
+            });
+            actions.appendChild(removeButton);
+
+            controls.appendChild(actions);
+            grid.appendChild(controls);
+            sectionCard.appendChild(grid);
+        }
+
+        function renderRepeatingRow(section, row, rowIndex) {
+            const rowCard = document.createElement("div");
+            rowCard.className = "repeat-row";
+
+            const head = document.createElement("div");
+            head.className = "repeat-row-head";
+
+            const title = document.createElement("strong");
+            title.textContent = `Row ${rowIndex + 1}`;
+            head.appendChild(title);
+
+            const subtitle = document.createElement("span");
+            subtitle.textContent = "Values are saved into this section's rows array.";
+            head.appendChild(subtitle);
+
+            rowCard.appendChild(head);
+
+            const grid = document.createElement("div");
+            grid.className = "repeat-row-grid";
+
+            for (const field of section.fields || []) {
+                grid.appendChild(renderField({ section, tabId: "", row, rowIndex }, field));
+            }
+
+            rowCard.appendChild(grid);
+            return rowCard;
+        }
+
+        function renderTabbedSection(sectionCard, section) {
+            if (!Array.isArray(section.tabs) || section.tabs.length === 0) {
+                appendUnsupportedNote(sectionCard, "This tabbed section does not define any tabs.");
+                return;
+            }
+
+            const shell = document.createElement("div");
+            shell.className = "tab-shell";
+            shell.dataset.sectionId = section.sectionId || "";
+
+            const tabList = document.createElement("div");
+            tabList.className = "tab-list";
+            tabList.setAttribute("role", "tablist");
+            tabList.setAttribute("aria-label", `${section.sectionTitle || "Section"} tabs`);
+
+            const activeTabId = resolveActiveTabId(section);
+            setActiveTabState(section.sectionId, activeTabId, false);
+
+            const panels = document.createElement("div");
+
+            for (const tab of section.tabs) {
+                const button = document.createElement("button");
+                button.type = "button";
+                button.className = "tab-button";
+                button.dataset.sectionId = section.sectionId || "";
+                button.dataset.tabId = tab.tabId || "";
+                button.setAttribute("role", "tab");
+                button.setAttribute("aria-selected", tab.tabId === activeTabId ? "true" : "false");
+                button.classList.toggle("is-active", tab.tabId === activeTabId);
+                button.textContent = tab.tabTitle || tab.tabId || "Untitled Tab";
+                button.addEventListener("click", () => activateTab(section.sectionId, tab.tabId, true));
+                tabList.appendChild(button);
+
+                const panel = document.createElement("div");
+                panel.className = "tab-panel";
+                panel.dataset.sectionId = section.sectionId || "";
+                panel.dataset.tabId = tab.tabId || "";
+                panel.hidden = tab.tabId !== activeTabId;
+                panel.setAttribute("role", "tabpanel");
+
+                const grid = document.createElement("div");
+                grid.className = "section-grid";
+
+                for (const field of tab.fields || []) {
+                    grid.appendChild(renderField({ section, tabId: tab.tabId, row: null, rowIndex: null }, field));
+                }
+
+                panel.appendChild(grid);
+                panels.appendChild(panel);
+            }
+
+            shell.appendChild(tabList);
+            shell.appendChild(panels);
+            sectionCard.appendChild(shell);
+        }
+
+        function renderField(context, field) {
             const fieldWrapper = document.createElement("div");
             fieldWrapper.className = "field";
             fieldWrapper.dataset.fieldId = field.fieldId || "";
-            fieldWrapper.dataset.sectionId = section.sectionId || "";
+            fieldWrapper.dataset.sectionId = context.section.sectionId || "";
+
+            if (context.tabId) {
+                fieldWrapper.dataset.tabId = context.tabId;
+            }
+
+            if (context.rowIndex !== null && context.rowIndex !== undefined) {
+                fieldWrapper.dataset.rowIndex = String(context.rowIndex);
+            }
 
             if (field.visible === false) {
                 fieldWrapper.hidden = true;
             }
 
             if (!supportedControlTypes.has(field.fieldType)) {
-                const label = document.createElement("label");
+                const label = document.createElement("div");
+                label.className = "field-label";
                 label.textContent = field.fieldLabel || field.fieldId || "Unsupported Field";
                 fieldWrapper.appendChild(label);
 
                 const note = document.createElement("p");
                 note.className = "field-help";
-                note.textContent = `${field.fieldType} rendering is coming in Session 3. The field remains intact in the JSON file.`;
+                note.textContent = `${field.fieldType} is not rendered yet, but the field remains intact in the JSON file.`;
                 fieldWrapper.appendChild(note);
                 return fieldWrapper;
             }
@@ -990,51 +1449,15 @@
                 return fieldWrapper;
             }
 
-            const controlId = `${section.sectionId}-${field.fieldId}`;
-            if (field.fieldType !== "checkbox") {
-                const label = document.createElement("label");
-                label.setAttribute("for", controlId);
-                label.innerHTML = `${escapeHtml(field.fieldLabel || field.fieldId || "Untitled Field")}${field.required ? ' <span class="required-badge" aria-hidden="true">*</span>' : ""}`;
-                fieldWrapper.appendChild(label);
+            const controlId = buildControlId(context, field);
+            const valueRef = createValueRef(context, field);
+            const bundle = createFieldControlBundle(context, field, controlId, valueRef);
+
+            if (bundle.label) {
+                fieldWrapper.appendChild(bundle.label);
             }
 
-            let control;
-            switch (field.fieldType) {
-                case "textarea":
-                    control = document.createElement("textarea");
-                    control.rows = Number.isInteger(field.rows) ? field.rows : 4;
-                    break;
-                case "dropdown":
-                    control = document.createElement("select");
-                    break;
-                case "checkbox":
-                    control = document.createElement("input");
-                    control.type = "checkbox";
-                    break;
-                default:
-                    control = document.createElement("input");
-                    control.type = mapInputType(field.fieldType);
-                    break;
-            }
-
-            control.className = field.fieldType === "checkbox" ? "" : "field-control";
-            control.id = controlId;
-            control.name = field.fieldId || controlId;
-            control.disabled = Boolean(field.readOnly);
-
-            applyCommonFieldAttributes(control, field);
-            bindControlValue(control, field);
-
-            const focusTarget = field.fieldType === "checkbox"
-                ? createCheckboxRow(control, field)
-                : control;
-
-            if (field.fieldType === "dropdown") {
-                populateSelectOptions(control, field);
-            }
-
-            attachFieldListeners(control, section, field);
-            fieldWrapper.appendChild(focusTarget);
+            fieldWrapper.appendChild(bundle.element);
 
             if (field.helpText) {
                 const helper = document.createElement("p");
@@ -1043,28 +1466,276 @@
                 fieldWrapper.appendChild(helper);
             }
 
-            state.fieldRegistry.set(field.fieldId, {
-                sectionId: section.sectionId,
+            registerField({
+                fieldId: field.fieldId,
+                sectionId: context.section.sectionId,
+                tabId: context.tabId || "",
+                rowIndex: context.rowIndex,
                 wrapper: fieldWrapper,
-                focusElement: field.fieldType === "checkbox" ? control : focusTarget,
+                focusElement: bundle.focusElement,
                 field
             });
 
             return fieldWrapper;
         }
 
-        function createCheckboxRow(control, field) {
+        function createFieldControlBundle(context, field, controlId, valueRef) {
+            switch (field.fieldType) {
+                case "textarea":
+                    return createTextareaBundle(context, field, controlId, valueRef);
+                case "dropdown":
+                    return createDropdownBundle(context, field, controlId, valueRef);
+                case "checkbox":
+                    return createCheckboxBundle(context, field, controlId, valueRef);
+                case "radio":
+                    return createRadioBundle(context, field, controlId, valueRef);
+                case "checkbox-group":
+                    return createCheckboxGroupBundle(context, field, controlId, valueRef);
+                case "currency":
+                    return createCurrencyBundle(context, field, controlId, valueRef);
+                default:
+                    return createInputBundle(context, field, controlId, valueRef);
+            }
+        }
+
+        function createValueRef(context, field) {
+            if (context.row) {
+                return {
+                    read() {
+                        return context.row[field.fieldId];
+                    },
+                    write(nextValue) {
+                        context.row[field.fieldId] = nextValue;
+                    }
+                };
+            }
+
+            return {
+                read() {
+                    return field.value;
+                },
+                write(nextValue) {
+                    field.value = nextValue;
+                }
+            };
+        }
+
+        function createInputBundle(context, field, controlId, valueRef) {
+            const label = createControlLabel(field, controlId);
+            const input = document.createElement("input");
+            input.className = "field-control";
+            input.id = controlId;
+            input.name = field.fieldId || controlId;
+            input.type = mapInputType(field.fieldType);
+            input.disabled = Boolean(field.readOnly);
+
+            applyCommonFieldAttributes(input, field);
+            bindSimpleControlValue(input, field, valueRef.read());
+            attachSimpleControlListeners(input, context, field, valueRef);
+
+            return { label, element: input, focusElement: input };
+        }
+
+        function createTextareaBundle(context, field, controlId, valueRef) {
+            const label = createControlLabel(field, controlId);
+            const textarea = document.createElement("textarea");
+            textarea.className = "field-control";
+            textarea.id = controlId;
+            textarea.name = field.fieldId || controlId;
+            textarea.rows = Number.isInteger(field.rows) ? field.rows : 4;
+            textarea.disabled = Boolean(field.readOnly);
+
+            applyCommonFieldAttributes(textarea, field);
+            bindSimpleControlValue(textarea, field, valueRef.read());
+            attachSimpleControlListeners(textarea, context, field, valueRef);
+
+            return { label, element: textarea, focusElement: textarea };
+        }
+
+        function createDropdownBundle(context, field, controlId, valueRef) {
+            const label = createControlLabel(field, controlId);
+            const select = document.createElement("select");
+            select.className = "field-control";
+            select.id = controlId;
+            select.name = field.fieldId || controlId;
+            select.disabled = Boolean(field.readOnly);
+
+            populateSelectOptions(select, field, valueRef.read());
+            attachSimpleControlListeners(select, context, field, valueRef);
+
+            return { label, element: select, focusElement: select };
+        }
+
+        function createCheckboxBundle(context, field, controlId, valueRef) {
+            const checkbox = document.createElement("input");
+            checkbox.type = "checkbox";
+            checkbox.id = controlId;
+            checkbox.name = field.fieldId || controlId;
+            checkbox.disabled = Boolean(field.readOnly);
+            checkbox.checked = Boolean(valueRef.read());
+
+            checkbox.addEventListener("change", () => {
+                valueRef.write(checkbox.checked);
+                markFormDirty();
+            });
+            attachFocusListener(checkbox, context, field);
+
             const wrapper = document.createElement("label");
             wrapper.className = "checkbox-row";
-            wrapper.setAttribute("for", control.id);
+            wrapper.setAttribute("for", checkbox.id);
 
             const text = document.createElement("span");
             text.className = "checkbox-label";
-            text.innerHTML = `${escapeHtml(field.fieldLabel || field.fieldId || "Checkbox")}${field.required ? ' <span class="required-badge" aria-hidden="true">*</span>' : ""}`;
+            text.innerHTML = buildFieldLabelText(field);
 
-            wrapper.appendChild(control);
+            wrapper.appendChild(checkbox);
             wrapper.appendChild(text);
-            return wrapper;
+
+            return { label: null, element: wrapper, focusElement: checkbox };
+        }
+
+        function createRadioBundle(context, field, controlId, valueRef) {
+            const label = createGroupLabel(field);
+            const group = document.createElement("div");
+            group.className = "choice-group";
+            group.setAttribute("role", "radiogroup");
+            group.setAttribute("aria-label", field.fieldLabel || field.fieldId || "Choices");
+
+            for (const [index, option] of (field.options || []).entries()) {
+                const optionId = `${controlId}-${index}`;
+                const choice = document.createElement("label");
+                choice.className = "choice-option";
+                choice.setAttribute("for", optionId);
+
+                const input = document.createElement("input");
+                input.type = "radio";
+                input.id = optionId;
+                input.name = controlId;
+                input.value = option.value;
+                input.checked = valueRef.read() === option.value;
+                input.disabled = Boolean(field.readOnly);
+                input.addEventListener("change", () => {
+                    if (!input.checked) {
+                        return;
+                    }
+
+                    valueRef.write(input.value);
+                    markFormDirty();
+                });
+                attachFocusListener(input, context, field);
+
+                const text = document.createElement("span");
+                text.textContent = option.label;
+
+                choice.appendChild(input);
+                choice.appendChild(text);
+                group.appendChild(choice);
+            }
+
+            const firstInput = group.querySelector("input");
+            return { label, element: group, focusElement: firstInput || group };
+        }
+
+        function createCheckboxGroupBundle(context, field, controlId, valueRef) {
+            const label = createGroupLabel(field);
+            const group = document.createElement("div");
+            group.className = "choice-group";
+            group.setAttribute("role", "group");
+            group.setAttribute("aria-label", field.fieldLabel || field.fieldId || "Choices");
+
+            for (const [index, option] of (field.options || []).entries()) {
+                const optionId = `${controlId}-${index}`;
+                const choice = document.createElement("label");
+                choice.className = "choice-option";
+                choice.setAttribute("for", optionId);
+
+                const input = document.createElement("input");
+                input.type = "checkbox";
+                input.id = optionId;
+                input.name = controlId;
+                input.value = option.value;
+                input.checked = Array.isArray(valueRef.read()) && valueRef.read().includes(option.value);
+                input.disabled = Boolean(field.readOnly);
+                input.addEventListener("change", () => {
+                    const selected = new Set(Array.isArray(valueRef.read()) ? valueRef.read() : []);
+                    if (input.checked) {
+                        selected.add(input.value);
+                    } else {
+                        selected.delete(input.value);
+                    }
+
+                    valueRef.write([...selected]);
+                    markFormDirty();
+                });
+                attachFocusListener(input, context, field);
+
+                const text = document.createElement("span");
+                text.textContent = option.label;
+
+                choice.appendChild(input);
+                choice.appendChild(text);
+                group.appendChild(choice);
+            }
+
+            const firstInput = group.querySelector("input");
+            return { label, element: group, focusElement: firstInput || group };
+        }
+
+        function createCurrencyBundle(context, field, controlId, valueRef) {
+            const label = createControlLabel(field, controlId);
+            const wrapper = document.createElement("div");
+            wrapper.className = "currency-wrap";
+
+            const symbol = document.createElement("span");
+            symbol.className = "currency-symbol";
+            symbol.textContent = field.currencySymbol || "$";
+            wrapper.appendChild(symbol);
+
+            const input = document.createElement("input");
+            input.className = "field-control";
+            input.id = controlId;
+            input.name = field.fieldId || controlId;
+            input.type = "number";
+            input.inputMode = "decimal";
+            input.disabled = Boolean(field.readOnly);
+
+            applyCommonFieldAttributes(input, field);
+            if (!input.step) {
+                input.step = "0.01";
+            }
+
+            bindSimpleControlValue(input, field, valueRef.read());
+            attachSimpleControlListeners(input, context, field, valueRef);
+
+            wrapper.appendChild(input);
+            return { label, element: wrapper, focusElement: input };
+        }
+
+        function buildControlId(context, field) {
+            const parts = [context.section.sectionId || "section", context.tabId || "base", field.fieldId || "field"];
+            if (context.rowIndex !== null && context.rowIndex !== undefined) {
+                parts.push(`row-${context.rowIndex}`);
+            }
+
+            return parts.join("-");
+        }
+
+        function createControlLabel(field, controlId) {
+            const label = document.createElement("label");
+            label.setAttribute("for", controlId);
+            label.innerHTML = buildFieldLabelText(field);
+            return label;
+        }
+
+        function createGroupLabel(field) {
+            const label = document.createElement("div");
+            label.className = "field-label";
+            label.innerHTML = buildFieldLabelText(field);
+            return label;
+        }
+
+        function buildFieldLabelText(field) {
+            return `${escapeHtml(field.fieldLabel || field.fieldId || "Untitled Field")}${field.required ? ' <span class="required-badge" aria-hidden="true">*</span>' : ""}`;
         }
 
         function mapInputType(fieldType) {
@@ -1077,6 +1748,10 @@
                     return "email";
                 case "phone":
                     return "tel";
+                case "time":
+                    return "time";
+                case "datetime":
+                    return "datetime-local";
                 default:
                     return "text";
             }
@@ -1089,42 +1764,48 @@
 
             const validation = field.validation || {};
 
-            if (control instanceof HTMLInputElement && control.type === "number") {
-                if (validation.min !== undefined) {
-                    control.min = validation.min;
-                }
-                if (validation.max !== undefined) {
-                    control.max = validation.max;
-                }
-                if (validation.step !== undefined) {
-                    control.step = validation.step;
+            if (control instanceof HTMLInputElement || control instanceof HTMLTextAreaElement) {
+                if (validation.maxLength !== undefined) {
+                    control.maxLength = Number(validation.maxLength);
                 }
             }
 
-            if (control instanceof HTMLInputElement && control.type === "date") {
-                if (validation.min !== undefined) {
-                    control.min = validation.min;
+            if (control instanceof HTMLInputElement) {
+                if (control.type === "number" || control.type === "date" || control.type === "time" || control.type === "datetime-local") {
+                    if (validation.min !== undefined) {
+                        control.min = validation.min;
+                    }
+                    if (validation.max !== undefined) {
+                        control.max = validation.max;
+                    }
                 }
-                if (validation.max !== undefined) {
-                    control.max = validation.max;
+
+                if (control.type === "number") {
+                    if (validation.step !== undefined) {
+                        control.step = validation.step;
+                    }
+                }
+
+                if (validation.pattern) {
+                    control.pattern = validation.pattern;
+                }
+
+                if (field.fieldType === "phone" && validation.inputMask && !control.placeholder) {
+                    control.placeholder = validation.inputMask;
                 }
             }
         }
 
-        function bindControlValue(control, field) {
-            if (control instanceof HTMLSelectElement) {
-                return;
-            }
-
+        function bindSimpleControlValue(control, field, value) {
             if (control instanceof HTMLInputElement && control.type === "checkbox") {
-                control.checked = Boolean(field.value);
+                control.checked = Boolean(value);
                 return;
             }
 
-            control.value = field.value ?? "";
+            control.value = value ?? "";
         }
 
-        function populateSelectOptions(control, field) {
+        function populateSelectOptions(control, field, value) {
             const placeholderOption = document.createElement("option");
             placeholderOption.value = "";
             placeholderOption.textContent = field.placeholder || `Select ${field.fieldLabel || "an option"}`;
@@ -1137,36 +1818,44 @@
                 control.appendChild(optionElement);
             }
 
-            control.value = field.value ?? "";
+            control.value = value ?? "";
         }
 
-        function attachFieldListeners(control, section, field) {
+        function attachSimpleControlListeners(control, context, field, valueRef) {
             const eventName = control instanceof HTMLSelectElement || (control instanceof HTMLInputElement && control.type === "checkbox")
                 ? "change"
                 : "input";
 
             control.addEventListener(eventName, () => {
-                updateFieldValueFromControl(field, control);
+                updateFieldValueFromControl(field, valueRef, control);
                 markFormDirty();
             });
 
+            attachFocusListener(control, context, field);
+        }
+
+        function attachFocusListener(control, context, field) {
             control.addEventListener("focus", () => {
-                syncActiveNavigation(section.sectionId, field.fieldId);
+                if (context.tabId) {
+                    setActiveTabState(context.section.sectionId, context.tabId, false);
+                }
+
+                syncActiveNavigation(context.section.sectionId, field.fieldId, context.tabId || "");
             });
         }
 
-        function updateFieldValueFromControl(field, control) {
+        function updateFieldValueFromControl(field, valueRef, control) {
             if (control instanceof HTMLInputElement && control.type === "checkbox") {
-                field.value = control.checked;
+                valueRef.write(control.checked);
                 return;
             }
 
             if (control instanceof HTMLInputElement && control.type === "number") {
-                field.value = control.value === "" ? null : Number(control.value);
+                valueRef.write(control.value === "" ? null : Number(control.value));
                 return;
             }
 
-            field.value = control.value;
+            valueRef.write(control.value);
         }
 
         function renderNavigation() {
@@ -1229,25 +1918,36 @@
                 return;
             }
 
+            if (entry.target.tabId) {
+                activateTab(entry.target.sectionId, entry.target.tabId, false);
+            }
+
             const sectionElement = document.getElementById(`section-${entry.target.sectionId}`);
             if (sectionElement) {
                 sectionElement.scrollIntoView({ behavior: "smooth", block: "start" });
             }
 
             if (entry.target.fieldId) {
-                const registryEntry = state.fieldRegistry.get(entry.target.fieldId);
+                const registryEntry = findRegistryEntry(entry.target.sectionId, entry.target.fieldId, entry.target.tabId || "");
                 if (registryEntry && registryEntry.focusElement) {
-                    syncActiveNavigation(registryEntry.sectionId, entry.target.fieldId);
+                    syncActiveNavigation(registryEntry.sectionId, entry.target.fieldId, registryEntry.tabId || "");
                     focusElementAfterScroll(registryEntry.focusElement);
                     return;
                 }
             }
 
-            syncActiveNavigation(entry.target.sectionId, entry.target.fieldId || "");
+            const fallbackEntry = findFirstFocusableInSection(entry.target.sectionId, entry.target.tabId || "");
+            if (fallbackEntry && fallbackEntry.focusElement) {
+                syncActiveNavigation(fallbackEntry.sectionId, fallbackEntry.fieldId, fallbackEntry.tabId || "");
+                focusElementAfterScroll(fallbackEntry.focusElement);
+                return;
+            }
+
+            syncActiveNavigation(entry.target.sectionId, entry.target.fieldId || "", entry.target.tabId || "");
         }
 
-        function syncActiveNavigation(sectionId, fieldId) {
-            const matchingEntry = findNavigationMatch(sectionId, fieldId);
+        function syncActiveNavigation(sectionId, fieldId, tabId = "") {
+            const matchingEntry = findNavigationMatch(sectionId, fieldId, tabId);
             if (!matchingEntry) {
                 return;
             }
@@ -1261,7 +1961,20 @@
             jumpSelect.value = state.activeGroupId;
         }
 
-        function findNavigationMatch(sectionId, fieldId) {
+        function findNavigationMatch(sectionId, fieldId, tabId = "") {
+            if (fieldId && tabId) {
+                const exactTabMatch = state.navigationEntries.find((entry) =>
+                    entry.target &&
+                    entry.target.sectionId === sectionId &&
+                    entry.target.fieldId === fieldId &&
+                    entry.target.tabId === tabId
+                );
+
+                if (exactTabMatch) {
+                    return exactTabMatch;
+                }
+            }
+
             if (fieldId) {
                 const exactMatch = state.navigationEntries.find((entry) =>
                     entry.target &&
@@ -1271,6 +1984,18 @@
 
                 if (exactMatch) {
                     return exactMatch;
+                }
+            }
+
+            if (tabId) {
+                const tabMatch = state.navigationEntries.find((entry) =>
+                    entry.target &&
+                    entry.target.sectionId === sectionId &&
+                    entry.target.tabId === tabId
+                );
+
+                if (tabMatch) {
+                    return tabMatch;
                 }
             }
 
@@ -1334,6 +2059,29 @@
             }
         }
 
+        function activateTab(sectionId, tabId, updateNavigation) {
+            const sectionElement = document.getElementById(`section-${sectionId}`);
+            if (!sectionElement) {
+                return;
+            }
+
+            setActiveTabState(sectionId, tabId, false);
+
+            for (const button of sectionElement.querySelectorAll(".tab-button")) {
+                const isActive = button.dataset.tabId === tabId;
+                button.classList.toggle("is-active", isActive);
+                button.setAttribute("aria-selected", isActive ? "true" : "false");
+            }
+
+            for (const panel of sectionElement.querySelectorAll(".tab-panel")) {
+                panel.hidden = panel.dataset.tabId !== tabId;
+            }
+
+            if (updateNavigation) {
+                syncActiveNavigation(sectionId, "", tabId);
+            }
+        }
+
         function focusElementAfterScroll(element) {
             let attempts = 0;
 
@@ -1351,6 +2099,42 @@
             };
 
             window.requestAnimationFrame(tryFocus);
+        }
+
+        function registerField(entry) {
+            if (!state.fieldRegistry.has(entry.fieldId)) {
+                state.fieldRegistry.set(entry.fieldId, []);
+            }
+
+            state.fieldRegistry.get(entry.fieldId).push(entry);
+        }
+
+        function findRegistryEntry(sectionId, fieldId, tabId = "", rowIndex = null) {
+            const matches = (state.fieldRegistry.get(fieldId) || [])
+                .filter((entry) => entry.sectionId === sectionId)
+                .filter((entry) => !tabId || entry.tabId === tabId)
+                .filter((entry) => rowIndex === null || entry.rowIndex === rowIndex)
+                .sort((left, right) => {
+                    const leftIndex = left.rowIndex ?? 0;
+                    const rightIndex = right.rowIndex ?? 0;
+                    return leftIndex - rightIndex;
+                });
+
+            return matches[0] || null;
+        }
+
+        function findFirstFocusableInSection(sectionId, tabId = "") {
+            const entries = [...state.fieldRegistry.values()]
+                .flat()
+                .filter((entry) => entry.sectionId === sectionId)
+                .filter((entry) => !tabId || entry.tabId === tabId)
+                .sort((left, right) => {
+                    const leftIndex = left.rowIndex ?? 0;
+                    const rightIndex = right.rowIndex ?? 0;
+                    return leftIndex - rightIndex;
+                });
+
+            return entries[0] || null;
         }
 
         function flattenNavigationGroups(groups, depth = 0, collection = []) {
@@ -1537,6 +2321,43 @@
             }
 
             return value === "";
+        }
+
+        function buildRepeatingSummary(section) {
+            const minRows = Math.max(Number(section.minRows) || 0, 0);
+            const maxRows = Number.isFinite(Number(section.maxRows)) ? Number(section.maxRows) : null;
+
+            if (maxRows !== null) {
+                return `Add up to ${maxRows} rows. At least ${minRows} row${minRows === 1 ? "" : "s"} must remain.`;
+            }
+
+            return `Add as many rows as needed. At least ${minRows} row${minRows === 1 ? "" : "s"} must remain.`;
+        }
+
+        function appendUnsupportedNote(sectionCard, message) {
+            const unsupported = document.createElement("p");
+            unsupported.className = "unsupported-note";
+            unsupported.textContent = message;
+            sectionCard.appendChild(unsupported);
+        }
+
+        function getFirstInteractiveFieldId(fields) {
+            const firstField = (fields || []).find((field) => field && field.fieldType !== "label");
+            return firstField ? firstField.fieldId : "";
+        }
+
+        function isRepeatingRowFilled(section, row) {
+            for (const field of section.fields || []) {
+                if (!field || field.fieldType === "label") {
+                    continue;
+                }
+
+                if (!isValueEmpty(field.fieldType, row[field.fieldId])) {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         function cloneValue(value) {

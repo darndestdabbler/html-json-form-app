@@ -8,6 +8,35 @@
   "submittedDate": "",
   "status": "blank",
   "configuration": {},
+  "navigation": {
+    "navigationTitle": "Expense Report Navigation",
+    "groups": [
+      {
+        "groupId": "employee-information",
+        "groupLabel": "Employee Information",
+        "target": {
+          "sectionId": "employee-info",
+          "fieldId": "employee-name"
+        }
+      },
+      {
+        "groupId": "expense-line-items",
+        "groupLabel": "Expense Line Items",
+        "target": {
+          "sectionId": "expense-lines",
+          "fieldId": "expense-date"
+        }
+      },
+      {
+        "groupId": "approval",
+        "groupLabel": "Approval",
+        "target": {
+          "sectionId": "approval",
+          "fieldId": "approval-status"
+        }
+      }
+    ]
+  },
   "sections": [
     {
       "sectionId": "employee-info",

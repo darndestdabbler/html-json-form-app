@@ -13,6 +13,7 @@
 | `submittedBy` / `submittedDate` | No | Filled in by the renderer/user |
 | `status` | No | `blank`, `in-progress`, or `submitted` |
 | `configuration` | No | Renderer-owned UI state |
+| `navigation` | No | Optional left-navigation metadata for large or tabbed forms |
 | `sections` | Yes | Ordered collection of form sections |
 
 ## Section Types
@@ -47,6 +48,7 @@ Section IDs, tab IDs, and field IDs use kebab-case so renderer logic and extract
 ## Reusable Structures
 
 - `options[]`: `{ "value": "...", "label": "..." }`
+- `navigation.groups[]`: named jump targets with `groupId`, `groupLabel`, and a `target` object containing `sectionId`, `fieldId`, and optional `tabId`
 - `validation`: supports length, regex, numeric/date range, input-mask, and `customRule` / `customRuleMessage`
 - `visibleWhen`: supports `equals`, `notEquals`, `in`, `notEmpty`, and `empty`
 
