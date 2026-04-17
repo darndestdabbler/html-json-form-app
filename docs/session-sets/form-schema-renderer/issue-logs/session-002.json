@@ -1,0 +1,37 @@
+[
+  {
+    "id": 1,
+    "status": "fixed",
+    "severity": "minor",
+    "summary": "Navigation highlight now updates from scrolling as well as focus changes.",
+    "resolution": "Added a section IntersectionObserver that promotes the most visible section into the active navigation state."
+  },
+  {
+    "id": 2,
+    "status": "deferred",
+    "severity": "minor",
+    "summary": "submittedDate remains populated on save.",
+    "resolution": "Deferred because the written schema spec says submittedDate is auto-populated when the form is saved with data and the session key-behavior notes say Save sets submittedDate to the current timestamp."
+  },
+  {
+    "id": 3,
+    "status": "fixed",
+    "severity": "minor",
+    "summary": "Navigation matching now prefers the most specific field-level target before falling back to section-level matches.",
+    "resolution": "Updated findNavigationMatch to search for exact section-plus-field matches first."
+  },
+  {
+    "id": 4,
+    "status": "fixed",
+    "severity": "minor",
+    "summary": "Navigation focus no longer depends on a fixed timeout after smooth scrolling.",
+    "resolution": "Replaced the hardcoded timeout with requestAnimationFrame-based viewport checking before calling focus."
+  },
+  {
+    "id": 5,
+    "status": "fixed",
+    "severity": "minor",
+    "summary": "Removed a redundant aria-label from controls that already have native labels.",
+    "resolution": "Deleted the extra aria-label assignment in renderField and reran the browser regression checks."
+  }
+]

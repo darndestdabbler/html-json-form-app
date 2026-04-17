@@ -2,14 +2,1559 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Access Form JSON Renderer (placeholder)</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Access Form JSON Renderer</title>
+    <style>
+        :root {
+            --page-bg: linear-gradient(180deg, #f3efe4 0%, #e5ebef 100%);
+            --panel: rgba(255, 252, 245, 0.94);
+            --panel-strong: #fffaf1;
+            --panel-muted: #eef3f6;
+            --border: rgba(30, 62, 74, 0.16);
+            --border-strong: rgba(30, 62, 74, 0.28);
+            --text: #17323d;
+            --muted: #5a6e76;
+            --accent: #0f766e;
+            --accent-soft: rgba(15, 118, 110, 0.12);
+            --accent-strong: #0b5d57;
+            --warning: #b45309;
+            --shadow: 0 20px 48px rgba(33, 44, 52, 0.14);
+            --radius-xl: 28px;
+            --radius-lg: 18px;
+            --radius-md: 12px;
+            --radius-sm: 10px;
+            --font-ui: "Trebuchet MS", "Gill Sans", "Segoe UI", sans-serif;
+            --font-display: "Palatino Linotype", "Book Antiqua", Georgia, serif;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            min-height: 100%;
+        }
+
+        body {
+            font-family: var(--font-ui);
+            color: var(--text);
+            background: var(--page-bg);
+            line-height: 1.5;
+        }
+
+        button,
+        input,
+        select,
+        textarea {
+            font: inherit;
+            color: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        .app-shell {
+            max-width: 1380px;
+            margin: 0 auto;
+            padding: 28px 18px 32px;
+        }
+
+        .app-frame {
+            background: rgba(255, 255, 255, 0.34);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: calc(var(--radius-xl) + 8px);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(22px);
+            overflow: hidden;
+        }
+
+        .topbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: flex-start;
+            justify-content: space-between;
+            padding: 26px 28px;
+            background:
+                radial-gradient(circle at top right, rgba(15, 118, 110, 0.16), transparent 34%),
+                linear-gradient(135deg, rgba(255, 250, 241, 0.96), rgba(233, 240, 244, 0.92));
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand {
+            flex: 1 1 320px;
+            min-width: 0;
+        }
+
+        .eyebrow {
+            margin: 0 0 8px;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.18em;
+            color: var(--accent-strong);
+        }
+
+        .brand h1 {
+            margin: 0;
+            font-family: var(--font-display);
+            font-size: clamp(2rem, 3vw, 3.2rem);
+            font-weight: 700;
+            line-height: 1.02;
+        }
+
+        .brand p {
+            max-width: 72ch;
+            margin: 10px 0 0;
+            color: var(--muted);
+        }
+
+        .toolbar {
+            flex: 0 1 540px;
+            display: grid;
+            gap: 14px;
+        }
+
+        .toolbar-actions,
+        .toolbar-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            justify-content: flex-end;
+        }
+
+        .toolbar-meta {
+            gap: 14px;
+        }
+
+        .button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 44px;
+            padding: 0 18px;
+            border: 1px solid transparent;
+            border-radius: 999px;
+            background: var(--text);
+            color: #fffaf1;
+            font-weight: 600;
+            transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+        }
+
+        .button:hover:enabled,
+        .button:focus-visible {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 18px rgba(23, 50, 61, 0.18);
+        }
+
+        .button:focus-visible,
+        .jump-select:focus-visible,
+        .text-input:focus-visible,
+        .field-control:focus-visible,
+        .nav-button:focus-visible {
+            outline: 3px solid rgba(15, 118, 110, 0.22);
+            outline-offset: 2px;
+        }
+
+        .button.secondary {
+            background: rgba(255, 255, 255, 0.7);
+            color: var(--text);
+            border-color: var(--border);
+        }
+
+        .button.accent {
+            background: linear-gradient(135deg, #0f766e, #115e59);
+        }
+
+        .button:disabled {
+            cursor: not-allowed;
+            opacity: 0.55;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            min-height: 40px;
+            padding: 0 16px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.72);
+            border: 1px solid var(--border);
+            font-weight: 600;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--warning);
+            box-shadow: 0 0 0 5px rgba(180, 83, 9, 0.12);
+        }
+
+        .status-pill[data-status="in-progress"] .status-dot {
+            background: #0f766e;
+            box-shadow: 0 0 0 5px rgba(15, 118, 110, 0.12);
+        }
+
+        .status-pill[data-status="submitted"] .status-dot {
+            background: #2563eb;
+            box-shadow: 0 0 0 5px rgba(37, 99, 235, 0.12);
+        }
+
+        .meta-field {
+            display: grid;
+            gap: 6px;
+            min-width: min(260px, 100%);
+        }
+
+        .meta-field label {
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        .text-input,
+        .field-control {
+            width: 100%;
+            min-height: 46px;
+            padding: 10px 13px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: rgba(255, 255, 255, 0.88);
+            transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+        }
+
+        textarea.field-control {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .text-input:hover,
+        .field-control:hover {
+            border-color: var(--border-strong);
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
+            gap: 0;
+            min-height: 60vh;
+        }
+
+        .navigation {
+            display: none;
+            padding: 24px 18px 24px 22px;
+            border-right: 1px solid var(--border);
+            background: linear-gradient(180deg, rgba(255, 251, 244, 0.9), rgba(235, 241, 244, 0.82));
+        }
+
+        .navigation.is-visible {
+            display: block;
+        }
+
+        .navigation h2 {
+            margin: 0 0 14px;
+            font-family: var(--font-display);
+            font-size: 1.32rem;
+        }
+
+        .nav-list {
+            display: grid;
+            gap: 8px;
+        }
+
+        .nav-button {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 12px 14px;
+            border-radius: 14px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--text);
+            text-align: left;
+        }
+
+        .nav-button[data-depth="1"] {
+            margin-left: 14px;
+            width: calc(100% - 14px);
+        }
+
+        .nav-button:hover,
+        .nav-button:focus-visible {
+            background: rgba(255, 255, 255, 0.58);
+            border-color: var(--border);
+        }
+
+        .nav-button.is-active {
+            background: var(--accent-soft);
+            border-color: rgba(15, 118, 110, 0.3);
+            color: var(--accent-strong);
+            font-weight: 700;
+        }
+
+        .nav-label {
+            flex: 1 1 auto;
+        }
+
+        .nav-arrow {
+            opacity: 0.55;
+        }
+
+        .content {
+            display: grid;
+            gap: 22px;
+            padding: 24px;
+        }
+
+        .mobile-jump {
+            display: none;
+            gap: 8px;
+            padding: 18px 18px 0;
+        }
+
+        .mobile-jump.is-visible {
+            display: grid;
+        }
+
+        .mobile-jump label {
+            font-size: 0.84rem;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+
+        .jump-select {
+            min-height: 44px;
+            padding: 10px 13px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.88);
+        }
+
+        .canvas-header {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 22px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            background: var(--panel);
+        }
+
+        .canvas-title {
+            display: grid;
+            gap: 4px;
+        }
+
+        .canvas-title strong {
+            font-size: 1rem;
+            letter-spacing: 0.02em;
+        }
+
+        .canvas-title span,
+        .canvas-meta {
+            color: var(--muted);
+            font-size: 0.92rem;
+        }
+
+        .empty-state {
+            display: grid;
+            gap: 16px;
+            align-content: center;
+            justify-items: start;
+            min-height: 420px;
+            padding: clamp(28px, 4vw, 56px);
+            border: 1px dashed rgba(23, 50, 61, 0.24);
+            border-radius: var(--radius-xl);
+            background:
+                radial-gradient(circle at top left, rgba(15, 118, 110, 0.12), transparent 28%),
+                linear-gradient(180deg, rgba(255, 252, 245, 0.82), rgba(240, 244, 247, 0.8));
+        }
+
+        .empty-state h2 {
+            margin: 0;
+            font-family: var(--font-display);
+            font-size: clamp(1.9rem, 3vw, 2.6rem);
+            line-height: 1.08;
+        }
+
+        .empty-state p {
+            max-width: 54ch;
+            margin: 0;
+            color: var(--muted);
+        }
+
+        .sample-note {
+            margin: 0;
+            font-size: 0.92rem;
+            color: var(--muted);
+        }
+
+        .form-sections {
+            display: grid;
+            gap: 20px;
+        }
+
+        .section-card {
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            background: var(--panel);
+            overflow: hidden;
+        }
+
+        .section-head {
+            padding: 18px 22px;
+            border-bottom: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.64);
+        }
+
+        .section-head h2 {
+            margin: 0;
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+        }
+
+        .section-head p {
+            margin: 8px 0 0;
+            color: var(--muted);
+        }
+
+        .section-grid {
+            display: grid;
+            gap: 18px;
+            padding: 22px;
+        }
+
+        .field {
+            display: grid;
+            gap: 8px;
+            scroll-margin-top: 24px;
+        }
+
+        .field[hidden] {
+            display: none;
+        }
+
+        .field label,
+        .checkbox-label {
+            font-weight: 700;
+            letter-spacing: 0.01em;
+        }
+
+        .required-badge {
+            color: var(--accent-strong);
+        }
+
+        .field-help {
+            margin: 0;
+            color: var(--muted);
+            font-size: 0.92rem;
+        }
+
+        .checkbox-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            min-height: 46px;
+            padding: 10px 13px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: rgba(255, 255, 255, 0.88);
+        }
+
+        .checkbox-row input {
+            width: 18px;
+            height: 18px;
+            margin: 0;
+        }
+
+        .label-field {
+            padding: 18px 20px;
+            border-radius: var(--radius-md);
+            background: rgba(15, 118, 110, 0.08);
+            border: 1px solid rgba(15, 118, 110, 0.14);
+        }
+
+        .label-field strong {
+            display: block;
+            font-size: 1.05rem;
+        }
+
+        .unsupported-note {
+            margin: 0;
+            padding: 20px 22px 24px;
+            color: var(--muted);
+        }
+
+        .action-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            justify-content: space-between;
+            padding: 18px 22px 22px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            background: var(--panel);
+        }
+
+        .action-meta {
+            color: var(--muted);
+            font-size: 0.92rem;
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        @media (max-width: 980px) {
+            .layout {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .navigation {
+                display: none !important;
+            }
+
+            .mobile-jump.is-visible {
+                display: grid;
+            }
+        }
+
+        @media (max-width: 760px) {
+            .app-shell {
+                padding: 14px 10px 22px;
+            }
+
+            .topbar,
+            .content {
+                padding: 18px;
+            }
+
+            .toolbar-actions,
+            .toolbar-meta {
+                justify-content: flex-start;
+            }
+
+            .section-head,
+            .section-grid,
+            .canvas-header,
+            .action-row {
+                padding-left: 16px;
+                padding-right: 16px;
+            }
+        }
+
+        @media print {
+            body {
+                background: #ffffff;
+            }
+
+            .topbar,
+            .navigation,
+            .mobile-jump,
+            .action-row {
+                display: none !important;
+            }
+
+            .app-frame,
+            .section-card,
+            .canvas-header {
+                box-shadow: none;
+                border-color: #cccccc;
+                background: #ffffff;
+            }
+        }
+    </style>
 </head>
 <body>
-    <h1>Access Form JSON Renderer</h1>
-    <p>
-        Placeholder. The single-file renderer is built in the
-        <code>form-schema-renderer</code> session set -- see
-        <a href="../docs/session-sets/form-schema-renderer/spec.md">spec.md</a>.
-    </p>
+    <div class="app-shell">
+        <div class="app-frame">
+            <header class="topbar">
+                <div class="brand">
+                    <p class="eyebrow">Access Form JSON</p>
+                    <h1 id="app-title">Form Workspace</h1>
+                    <p id="app-description">Open a `.form.json` file to render and capture form data in a single portable document.</p>
+                </div>
+
+                <div class="toolbar">
+                    <div class="toolbar-actions">
+                        <button id="open-button" class="button secondary" type="button">Open Form</button>
+                        <button id="save-button" class="button secondary" type="button" disabled>Save</button>
+                        <button id="submit-button" class="button accent" type="button" disabled>Save &amp; Mark Submitted</button>
+                    </div>
+
+                    <div class="toolbar-meta">
+                        <div id="status-pill" class="status-pill" data-status="blank" aria-live="polite">
+                            <span class="status-dot" aria-hidden="true"></span>
+                            <span id="status-text">Blank</span>
+                        </div>
+
+                        <div class="meta-field">
+                            <label for="submitted-by-input">Submitted By</label>
+                            <input id="submitted-by-input" class="text-input" type="text" placeholder="Enter your name" disabled>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="mobile-jump" id="mobile-jump">
+                <label for="jump-select">Jump to Section</label>
+                <select id="jump-select" class="jump-select">
+                    <option value="">Select a section</option>
+                </select>
+            </div>
+
+            <div class="layout">
+                <aside id="navigation-pane" class="navigation" aria-label="Form navigation">
+                    <h2 id="navigation-title">Form Navigation</h2>
+                    <div id="navigation-list" class="nav-list"></div>
+                </aside>
+
+                <main class="content">
+                    <section class="canvas-header" aria-live="polite">
+                        <div class="canvas-title">
+                            <strong id="file-name">No file loaded</strong>
+                            <span id="canvas-subtitle">Everything stays client-side. Open a form definition to begin.</span>
+                        </div>
+                        <div id="canvas-meta" class="canvas-meta">No unsaved changes.</div>
+                    </section>
+
+                    <section id="empty-state" class="empty-state">
+                        <h2>Bring a form to life.</h2>
+                        <p>The renderer opens standalone `.form.json` files, displays the form, and writes values back into the same JSON structure when you save.</p>
+                        <p class="sample-note">Tip: when serving this folder locally for testing, you can load a sample automatically with `?sample=samples/simple-contact.form.json`.</p>
+                        <button id="empty-open-button" class="button" type="button">Choose a Form File</button>
+                    </section>
+
+                    <section id="form-sections" class="form-sections" hidden></section>
+
+                    <section class="action-row">
+                        <div class="action-meta" id="action-meta">Open a form to enable saving and submission status updates.</div>
+                        <div class="toolbar-actions">
+                            <button id="footer-save-button" class="button secondary" type="button" disabled>Save</button>
+                            <button id="footer-submit-button" class="button accent" type="button" disabled>Save &amp; Mark Submitted</button>
+                        </div>
+                    </section>
+                </main>
+            </div>
+        </div>
+    </div>
+
+    <input id="fallback-file-input" class="sr-only" type="file" accept=".json,.form.json,application/json">
+
+    <script>
+        const state = {
+            formData: null,
+            fileHandle: null,
+            fileName: "",
+            hasUnsavedChanges: false,
+            activeGroupId: "",
+            fieldRegistry: new Map(),
+            navigationEntries: [],
+            sectionObserver: null,
+            sectionVisibility: new Map()
+        };
+
+        const supportedControlTypes = new Set([
+            "text",
+            "textarea",
+            "number",
+            "date",
+            "checkbox",
+            "dropdown",
+            "label",
+            "email",
+            "phone"
+        ]);
+
+        const appTitle = document.getElementById("app-title");
+        const appDescription = document.getElementById("app-description");
+        const fileNameElement = document.getElementById("file-name");
+        const canvasSubtitle = document.getElementById("canvas-subtitle");
+        const canvasMeta = document.getElementById("canvas-meta");
+        const actionMeta = document.getElementById("action-meta");
+        const statusPill = document.getElementById("status-pill");
+        const statusText = document.getElementById("status-text");
+        const openButton = document.getElementById("open-button");
+        const emptyOpenButton = document.getElementById("empty-open-button");
+        const saveButton = document.getElementById("save-button");
+        const footerSaveButton = document.getElementById("footer-save-button");
+        const submitButton = document.getElementById("submit-button");
+        const footerSubmitButton = document.getElementById("footer-submit-button");
+        const submittedByInput = document.getElementById("submitted-by-input");
+        const emptyState = document.getElementById("empty-state");
+        const formSections = document.getElementById("form-sections");
+        const fallbackFileInput = document.getElementById("fallback-file-input");
+        const navigationPane = document.getElementById("navigation-pane");
+        const navigationTitle = document.getElementById("navigation-title");
+        const navigationList = document.getElementById("navigation-list");
+        const mobileJump = document.getElementById("mobile-jump");
+        const jumpSelect = document.getElementById("jump-select");
+
+        const supportsFileSystemAccess = "showOpenFilePicker" in window && "showSaveFilePicker" in window;
+
+        openButton.addEventListener("click", openFormFile);
+        emptyOpenButton.addEventListener("click", openFormFile);
+        saveButton.addEventListener("click", () => saveForm(false));
+        footerSaveButton.addEventListener("click", () => saveForm(false));
+        submitButton.addEventListener("click", () => saveForm(true));
+        footerSubmitButton.addEventListener("click", () => saveForm(true));
+        fallbackFileInput.addEventListener("change", handleFallbackFileOpen);
+        jumpSelect.addEventListener("change", () => {
+            if (jumpSelect.value) {
+                activateNavigationTarget(jumpSelect.value);
+            }
+        });
+        submittedByInput.addEventListener("input", () => {
+            if (!state.formData) {
+                return;
+            }
+
+            state.formData.submittedBy = submittedByInput.value;
+            markFormDirty();
+        });
+
+        void boot();
+
+        async function boot() {
+            setCanvasState("No file loaded", "Everything stays client-side. Open a form definition to begin.", "No unsaved changes.");
+            setButtonsEnabled(false);
+
+            if (!supportsFileSystemAccess) {
+                canvasMeta.textContent = "Using browser download fallback for save.";
+                actionMeta.textContent = "Your browser does not expose the File System Access API, so saving will download a fresh JSON file.";
+            }
+
+            const params = new URLSearchParams(window.location.search);
+            const samplePath = params.get("sample");
+
+            if (samplePath) {
+                try {
+                    const response = await fetch(samplePath, { cache: "no-store" });
+                    if (!response.ok) {
+                        throw new Error("Sample request failed.");
+                    }
+
+                    const formData = await response.json();
+                    loadFormData(formData, samplePath.split("/").pop() || samplePath, null);
+                } catch (error) {
+                    console.error(error);
+                    setCanvasState("Sample load failed", "The requested sample could not be loaded. You can still open a form file manually.", "No unsaved changes.");
+                }
+            }
+        }
+
+        async function openFormFile() {
+            try {
+                if (supportsFileSystemAccess) {
+                    const [handle] = await window.showOpenFilePicker({
+                        multiple: false,
+                        types: [{
+                            description: "JSON form files",
+                            accept: {
+                                "application/json": [".json", ".form.json"]
+                            }
+                        }]
+                    });
+
+                    const file = await handle.getFile();
+                    const formData = JSON.parse(await file.text());
+                    loadFormData(formData, file.name, handle);
+                    return;
+                }
+
+                fallbackFileInput.value = "";
+                fallbackFileInput.click();
+            } catch (error) {
+                if (error && error.name === "AbortError") {
+                    return;
+                }
+
+                console.error(error);
+                window.alert("The selected file could not be opened as JSON.");
+            }
+        }
+
+        async function handleFallbackFileOpen(event) {
+            const [file] = event.target.files || [];
+            if (!file) {
+                return;
+            }
+
+            try {
+                const formData = JSON.parse(await file.text());
+                loadFormData(formData, file.name, null);
+            } catch (error) {
+                console.error(error);
+                window.alert("The selected file could not be opened as JSON.");
+            }
+        }
+
+        function loadFormData(formData, sourceName, fileHandle) {
+            if (!formData || typeof formData !== "object" || !Array.isArray(formData.sections)) {
+                throw new Error("The file does not contain a valid form definition.");
+            }
+
+            state.formData = cloneValue(formData);
+            state.fileHandle = fileHandle;
+            state.fileName = sourceName;
+            state.hasUnsavedChanges = false;
+            state.activeGroupId = "";
+
+            normalizeFormData(state.formData);
+            submittedByInput.disabled = false;
+            submittedByInput.value = state.formData.submittedBy || "";
+
+            renderForm();
+            updateStatusPresentation();
+            setButtonsEnabled(true);
+            updateDirtyPresentation();
+        }
+
+        function normalizeFormData(formData) {
+            formData.formTitle = typeof formData.formTitle === "string" ? formData.formTitle : "Untitled Form";
+            formData.formDescription = typeof formData.formDescription === "string" ? formData.formDescription : "";
+            formData.submittedBy = typeof formData.submittedBy === "string" ? formData.submittedBy : "";
+            formData.submittedDate = typeof formData.submittedDate === "string" ? formData.submittedDate : "";
+            formData.status = typeof formData.status === "string" ? formData.status : "blank";
+            formData.configuration = formData.configuration && typeof formData.configuration === "object" ? formData.configuration : {};
+
+            for (const section of formData.sections) {
+                if (section.sectionType === "standard" && Array.isArray(section.fields)) {
+                    for (const field of section.fields) {
+                        normalizeFieldValue(field, formData.status === "blank");
+                    }
+                }
+            }
+        }
+
+        function normalizeFieldValue(field, applyDefaultValue) {
+            if (!field || typeof field !== "object" || field.fieldType === "label") {
+                return;
+            }
+
+            const hasValue = Object.prototype.hasOwnProperty.call(field, "value");
+            const defaultValue = Object.prototype.hasOwnProperty.call(field, "defaultValue") ? field.defaultValue : undefined;
+            const shouldApplyDefault = applyDefaultValue && isValueEmpty(field.fieldType, field.value) && defaultValue !== undefined;
+
+            if (!hasValue || shouldApplyDefault) {
+                if (shouldApplyDefault || defaultValue !== undefined) {
+                    field.value = cloneValue(defaultValue);
+                    return;
+                }
+
+                switch (field.fieldType) {
+                    case "checkbox":
+                        field.value = false;
+                        break;
+                    case "number":
+                    case "currency":
+                        field.value = null;
+                        break;
+                    default:
+                        field.value = "";
+                        break;
+                }
+            }
+        }
+
+        function renderForm() {
+            const formData = state.formData;
+            state.fieldRegistry.clear();
+            state.navigationEntries = flattenNavigationGroups(formData.navigation && Array.isArray(formData.navigation.groups) ? formData.navigation.groups : []);
+            state.sectionVisibility.clear();
+
+            appTitle.textContent = formData.formTitle || "Form Workspace";
+            appDescription.textContent = formData.formDescription || "Fill in the form fields below and save the updated JSON file.";
+            document.title = `${formData.formTitle || "Form"} | Access Form JSON Renderer`;
+
+            emptyState.hidden = true;
+            formSections.hidden = false;
+            formSections.replaceChildren();
+
+            setCanvasState(
+                state.fileName || formData.formTitle || "Untitled Form",
+                formData.formDescription || "Rendered from a portable JSON form definition.",
+                ""
+            );
+
+            for (const section of formData.sections) {
+                formSections.appendChild(renderSection(section));
+            }
+
+            renderNavigation();
+            setupSectionObserver();
+        }
+
+        function renderSection(section) {
+            const sectionCard = document.createElement("section");
+            sectionCard.className = "section-card";
+            sectionCard.id = `section-${section.sectionId}`;
+            sectionCard.dataset.sectionId = section.sectionId || "";
+
+            const head = document.createElement("div");
+            head.className = "section-head";
+
+            const title = document.createElement("h2");
+            title.textContent = section.sectionTitle || "Untitled Section";
+            head.appendChild(title);
+
+            if (section.sectionType !== "standard") {
+                const typeLabel = document.createElement("p");
+                typeLabel.textContent = `${humanizeSectionType(section.sectionType)} rendering is planned for Session 3.`;
+                head.appendChild(typeLabel);
+            }
+
+            sectionCard.appendChild(head);
+
+            if (section.sectionType !== "standard" || !Array.isArray(section.fields)) {
+                const unsupported = document.createElement("p");
+                unsupported.className = "unsupported-note";
+                unsupported.textContent = "This section type is preserved in the JSON model, but the interactive renderer for it has not been added yet.";
+                sectionCard.appendChild(unsupported);
+                return sectionCard;
+            }
+
+            const grid = document.createElement("div");
+            grid.className = "section-grid";
+
+            for (const field of section.fields) {
+                grid.appendChild(renderField(section, field));
+            }
+
+            sectionCard.appendChild(grid);
+            return sectionCard;
+        }
+
+        function renderField(section, field) {
+            const fieldWrapper = document.createElement("div");
+            fieldWrapper.className = "field";
+            fieldWrapper.dataset.fieldId = field.fieldId || "";
+            fieldWrapper.dataset.sectionId = section.sectionId || "";
+
+            if (field.visible === false) {
+                fieldWrapper.hidden = true;
+            }
+
+            if (!supportedControlTypes.has(field.fieldType)) {
+                const label = document.createElement("label");
+                label.textContent = field.fieldLabel || field.fieldId || "Unsupported Field";
+                fieldWrapper.appendChild(label);
+
+                const note = document.createElement("p");
+                note.className = "field-help";
+                note.textContent = `${field.fieldType} rendering is coming in Session 3. The field remains intact in the JSON file.`;
+                fieldWrapper.appendChild(note);
+                return fieldWrapper;
+            }
+
+            if (field.fieldType === "label") {
+                const labelField = document.createElement("div");
+                labelField.className = "label-field";
+
+                const strong = document.createElement("strong");
+                strong.textContent = field.fieldLabel || "";
+                labelField.appendChild(strong);
+
+                if (field.helpText) {
+                    const helper = document.createElement("p");
+                    helper.className = "field-help";
+                    helper.textContent = field.helpText;
+                    labelField.appendChild(helper);
+                }
+
+                fieldWrapper.appendChild(labelField);
+                return fieldWrapper;
+            }
+
+            const controlId = `${section.sectionId}-${field.fieldId}`;
+            if (field.fieldType !== "checkbox") {
+                const label = document.createElement("label");
+                label.setAttribute("for", controlId);
+                label.innerHTML = `${escapeHtml(field.fieldLabel || field.fieldId || "Untitled Field")}${field.required ? ' <span class="required-badge" aria-hidden="true">*</span>' : ""}`;
+                fieldWrapper.appendChild(label);
+            }
+
+            let control;
+            switch (field.fieldType) {
+                case "textarea":
+                    control = document.createElement("textarea");
+                    control.rows = Number.isInteger(field.rows) ? field.rows : 4;
+                    break;
+                case "dropdown":
+                    control = document.createElement("select");
+                    break;
+                case "checkbox":
+                    control = document.createElement("input");
+                    control.type = "checkbox";
+                    break;
+                default:
+                    control = document.createElement("input");
+                    control.type = mapInputType(field.fieldType);
+                    break;
+            }
+
+            control.className = field.fieldType === "checkbox" ? "" : "field-control";
+            control.id = controlId;
+            control.name = field.fieldId || controlId;
+            control.disabled = Boolean(field.readOnly);
+
+            applyCommonFieldAttributes(control, field);
+            bindControlValue(control, field);
+
+            const focusTarget = field.fieldType === "checkbox"
+                ? createCheckboxRow(control, field)
+                : control;
+
+            if (field.fieldType === "dropdown") {
+                populateSelectOptions(control, field);
+            }
+
+            attachFieldListeners(control, section, field);
+            fieldWrapper.appendChild(focusTarget);
+
+            if (field.helpText) {
+                const helper = document.createElement("p");
+                helper.className = "field-help";
+                helper.textContent = field.helpText;
+                fieldWrapper.appendChild(helper);
+            }
+
+            state.fieldRegistry.set(field.fieldId, {
+                sectionId: section.sectionId,
+                wrapper: fieldWrapper,
+                focusElement: field.fieldType === "checkbox" ? control : focusTarget,
+                field
+            });
+
+            return fieldWrapper;
+        }
+
+        function createCheckboxRow(control, field) {
+            const wrapper = document.createElement("label");
+            wrapper.className = "checkbox-row";
+            wrapper.setAttribute("for", control.id);
+
+            const text = document.createElement("span");
+            text.className = "checkbox-label";
+            text.innerHTML = `${escapeHtml(field.fieldLabel || field.fieldId || "Checkbox")}${field.required ? ' <span class="required-badge" aria-hidden="true">*</span>' : ""}`;
+
+            wrapper.appendChild(control);
+            wrapper.appendChild(text);
+            return wrapper;
+        }
+
+        function mapInputType(fieldType) {
+            switch (fieldType) {
+                case "number":
+                    return "number";
+                case "date":
+                    return "date";
+                case "email":
+                    return "email";
+                case "phone":
+                    return "tel";
+                default:
+                    return "text";
+            }
+        }
+
+        function applyCommonFieldAttributes(control, field) {
+            if (field.placeholder && "placeholder" in control) {
+                control.placeholder = field.placeholder;
+            }
+
+            const validation = field.validation || {};
+
+            if (control instanceof HTMLInputElement && control.type === "number") {
+                if (validation.min !== undefined) {
+                    control.min = validation.min;
+                }
+                if (validation.max !== undefined) {
+                    control.max = validation.max;
+                }
+                if (validation.step !== undefined) {
+                    control.step = validation.step;
+                }
+            }
+
+            if (control instanceof HTMLInputElement && control.type === "date") {
+                if (validation.min !== undefined) {
+                    control.min = validation.min;
+                }
+                if (validation.max !== undefined) {
+                    control.max = validation.max;
+                }
+            }
+        }
+
+        function bindControlValue(control, field) {
+            if (control instanceof HTMLSelectElement) {
+                return;
+            }
+
+            if (control instanceof HTMLInputElement && control.type === "checkbox") {
+                control.checked = Boolean(field.value);
+                return;
+            }
+
+            control.value = field.value ?? "";
+        }
+
+        function populateSelectOptions(control, field) {
+            const placeholderOption = document.createElement("option");
+            placeholderOption.value = "";
+            placeholderOption.textContent = field.placeholder || `Select ${field.fieldLabel || "an option"}`;
+            control.appendChild(placeholderOption);
+
+            for (const option of field.options || []) {
+                const optionElement = document.createElement("option");
+                optionElement.value = option.value;
+                optionElement.textContent = option.label;
+                control.appendChild(optionElement);
+            }
+
+            control.value = field.value ?? "";
+        }
+
+        function attachFieldListeners(control, section, field) {
+            const eventName = control instanceof HTMLSelectElement || (control instanceof HTMLInputElement && control.type === "checkbox")
+                ? "change"
+                : "input";
+
+            control.addEventListener(eventName, () => {
+                updateFieldValueFromControl(field, control);
+                markFormDirty();
+            });
+
+            control.addEventListener("focus", () => {
+                syncActiveNavigation(section.sectionId, field.fieldId);
+            });
+        }
+
+        function updateFieldValueFromControl(field, control) {
+            if (control instanceof HTMLInputElement && control.type === "checkbox") {
+                field.value = control.checked;
+                return;
+            }
+
+            if (control instanceof HTMLInputElement && control.type === "number") {
+                field.value = control.value === "" ? null : Number(control.value);
+                return;
+            }
+
+            field.value = control.value;
+        }
+
+        function renderNavigation() {
+            navigationList.replaceChildren();
+            jumpSelect.replaceChildren();
+
+            const defaultOption = document.createElement("option");
+            defaultOption.value = "";
+            defaultOption.textContent = "Select a section";
+            jumpSelect.appendChild(defaultOption);
+
+            if (state.navigationEntries.length === 0) {
+                navigationPane.classList.remove("is-visible");
+                mobileJump.classList.remove("is-visible");
+                return;
+            }
+
+            navigationTitle.textContent = state.formData.navigation && state.formData.navigation.navigationTitle
+                ? state.formData.navigation.navigationTitle
+                : "Form Navigation";
+
+            for (const entry of state.navigationEntries) {
+                if (!entry.target || !entry.target.sectionId) {
+                    continue;
+                }
+
+                const button = document.createElement("button");
+                button.type = "button";
+                button.className = "nav-button";
+                button.dataset.groupId = entry.groupId;
+                button.dataset.depth = String(entry.depth);
+
+                const label = document.createElement("span");
+                label.className = "nav-label";
+                label.textContent = entry.groupLabel;
+
+                const arrow = document.createElement("span");
+                arrow.className = "nav-arrow";
+                arrow.setAttribute("aria-hidden", "true");
+                arrow.textContent = "›";
+
+                button.appendChild(label);
+                button.appendChild(arrow);
+                button.addEventListener("click", () => activateNavigationTarget(entry.groupId));
+                navigationList.appendChild(button);
+
+                const option = document.createElement("option");
+                option.value = entry.groupId;
+                option.textContent = `${entry.depth > 0 ? " ".repeat(entry.depth * 2) : ""}${entry.groupLabel}`;
+                jumpSelect.appendChild(option);
+            }
+
+            navigationPane.classList.add("is-visible");
+            mobileJump.classList.add("is-visible");
+        }
+
+        function activateNavigationTarget(groupId) {
+            const entry = state.navigationEntries.find((item) => item.groupId === groupId);
+            if (!entry || !entry.target) {
+                return;
+            }
+
+            const sectionElement = document.getElementById(`section-${entry.target.sectionId}`);
+            if (sectionElement) {
+                sectionElement.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+
+            if (entry.target.fieldId) {
+                const registryEntry = state.fieldRegistry.get(entry.target.fieldId);
+                if (registryEntry && registryEntry.focusElement) {
+                    syncActiveNavigation(registryEntry.sectionId, entry.target.fieldId);
+                    focusElementAfterScroll(registryEntry.focusElement);
+                    return;
+                }
+            }
+
+            syncActiveNavigation(entry.target.sectionId, entry.target.fieldId || "");
+        }
+
+        function syncActiveNavigation(sectionId, fieldId) {
+            const matchingEntry = findNavigationMatch(sectionId, fieldId);
+            if (!matchingEntry) {
+                return;
+            }
+
+            state.activeGroupId = matchingEntry.groupId;
+
+            for (const button of navigationList.querySelectorAll(".nav-button")) {
+                button.classList.toggle("is-active", button.dataset.groupId === state.activeGroupId);
+            }
+
+            jumpSelect.value = state.activeGroupId;
+        }
+
+        function findNavigationMatch(sectionId, fieldId) {
+            if (fieldId) {
+                const exactMatch = state.navigationEntries.find((entry) =>
+                    entry.target &&
+                    entry.target.sectionId === sectionId &&
+                    entry.target.fieldId === fieldId
+                );
+
+                if (exactMatch) {
+                    return exactMatch;
+                }
+            }
+
+            return state.navigationEntries.find((entry) =>
+                entry.target &&
+                entry.target.sectionId === sectionId &&
+                !entry.target.fieldId
+            ) || state.navigationEntries.find((entry) =>
+                entry.target &&
+                entry.target.sectionId === sectionId
+            );
+        }
+
+        function setupSectionObserver() {
+            if (state.sectionObserver) {
+                state.sectionObserver.disconnect();
+                state.sectionObserver = null;
+            }
+
+            state.sectionVisibility.clear();
+
+            if (state.navigationEntries.length === 0) {
+                return;
+            }
+
+            const sections = [...formSections.querySelectorAll(".section-card[data-section-id]")];
+            if (sections.length === 0 || !("IntersectionObserver" in window)) {
+                return;
+            }
+
+            state.sectionObserver = new IntersectionObserver((entries) => {
+                for (const entry of entries) {
+                    state.sectionVisibility.set(entry.target.dataset.sectionId, {
+                        isIntersecting: entry.isIntersecting,
+                        ratio: entry.intersectionRatio,
+                        top: Math.abs(entry.boundingClientRect.top)
+                    });
+                }
+
+                const bestVisibleSection = [...state.sectionVisibility.entries()]
+                    .filter(([, visibility]) => visibility.isIntersecting)
+                    .sort((left, right) => {
+                        if (right[1].ratio !== left[1].ratio) {
+                            return right[1].ratio - left[1].ratio;
+                        }
+
+                        return left[1].top - right[1].top;
+                    })[0];
+
+                if (bestVisibleSection) {
+                    syncActiveNavigation(bestVisibleSection[0], "");
+                }
+            }, {
+                root: null,
+                rootMargin: "-18% 0px -52% 0px",
+                threshold: [0.15, 0.35, 0.55, 0.8]
+            });
+
+            for (const section of sections) {
+                state.sectionObserver.observe(section);
+            }
+        }
+
+        function focusElementAfterScroll(element) {
+            let attempts = 0;
+
+            const tryFocus = () => {
+                const rect = element.getBoundingClientRect();
+                const withinViewport = rect.top >= 0 && rect.bottom <= window.innerHeight;
+
+                if (withinViewport || attempts >= 30) {
+                    element.focus({ preventScroll: true });
+                    return;
+                }
+
+                attempts += 1;
+                window.requestAnimationFrame(tryFocus);
+            };
+
+            window.requestAnimationFrame(tryFocus);
+        }
+
+        function flattenNavigationGroups(groups, depth = 0, collection = []) {
+            for (const group of groups) {
+                collection.push({
+                    groupId: group.groupId,
+                    groupLabel: group.groupLabel,
+                    target: group.target || null,
+                    depth
+                });
+
+                if (Array.isArray(group.children)) {
+                    flattenNavigationGroups(group.children, depth + 1, collection);
+                }
+            }
+
+            return collection;
+        }
+
+        async function saveForm(markSubmitted) {
+            if (!state.formData) {
+                return;
+            }
+
+            if (markSubmitted) {
+                state.formData.status = "submitted";
+            } else if (state.formData.status === "blank") {
+                state.formData.status = "in-progress";
+            }
+
+            state.formData.submittedBy = submittedByInput.value;
+            state.formData.submittedDate = new Date().toISOString();
+
+            const serialized = `${JSON.stringify(state.formData, null, 2)}\n`;
+
+            try {
+                if (supportsFileSystemAccess) {
+                    if (!state.fileHandle) {
+                        state.fileHandle = await window.showSaveFilePicker({
+                            suggestedName: buildSuggestedFileName(),
+                            types: [{
+                                description: "JSON form files",
+                                accept: {
+                                    "application/json": [".json", ".form.json"]
+                                }
+                            }]
+                        });
+                    }
+
+                    const writable = await state.fileHandle.createWritable();
+                    await writable.write(serialized);
+                    await writable.close();
+                } else {
+                    downloadJson(serialized, buildSuggestedFileName());
+                }
+
+                state.hasUnsavedChanges = false;
+                updateStatusPresentation();
+                updateDirtyPresentation();
+            } catch (error) {
+                if (error && error.name === "AbortError") {
+                    return;
+                }
+
+                console.error(error);
+                window.alert("The form could not be saved.");
+            }
+        }
+
+        function buildSuggestedFileName() {
+            if (state.fileName) {
+                return state.fileName;
+            }
+
+            const title = (state.formData && state.formData.formTitle) ? state.formData.formTitle : "form";
+            return `${title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "form"}.form.json`;
+        }
+
+        function downloadJson(serialized, fileName) {
+            const blob = new Blob([serialized], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const anchor = document.createElement("a");
+            anchor.href = url;
+            anchor.download = fileName;
+            anchor.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function markFormDirty() {
+            if (!state.formData) {
+                return;
+            }
+
+            if (state.formData.status === "blank") {
+                state.formData.status = "in-progress";
+            }
+
+            state.hasUnsavedChanges = true;
+            updateStatusPresentation();
+            updateDirtyPresentation();
+        }
+
+        function updateStatusPresentation() {
+            if (!state.formData) {
+                statusPill.dataset.status = "blank";
+                statusText.textContent = "Blank";
+                return;
+            }
+
+            const label = humanizeStatus(state.formData.status);
+            statusPill.dataset.status = state.formData.status || "blank";
+            statusText.textContent = label;
+        }
+
+        function updateDirtyPresentation() {
+            if (!state.formData) {
+                canvasMeta.textContent = "No unsaved changes.";
+                actionMeta.textContent = "Open a form to enable saving and submission status updates.";
+                return;
+            }
+
+            if (state.hasUnsavedChanges) {
+                canvasMeta.textContent = "Unsaved changes are ready to write back into the JSON file.";
+                actionMeta.textContent = "Status flips to in-progress on the first edit. Save writes the updated values back into the form JSON.";
+                return;
+            }
+
+            const savedAt = state.formData.submittedDate
+                ? `Last saved ${new Date(state.formData.submittedDate).toLocaleString()}.`
+                : "No unsaved changes.";
+
+            canvasMeta.textContent = savedAt;
+            actionMeta.textContent = state.formData.status === "submitted"
+                ? "The form is marked submitted. You can still save again if you need an updated copy."
+                : "The form is ready to edit, save, or mark as submitted.";
+        }
+
+        function setButtonsEnabled(isEnabled) {
+            saveButton.disabled = !isEnabled;
+            footerSaveButton.disabled = !isEnabled;
+            submitButton.disabled = !isEnabled;
+            footerSubmitButton.disabled = !isEnabled;
+        }
+
+        function setCanvasState(name, subtitle, meta) {
+            fileNameElement.textContent = name;
+            canvasSubtitle.textContent = subtitle;
+            canvasMeta.textContent = meta;
+        }
+
+        function humanizeStatus(status) {
+            switch (status) {
+                case "in-progress":
+                    return "In Progress";
+                case "submitted":
+                    return "Submitted";
+                default:
+                    return "Blank";
+            }
+        }
+
+        function humanizeSectionType(sectionType) {
+            switch (sectionType) {
+                case "repeating":
+                    return "Repeating section";
+                case "tabbed":
+                    return "Tabbed section";
+                default:
+                    return "Section";
+            }
+        }
+
+        function isValueEmpty(fieldType, value) {
+            if (value === undefined || value === null) {
+                return true;
+            }
+
+            if (fieldType === "checkbox") {
+                return value === false;
+            }
+
+            if (Array.isArray(value)) {
+                return value.length === 0;
+            }
+
+            return value === "";
+        }
+
+        function cloneValue(value) {
+            if (typeof structuredClone === "function") {
+                return structuredClone(value);
+            }
+
+            return JSON.parse(JSON.stringify(value));
+        }
+
+        function escapeHtml(value) {
+            return String(value)
+                .replaceAll("&", "&amp;")
+                .replaceAll("<", "&lt;")
+                .replaceAll(">", "&gt;")
+                .replaceAll('"', "&quot;")
+                .replaceAll("'", "&#39;");
+        }
+    </script>
 </body>
 </html>
