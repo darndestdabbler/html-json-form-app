@@ -1,10 +1,94 @@
 # renderer/
 
-Placeholder. The real single-file HTML form renderer is produced by the
-[form-schema-renderer](../docs/session-sets/form-schema-renderer/spec.md)
-session set. That session set also drops sample `.form.json` files under
-`renderer/samples/`.
+Single-file HTML application that opens, renders, edits, validates, and
+saves `.form.json` files. Zero install, zero dependencies, zero backend --
+everything runs client-side.
 
-The renderer is zero-install: open `index.html` in Chrome or Edge and use
-the File System Access API to open/save `.form.json` files. No server,
-no accounts, no vendor lock-in.
+## Contents
+
+- `index.html` -- the renderer. All HTML, CSS, and JavaScript live in this
+  one file.
+- `samples/` -- example `.form.json` documents that exercise every
+  supported schema feature.
+
+## Browser Requirements
+
+- **Chrome or Edge (recent versions)** for the full experience. These
+  browsers implement the File System Access API so Open and Save round-trip
+  directly against the original file.
+- Other modern browsers still work: Open uses a file picker and Save
+  downloads a fresh JSON file.
+
+## Usage
+
+1. Serve the folder (optional but recommended for sample links to work):
+
+   ```bash
+   python -m http.server 8765
+   ```
+
+2. Open the renderer:
+
+   ```text
+   http://127.0.0.1:8765/renderer/index.html
+   ```
+
+3. Click **Open Form** and choose a `.form.json` file -- or append
+   `?sample=samples/simple-contact.form.json` to preload one of the
+   included samples.
+
+4. Fill out the form. Status flips to **In Progress** on the first edit.
+   Errors and missing required fields appear inline as you tab between
+   controls; the bottom summary bar tracks remaining work.
+
+5. Click **Save** at any time to write your progress back into the JSON
+   file. Click **Save & Mark Submitted** to lock in the final copy --
+   the renderer will scroll you to the first unresolved problem if the
+   form still has errors or empty required fields.
+
+## What the Renderer Supports
+
+- Standard, repeating, and tabbed sections.
+- Field types: `text`, `textarea`, `number`, `currency`, `date`, `time`,
+  `datetime`, `email`, `phone`, `checkbox`, `checkbox-group`, `radio`,
+  `dropdown`, and static `label`.
+- Validation: `required`, `minLength`/`maxLength`, `pattern`,
+  `min`/`max`/`step`, `inputMask` for text and phone fields, and simple
+  cross-field `customRule` expressions.
+- Conditional visibility via `visibleWhen`.
+- Optional left-panel navigation with tab and repeating-row targeting.
+- Keyboard and screen-reader friendly: form controls have real labels,
+  required fields announce via `aria-required`, invalid fields announce
+  via `aria-invalid`, error text is linked through `aria-describedby`,
+  and the validation summary lives in an `aria-live` region.
+- Print-friendly layout: toolbars and navigation are hidden, all tab
+  panels print so reviewers see every value on paper.
+
+## Input Mask Behavior
+
+`validation.inputMask` uses `#` for digits, `A` for letters, and `*` for
+any character. The mask is applied on every keystroke and the formatted
+value is stored in the JSON (so it round-trips intact on reopen). Pair an
+input mask with a matching `pattern` for strict validation.
+
+## Custom Rule Syntax
+
+`validation.customRule` accepts two shapes:
+
+```text
+field:<fieldId> <op> field:<fieldId>
+field:<fieldId> <op> <literal>
+```
+
+Supported operators: `<`, `<=`, `>`, `>=`, `==`, `!=`. Numeric literals
+are parsed as numbers; quoted strings are compared as strings; `true` and
+`false` become booleans. Rules are skipped when either side is empty so
+the user gets a chance to fill in the form.
+
+## Testing
+
+Testing for this renderer is manual. Open each sample form in
+Chrome/Edge, fill in every field, trigger validation errors, save, and
+reopen to confirm the JSON round-trips cleanly. The human UAT checklist
+at `docs/session-sets/renderer-uat/renderer-uat-checklist.json` covers
+the full set of workflows a reviewer should judge by hand.

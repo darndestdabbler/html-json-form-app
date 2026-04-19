@@ -338,6 +338,113 @@
           "costUsd": 0.6271499999999999
         }
       ]
+    },
+    {
+      "sessionNumber": 4,
+      "stepNumber": 1,
+      "stepKey": "session-4/inline-validation",
+      "dateTime": "2026-04-19T07:35:09.146412+00:00",
+      "description": "Implemented inline validation in renderer/index.html covering required, minLength/maxLength, pattern (with patternMessage), min/max for number/currency/date/datetime/time, and inputMask formatting for text and phone fields. Errors render as .field-error paragraphs below each field, gated on blur or a submit attempt.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 4,
+      "stepNumber": 2,
+      "stepKey": "session-4/cross-field",
+      "dateTime": "2026-04-19T07:35:09.147420+00:00",
+      "description": "Implemented customRule parsing and evaluation supporting the 'field:<id> <op> field:<id>' and 'field:<id> <op> <literal>' shapes with <,<=,>,>=,==,!= operators. Rules short-circuit when either side is empty so the user can finish filling the form.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 4,
+      "stepNumber": 3,
+      "stepKey": "session-4/conditional-visibility",
+      "dateTime": "2026-04-19T07:35:09.147420+00:00",
+      "description": "Implemented visibleWhen evaluation with equals/notEquals/in/notEmpty/empty operators. Hidden fields get .is-conditionally-hidden, are excluded from validation, and their required status is ignored.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 4,
+      "stepNumber": 4,
+      "stepKey": "session-4/validation-summary",
+      "dateTime": "2026-04-19T07:35:09.148412+00:00",
+      "description": "Added #validation-summary bar with aria-live polite. Tracks required-remaining count and rule-failure count separately so progress reads naturally. Save & Mark Submitted buttons stay disabled while either count is nonzero.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 4,
+      "stepNumber": 5,
+      "stepKey": "session-4/submit-flow",
+      "dateTime": "2026-04-19T07:35:09.149413+00:00",
+      "description": "Save & Mark Submitted now runs a full revalidation, sets state.hasAttemptedSubmit so all pending errors surface immediately, scrolls to the first problem (activating its tab when needed), and refuses to flip status when the form is not clean. Plain Save still saves in-progress work without validation.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 4,
+      "stepNumber": 6,
+      "stepKey": "session-4/accessibility",
+      "dateTime": "2026-04-19T07:35:09.150412+00:00",
+      "description": "Added aria-required on required inputs, aria-invalid on failed fields, aria-describedby wiring between inputs and their error paragraphs, and a print CSS block that hides chrome and un-hides all tab panels. Tightened narrow-screen paddings; natural Tab order and Add-Row button remain keyboard accessible.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 4,
+      "stepNumber": 7,
+      "stepKey": "session-4/readme",
+      "dateTime": "2026-04-19T07:35:09.151422+00:00",
+      "description": "Replaced the placeholder renderer/README.md with usage instructions covering browser requirements, open/save flow, supported field types and validation, input-mask and customRule syntax, accessibility notes, and a pointer to the UAT checklist.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 4,
+      "stepNumber": 8,
+      "stepKey": "session-4/uat-drift",
+      "dateTime": "2026-04-19T07:35:09.151422+00:00",
+      "description": "Updated docs/session-sets/renderer-uat/renderer-uat-checklist.json to cover session 4 behaviors: validation summary bar, cross-field rules, input mask formatting, and print layout. Bumped DocumentDate.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 4,
+      "stepNumber": 9,
+      "stepKey": "session-4/final-test",
+      "dateTime": "2026-04-19T07:35:09.152412+00:00",
+      "description": "Validated all three sample forms against schemas/form-schema.json and ran a headless Chromium Playwright script that exercised inline errors, phone input mask round-trip, conditional visibility toggling, customRule errors, currency min validation, tab switching, and submit-gating. All three forms passed.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 4,
+      "stepNumber": 10,
+      "stepKey": "session-4/build-check",
+      "dateTime": "2026-04-19T07:35:09.153412+00:00",
+      "description": "Ran dotnet build for AccessFormJson.Contracts and AccessFormJson.Extractor. Both succeed with 0 warnings and 0 errors after the renderer and checklist updates.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 4,
+      "stepNumber": 11,
+      "stepKey": "session-4/session-verification",
+      "dateTime": "2026-04-19T07:37:17.896554+00:00",
+      "description": "Completed external session verification. Verifier's Overall Assessment: 'Verification successful. Session 4 implementation is complete and correct against the spec.' One minor advisory was flagged about IsOtherItem entries in the renderer-uat checklist; that structure predates session 4 and matches the external UAT Checklist Editor contract, so it was recorded in issue-logs/session-004.json as deferred-out-of-scope.",
+      "status": "complete",
+      "routedApiCalls": [
+        {
+          "model": "gemini-pro",
+          "taskType": "session-verification",
+          "inputTokens": null,
+          "outputTokens": null,
+          "costUsd": 0.049022
+        }
+      ]
     }
   ]
 }

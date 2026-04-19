@@ -1,0 +1,285 @@
+{
+  "ProjectName": "access-form-json / Renderer",
+  "ReleaseLabel": "renderer-uat",
+  "DocumentDate": "4/19/2026, 12:00:00 AM",
+  "Review": [
+    {
+      "FunctionalArea": "Open and Save Workflow",
+      "Subarea": "Startup Experience",
+      "ItemLabel": "Renderer landing state feels clear and trustworthy",
+      "HumanAction": "Open `http://127.0.0.1:8765/renderer/index.html` in Chrome or Edge before loading any form. Review the page framing, title area, empty-state messaging, and primary actions.",
+      "Expectation": "The page clearly explains what the renderer does, what file to open, and what the user should do next. The UI feels intentional rather than like a developer placeholder.",
+      "Passes": false,
+      "Feedback": ""
+    },
+    {
+      "FunctionalArea": "Open and Save Workflow",
+      "Subarea": "Open Flow",
+      "ItemLabel": "Opening a sample form feels straightforward",
+      "HumanAction": "Use the Open action to load `renderer/samples/simple-contact.form.json`. Observe the transition from the empty state into the rendered form.",
+      "Expectation": "The open flow is easy to discover. After opening, the renderer updates promptly, the form title/description are clear, and the page state does not feel jarring or confusing.",
+      "Passes": false,
+      "Feedback": ""
+    },
+    {
+      "FunctionalArea": "Open and Save Workflow",
+      "Subarea": "Save Flow",
+      "ItemLabel": "Saving and reopening a form inspires confidence",
+      "HumanAction": "Open `renderer/samples/simple-contact.form.json`, fill in values, save the file, then reopen the saved version in the renderer.",
+      "Expectation": "The save flow feels reliable. Reopened values match what was entered, and status/submission metadata behave in a way that makes sense to a user.",
+      "Passes": false,
+      "Feedback": ""
+    },
+    {
+      "FunctionalArea": "Simple Contact Form",
+      "Subarea": "Core Fields",
+      "ItemLabel": "Text, email, phone, and textarea fields are easy to use",
+      "HumanAction": "Work through `renderer/samples/simple-contact.form.json`. Enter a full name, email, phone number, and a multi-line message.",
+      "Expectation": "Labels are clear, spacing is comfortable, placeholders/help text add useful context, and the field set feels like a coherent form rather than a loose collection of controls.",
+      "Passes": false,
+      "Feedback": ""
+    },
+    {
+      "FunctionalArea": "Simple Contact Form",
+      "Subarea": "Header Metadata",
+      "ItemLabel": "Status and Submitted By controls are understandable",
+      "HumanAction": "Edit the simple contact form and observe the status indicator plus the Submitted By input before and after a save.",
+      "Expectation": "A first-time user can understand what the status means, when it changes, and what Submitted By is for without needing source-code knowledge.",
+      "Passes": false,
+      "Feedback": ""
+    },
+    {
+      "FunctionalArea": "Expense Report",
+      "Subarea": "Overall Layout",
+      "ItemLabel": "Expense report layout is readable and well grouped",
+      "HumanAction": "Open `renderer/samples/expense-report.form.json` and review the employee information, expense line items, and approval areas.",
+      "Expectation": "Section boundaries are clear, titles feel meaningful, and the page is easy to scan. The layout should feel appropriate for a real business form.",
+      "Passes": false,
+      "Feedback": ""
+    },
+    {
+      "FunctionalArea": "Expense Report",
+      "Subarea": "Repeating Sections",
+      "ItemLabel": "Repeating line-item workflow feels natural",
+      "HumanAction": "Use the expense report to add rows, fill several line items, and remove a row. Pay attention to button clarity, numbering, and whether the interaction feels predictable.",
+      "Expectation": "Adding and removing rows is easy to understand. Row numbering stays clear, controls feel responsive, and the interaction does not feel fragile or surprising.",
+      "Passes": false,
+      "Feedback": ""
+    },
+    {
+      "FunctionalArea": "Expense Report",
+      "Subarea": "Conditional Behavior",
+      "ItemLabel": "Conditional fields appear and disappear clearly",
+      "HumanAction": "In the approval section, change the approval status so the denial reason field becomes visible, then change it back.",
+      "Expectation": "The conditional field transition feels intentional. A user can tell why the field appeared, and hiding it again does not create confusion or visual glitches.",
+      "Passes": false,
+      "Feedback": ""
+    },
+    {
+      "FunctionalArea": "Employee Onboarding",
+      "Subarea": "Tabbed Sections",
+      "ItemLabel": "Tabbed onboarding workflow feels organized",
+      "HumanAction": "Open `renderer/samples/employee-onboarding.form.json`, switch between the Personal Info, Employment, and Benefits tabs, and enter values in each tab.",
+      "Expectation": "Tabs are easy to recognize, switching feels smooth, and values remain intact when moving between tabs. The form should feel structured rather than fragmented.",
+      "Passes": false,
+      "Feedback": ""
+    },
+    {
+      "FunctionalArea": "Employee Onboarding",
+      "Subarea": "Advanced Fields",
+      "ItemLabel": "Radio buttons, checkbox groups, dropdowns, and dates feel polished",
+      "HumanAction": "Use the onboarding sample to exercise radio groups, checkbox groups, dropdowns, checkboxes, and date fields.",
+      "Expectation": "Selections are easy to understand, target sizes feel comfortable, and the control styling feels consistent across the different input types.",
+      "Passes": false,
+      "Feedback": ""
+    },
+    {
+      "FunctionalArea": "Navigation",
+      "Subarea": "Desktop Navigation Pane",
+      "ItemLabel": "Left navigation makes larger forms easier to move through",
+      "HumanAction": "Use a form that defines `navigation.groups` and click several navigation items. Observe scrolling, active state changes, and focus movement.",
+      "Expectation": "The navigation pane reduces friction instead of adding it. Active states are easy to spot, and jumps land in sensible places without disorienting the user.",
+      "Passes": false,
+      "Feedback": ""
+    },
+    {
+      "FunctionalArea": "Navigation",
+      "Subarea": "Responsive Navigation",
+      "ItemLabel": "Mobile or narrow-screen navigation remains usable",
+      "HumanAction": "Narrow the browser window until the mobile jump control appears, then use it with a form that has navigation metadata.",
+      "Expectation": "The compact navigation control is easy to find and use. The experience should still feel deliberate on a narrow layout rather than like a broken desktop UI.",
+      "Passes": false,
+      "Feedback": ""
+    },
+    {
+      "FunctionalArea": "Validation and Feedback",
+      "Subarea": "Inline Validation",
+      "ItemLabel": "Validation messages are clear and actionable",
+      "HumanAction": "Trigger validation errors on required or patterned fields, then correct them. Use at least one sample form with several validation rules.",
+      "Expectation": "Validation feedback clearly explains what is wrong and what the user should do next. Error states should feel helpful, not accusatory or cryptic.",
+      "Passes": false,
+      "Feedback": ""
+    },
+    {
+      "FunctionalArea": "Validation and Feedback",
+      "Subarea": "Submission Flow",
+      "ItemLabel": "Save and Save & Mark Submitted behaviors are easy to distinguish",
+      "HumanAction": "Use both save actions on a sample form with meaningful data entered. Observe status changes, timestamps, and any disabled/enabled action states.",
+      "Expectation": "A user can understand the difference between saving progress and marking a form submitted. The resulting state changes feel coherent and intentional.",
+      "Passes": false,
+      "Feedback": ""
+    },
+    {
+      "FunctionalArea": "Validation and Feedback",
+      "Subarea": "Validation Summary",
+      "ItemLabel": "The bottom summary bar reflects the real state of the form",
+      "HumanAction": "Open any sample form. Watch the summary bar above the footer action row while you fill in required fields, trigger errors, and correct them.",
+      "Expectation": "The summary counts remaining required fields and validation issues accurately, switches tone once the form is clean, and reliably disables Save & Mark Submitted whenever the form still has problems.",
+      "Passes": false,
+      "Feedback": ""
+    },
+    {
+      "FunctionalArea": "Validation and Feedback",
+      "Subarea": "Cross-Field Rules",
+      "ItemLabel": "Cross-field rules such as start/end dates feel correct",
+      "HumanAction": "Open `renderer/samples/expense-report.form.json`, set Trip End Date earlier than Trip Start Date, then correct it.",
+      "Expectation": "The end-date error appears with clear wording, clears immediately once the dates are valid, and does not block saving work in progress.",
+      "Passes": false,
+      "Feedback": ""
+    },
+    {
+      "FunctionalArea": "Validation and Feedback",
+      "Subarea": "Input Mask",
+      "ItemLabel": "Input masks guide formatted entry without fighting the user",
+      "HumanAction": "In `renderer/samples/simple-contact.form.json`, type digits into the phone field and confirm the stored value by saving and reopening.",
+      "Expectation": "Digits snap into the `(555) 123-4567` format as typed, the cursor stays at the end, and the saved JSON preserves the formatted value on reopen.",
+      "Passes": false,
+      "Feedback": ""
+    },
+    {
+      "FunctionalArea": "Accessibility and Keyboard",
+      "Subarea": "Print Layout",
+      "ItemLabel": "Print preview of a filled form looks appropriate",
+      "HumanAction": "Fill out any sample form with plausible data, then open the browser print preview.",
+      "Expectation": "Top toolbar, navigation pane, footer actions, and the validation summary are hidden on paper. Section cards print cleanly, all tab panels are visible at once, and entered values read naturally.",
+      "Passes": false,
+      "Feedback": ""
+    },
+    {
+      "FunctionalArea": "Accessibility and Keyboard",
+      "Subarea": "Keyboard Flow",
+      "ItemLabel": "Primary form workflows are keyboard-friendly",
+      "HumanAction": "Use the keyboard only to move through at least one sample form: tab through fields, operate navigation, switch tabs, and reach save actions.",
+      "Expectation": "Focus order is logical, focus indicators are easy to see, and key actions are reachable without touching the mouse. Nothing important should feel keyboard-hostile.",
+      "Passes": false,
+      "Feedback": ""
+    },
+    {
+      "FunctionalArea": "Accessibility and Keyboard",
+      "Subarea": "Readability and Contrast",
+      "ItemLabel": "Text, controls, and states are easy to read",
+      "HumanAction": "Review headings, body text, button labels, active states, help text, and validation feedback across the sample forms.",
+      "Expectation": "The renderer feels readable and comfortable to use. Contrast is sufficient, active states are visible, and no part of the UI requires squinting or guesswork.",
+      "Passes": false,
+      "Feedback": ""
+    },
+    {
+      "FunctionalArea": "Overall Impression",
+      "Subarea": "Product Confidence",
+      "ItemLabel": "The renderer feels ready to show to a real user",
+      "HumanAction": "Step back after exercising all sample forms and imagine handing the renderer to a small organization that needs portable digital forms.",
+      "Expectation": "The overall impression is cohesive and trustworthy. The renderer should feel like a real tool that solves a real problem, not just a technical prototype.",
+      "Passes": false,
+      "Feedback": ""
+    },
+    {
+      "FunctionalArea": "Open and Save Workflow",
+      "Subarea": "General",
+      "ItemLabel": "Other",
+      "IsOtherItem": true,
+      "HumanAction": "",
+      "Expectation": "",
+      "Passes": false,
+      "Feedback": ""
+    },
+    {
+      "FunctionalArea": "Simple Contact Form",
+      "Subarea": "General",
+      "ItemLabel": "Other",
+      "IsOtherItem": true,
+      "HumanAction": "",
+      "Expectation": "",
+      "Passes": false,
+      "Feedback": ""
+    },
+    {
+      "FunctionalArea": "Expense Report",
+      "Subarea": "General",
+      "ItemLabel": "Other",
+      "IsOtherItem": true,
+      "HumanAction": "",
+      "Expectation": "",
+      "Passes": false,
+      "Feedback": ""
+    },
+    {
+      "FunctionalArea": "Employee Onboarding",
+      "Subarea": "General",
+      "ItemLabel": "Other",
+      "IsOtherItem": true,
+      "HumanAction": "",
+      "Expectation": "",
+      "Passes": false,
+      "Feedback": ""
+    },
+    {
+      "FunctionalArea": "Navigation",
+      "Subarea": "General",
+      "ItemLabel": "Other",
+      "IsOtherItem": true,
+      "HumanAction": "",
+      "Expectation": "",
+      "Passes": false,
+      "Feedback": ""
+    },
+    {
+      "FunctionalArea": "Validation and Feedback",
+      "Subarea": "General",
+      "ItemLabel": "Other",
+      "IsOtherItem": true,
+      "HumanAction": "",
+      "Expectation": "",
+      "Passes": false,
+      "Feedback": ""
+    },
+    {
+      "FunctionalArea": "Accessibility and Keyboard",
+      "Subarea": "General",
+      "ItemLabel": "Other",
+      "IsOtherItem": true,
+      "HumanAction": "",
+      "Expectation": "",
+      "Passes": false,
+      "Feedback": ""
+    },
+    {
+      "FunctionalArea": "Overall Impression",
+      "Subarea": "General",
+      "ItemLabel": "Other",
+      "IsOtherItem": true,
+      "HumanAction": "",
+      "Expectation": "",
+      "Passes": false,
+      "Feedback": ""
+    }
+  ],
+  "Configuration": {
+    "reviewWidths": [
+      "6%",
+      "16%",
+      "28%",
+      "8%",
+      "42%"
+    ]
+  }
+}

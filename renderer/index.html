@@ -664,6 +664,129 @@
             font-size: 0.92rem;
         }
 
+        .validation-summary {
+            display: grid;
+            gap: 8px;
+            padding: 14px 22px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            background: var(--panel);
+        }
+
+        .validation-summary.is-clean {
+            border-color: rgba(15, 118, 110, 0.35);
+            background: rgba(15, 118, 110, 0.08);
+        }
+
+        .validation-summary.has-errors {
+            border-color: rgba(185, 28, 28, 0.35);
+            background: rgba(185, 28, 28, 0.08);
+        }
+
+        .validation-summary .summary-headline {
+            margin: 0;
+            font-weight: 700;
+            letter-spacing: 0.01em;
+        }
+
+        .validation-summary .summary-detail {
+            margin: 0;
+            color: var(--muted);
+            font-size: 0.92rem;
+        }
+
+        .field-error {
+            margin: 0;
+            color: #b91c1c;
+            font-size: 0.88rem;
+            font-weight: 600;
+        }
+
+        .field.is-invalid > label,
+        .field.is-invalid .field-label,
+        .field.is-invalid .checkbox-label {
+            color: #991b1b;
+        }
+
+        .field.is-invalid .field-control,
+        .field.is-invalid .currency-wrap,
+        .field.is-invalid .checkbox-row,
+        .field.is-invalid .choice-option {
+            border-color: #b91c1c;
+            box-shadow: 0 0 0 1px rgba(185, 28, 28, 0.2);
+        }
+
+        .field.is-conditionally-hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 680px) {
+            .field label,
+            .field .field-label {
+                font-size: 0.98rem;
+            }
+
+            .section-grid,
+            .repeat-row-grid {
+                padding-left: 14px;
+                padding-right: 14px;
+            }
+        }
+
+        @media print {
+            body {
+                background: #ffffff;
+                color: #111111;
+            }
+
+            .app-frame {
+                border: 0;
+                border-radius: 0;
+                background: #ffffff;
+                backdrop-filter: none;
+            }
+
+            .topbar,
+            .navigation,
+            .mobile-jump,
+            .action-row,
+            .validation-summary,
+            .empty-state,
+            .unsupported-note {
+                display: none !important;
+            }
+
+            .canvas-header {
+                box-shadow: none;
+                border-color: #cccccc;
+                background: #ffffff;
+            }
+
+            .field-control,
+            .currency-wrap,
+            .choice-option,
+            .checkbox-row {
+                background: #ffffff;
+                border-color: #cccccc;
+            }
+
+            .field-error {
+                color: #7f1d1d;
+            }
+
+            .tab-panel[hidden] {
+                display: block !important;
+            }
+
+            .tab-button {
+                display: none;
+            }
+
+            .section-card {
+                page-break-inside: avoid;
+            }
+        }
+
         .sr-only {
             position: absolute;
             width: 1px;
@@ -714,26 +837,6 @@
             }
         }
 
-        @media print {
-            body {
-                background: #ffffff;
-            }
-
-            .topbar,
-            .navigation,
-            .mobile-jump,
-            .action-row {
-                display: none !important;
-            }
-
-            .app-frame,
-            .section-card,
-            .canvas-header {
-                box-shadow: none;
-                border-color: #cccccc;
-                background: #ffffff;
-            }
-        }
     </style>
 </head>
 <body>
@@ -798,6 +901,11 @@
 
                     <section id="form-sections" class="form-sections" hidden></section>
 
+                    <section id="validation-summary" class="validation-summary is-clean" role="status" aria-live="polite" hidden>
+                        <p id="validation-summary-headline" class="summary-headline">All required fields complete.</p>
+                        <p id="validation-summary-detail" class="summary-detail">No validation errors detected.</p>
+                    </section>
+
                     <section class="action-row">
                         <div class="action-meta" id="action-meta">Open a form to enable saving and submission status updates.</div>
                         <div class="toolbar-actions">
@@ -821,9 +929,14 @@
             activeGroupId: "",
             activeTabs: new Map(),
             fieldRegistry: new Map(),
+            registryEntries: [],
             navigationEntries: [],
             sectionObserver: null,
-            sectionVisibility: new Map()
+            sectionVisibility: new Map(),
+            validationErrors: new Map(),
+            fieldsBlurred: new Set(),
+            visibilitySubscribers: new Map(),
+            customRuleSubscribers: new Map()
         };
 
         const supportedControlTypes = new Set([
@@ -866,6 +979,9 @@
         const navigationList = document.getElementById("navigation-list");
         const mobileJump = document.getElementById("mobile-jump");
         const jumpSelect = document.getElementById("jump-select");
+        const validationSummary = document.getElementById("validation-summary");
+        const validationSummaryHeadline = document.getElementById("validation-summary-headline");
+        const validationSummaryDetail = document.getElementById("validation-summary-detail");
 
         const supportsFileSystemAccess = "showOpenFilePicker" in window && "showSaveFilePicker" in window;
 
@@ -977,6 +1093,8 @@
             state.hasUnsavedChanges = false;
             state.activeGroupId = "";
             state.activeTabs.clear();
+            state.fieldsBlurred = new Set();
+            state.hasAttemptedSubmit = false;
 
             normalizeFormData(state.formData);
             submittedByInput.disabled = false;
@@ -986,6 +1104,7 @@
             updateStatusPresentation();
             setButtonsEnabled(true);
             updateDirtyPresentation();
+            updateValidationSummary();
         }
 
         function normalizeFormData(formData) {
@@ -1156,6 +1275,8 @@
         function renderForm() {
             const formData = state.formData;
             state.fieldRegistry.clear();
+            state.registryEntries = [];
+            state.validationErrors.clear();
             state.navigationEntries = flattenNavigationGroups(formData.navigation && Array.isArray(formData.navigation.groups) ? formData.navigation.groups : []);
             state.sectionVisibility.clear();
 
@@ -1179,6 +1300,9 @@
 
             renderNavigation();
             setupSectionObserver();
+            applyConditionalVisibility();
+            revalidateAllFields();
+            updateValidationSummary();
         }
 
         function renderSection(section) {
@@ -1466,6 +1590,23 @@
                 fieldWrapper.appendChild(helper);
             }
 
+            const errorElement = document.createElement("p");
+            errorElement.className = "field-error";
+            errorElement.hidden = true;
+            errorElement.id = `${controlId}-error`;
+            fieldWrapper.appendChild(errorElement);
+
+            if (bundle.focusElement && bundle.focusElement.setAttribute) {
+                bundle.focusElement.setAttribute("aria-describedby",
+                    [bundle.focusElement.getAttribute("aria-describedby"), errorElement.id]
+                        .filter(Boolean)
+                        .join(" "));
+
+                if (field.required) {
+                    bundle.focusElement.setAttribute("aria-required", "true");
+                }
+            }
+
             registerField({
                 fieldId: field.fieldId,
                 sectionId: context.section.sectionId,
@@ -1473,10 +1614,20 @@
                 rowIndex: context.rowIndex,
                 wrapper: fieldWrapper,
                 focusElement: bundle.focusElement,
-                field
+                errorElement,
+                field,
+                context,
+                valueRef,
+                entryKey: buildEntryKey(context, field),
+                isConditionallyHidden: false
             });
 
             return fieldWrapper;
+        }
+
+        function buildEntryKey(context, field) {
+            const rowPart = context.rowIndex === null || context.rowIndex === undefined ? "" : `r${context.rowIndex}`;
+            return `${context.section.sectionId || ""}|${context.tabId || ""}|${rowPart}|${field.fieldId || ""}`;
         }
 
         function createFieldControlBundle(context, field, controlId, valueRef) {
@@ -1579,6 +1730,7 @@
                 markFormDirty();
             });
             attachFocusListener(checkbox, context, field);
+            attachBlurListener(checkbox, context, field);
 
             const wrapper = document.createElement("label");
             wrapper.className = "checkbox-row";
@@ -1623,6 +1775,7 @@
                     markFormDirty();
                 });
                 attachFocusListener(input, context, field);
+                attachBlurListener(input, context, field);
 
                 const text = document.createElement("span");
                 text.textContent = option.label;
@@ -1668,6 +1821,7 @@
                     markFormDirty();
                 });
                 attachFocusListener(input, context, field);
+                attachBlurListener(input, context, field);
 
                 const text = document.createElement("span");
                 text.textContent = option.label;
@@ -1822,6 +1976,8 @@
         }
 
         function attachSimpleControlListeners(control, context, field, valueRef) {
+            maybeAttachInputMask(control, field);
+
             const eventName = control instanceof HTMLSelectElement || (control instanceof HTMLInputElement && control.type === "checkbox")
                 ? "change"
                 : "input";
@@ -1832,6 +1988,7 @@
             });
 
             attachFocusListener(control, context, field);
+            attachBlurListener(control, context, field);
         }
 
         function attachFocusListener(control, context, field) {
@@ -1842,6 +1999,84 @@
 
                 syncActiveNavigation(context.section.sectionId, field.fieldId, context.tabId || "");
             });
+        }
+
+        function attachBlurListener(control, context, field) {
+            control.addEventListener("blur", () => {
+                const key = buildEntryKey(context, field);
+                state.fieldsBlurred.add(key);
+                refreshValidationUi();
+            });
+        }
+
+        function maybeAttachInputMask(control, field) {
+            const validation = field.validation || {};
+            const mask = validation.inputMask;
+
+            if (!mask || !(control instanceof HTMLInputElement)) {
+                return;
+            }
+
+            if (field.fieldType !== "text" && field.fieldType !== "phone") {
+                return;
+            }
+
+            const applyMask = () => {
+                const formatted = applyInputMask(control.value, mask);
+                if (formatted !== control.value) {
+                    control.value = formatted;
+                    try {
+                        control.setSelectionRange(formatted.length, formatted.length);
+                    } catch (error) {
+                        /* some input types disallow setSelectionRange */
+                    }
+                }
+            };
+
+            control.addEventListener("input", applyMask);
+            if (control.value) {
+                control.value = applyInputMask(control.value, mask);
+            }
+        }
+
+        function applyInputMask(raw, mask) {
+            const source = String(raw || "");
+            let output = "";
+            let i = 0;
+
+            for (const placeholder of mask) {
+                if (i >= source.length) {
+                    break;
+                }
+
+                if (placeholder === "#") {
+                    while (i < source.length && !/\d/.test(source[i])) {
+                        i += 1;
+                    }
+                    if (i < source.length) {
+                        output += source[i];
+                        i += 1;
+                    }
+                } else if (placeholder === "A") {
+                    while (i < source.length && !/[A-Za-z]/.test(source[i])) {
+                        i += 1;
+                    }
+                    if (i < source.length) {
+                        output += source[i];
+                        i += 1;
+                    }
+                } else if (placeholder === "*") {
+                    output += source[i];
+                    i += 1;
+                } else {
+                    output += placeholder;
+                    if (source[i] === placeholder) {
+                        i += 1;
+                    }
+                }
+            }
+
+            return output;
         }
 
         function updateFieldValueFromControl(field, valueRef, control) {
@@ -2107,6 +2342,7 @@
             }
 
             state.fieldRegistry.get(entry.fieldId).push(entry);
+            state.registryEntries.push(entry);
         }
 
         function findRegistryEntry(sectionId, fieldId, tabId = "", rowIndex = null) {
@@ -2160,6 +2396,18 @@
             }
 
             if (markSubmitted) {
+                state.hasAttemptedSubmit = true;
+                refreshValidationUi();
+
+                const remaining = countRequiredRemaining();
+                const hasErrors = state.validationErrors.size > 0;
+
+                if (hasErrors || remaining > 0) {
+                    focusFirstValidationProblem();
+                    updateValidationSummary();
+                    return;
+                }
+
                 state.formData.status = "submitted";
             } else if (state.formData.status === "blank") {
                 state.formData.status = "in-progress";
@@ -2235,6 +2483,319 @@
             state.hasUnsavedChanges = true;
             updateStatusPresentation();
             updateDirtyPresentation();
+            refreshValidationUi();
+        }
+
+        function refreshValidationUi() {
+            if (!state.formData) {
+                return;
+            }
+
+            applyConditionalVisibility();
+            revalidateAllFields();
+            updateValidationSummary();
+        }
+
+        function applyConditionalVisibility() {
+            for (const entry of state.registryEntries) {
+                const field = entry.field;
+                if (field.visible === false) {
+                    entry.isConditionallyHidden = true;
+                    entry.wrapper.classList.add("is-conditionally-hidden");
+                    continue;
+                }
+
+                if (!field.visibleWhen) {
+                    entry.isConditionallyHidden = false;
+                    entry.wrapper.classList.remove("is-conditionally-hidden");
+                    continue;
+                }
+
+                const hidden = !evaluateVisibleWhen(entry, field.visibleWhen);
+                entry.isConditionallyHidden = hidden;
+                entry.wrapper.classList.toggle("is-conditionally-hidden", hidden);
+            }
+        }
+
+        function evaluateVisibleWhen(entry, rule) {
+            if (!rule || !rule.fieldId) {
+                return true;
+            }
+
+            const value = resolveReferencedValue(entry, rule.fieldId);
+
+            switch (rule.operator) {
+                case "equals":
+                    return value === rule.value;
+                case "notEquals":
+                    return value !== rule.value;
+                case "in":
+                    return Array.isArray(rule.value) && rule.value.includes(value);
+                case "notEmpty":
+                    return !isValueEmpty("text", value);
+                case "empty":
+                    return isValueEmpty("text", value);
+                default:
+                    return true;
+            }
+        }
+
+        function resolveReferencedValue(entry, fieldId) {
+            if (entry.context.row && Object.prototype.hasOwnProperty.call(entry.context.row, fieldId)) {
+                return entry.context.row[fieldId];
+            }
+
+            const entries = state.fieldRegistry.get(fieldId) || [];
+            const topLevelInSection = entries.find((candidate) =>
+                candidate.sectionId === entry.context.section.sectionId &&
+                (candidate.rowIndex === null || candidate.rowIndex === undefined)
+            );
+
+            if (topLevelInSection) {
+                return topLevelInSection.valueRef.read();
+            }
+
+            const anyTopLevel = entries.find((candidate) =>
+                candidate.rowIndex === null || candidate.rowIndex === undefined
+            );
+
+            if (anyTopLevel) {
+                return anyTopLevel.valueRef.read();
+            }
+
+            return entries[0] ? entries[0].valueRef.read() : undefined;
+        }
+
+        function revalidateAllFields() {
+            state.validationErrors.clear();
+
+            for (const entry of state.registryEntries) {
+                const error = validateField(entry);
+                if (error) {
+                    const requiredMissing = entry.field.required && isValueEmpty(entry.field.fieldType, entry.valueRef.read());
+                    if (!requiredMissing) {
+                        state.validationErrors.set(entry.entryKey, error);
+                    }
+                }
+
+                updateFieldErrorDisplay(entry, error);
+            }
+        }
+
+        function validateField(entry) {
+            const field = entry.field;
+            if (field.fieldType === "label") {
+                return null;
+            }
+
+            if (entry.isConditionallyHidden) {
+                return null;
+            }
+
+            const validation = field.validation || {};
+            const value = entry.valueRef.read();
+            const empty = isValueEmpty(field.fieldType, value);
+
+            if (field.required && empty) {
+                return "This field is required.";
+            }
+
+            if (empty) {
+                return null;
+            }
+
+            if (typeof value === "string") {
+                if (validation.minLength !== undefined && value.length < Number(validation.minLength)) {
+                    return `Please enter at least ${validation.minLength} character${Number(validation.minLength) === 1 ? "" : "s"}.`;
+                }
+
+                if (validation.maxLength !== undefined && value.length > Number(validation.maxLength)) {
+                    return `Please keep this under ${validation.maxLength} character${Number(validation.maxLength) === 1 ? "" : "s"}.`;
+                }
+
+                if (validation.pattern) {
+                    try {
+                        const regex = new RegExp(validation.pattern);
+                        if (!regex.test(value)) {
+                            return validation.patternMessage || "Value does not match the required format.";
+                        }
+                    } catch (error) {
+                        /* Malformed patterns are a schema authoring problem, not a user problem. */
+                    }
+                }
+            }
+
+            if (field.fieldType === "number" || field.fieldType === "currency") {
+                if (validation.min !== undefined && Number(value) < Number(validation.min)) {
+                    return `Value must be at least ${validation.min}.`;
+                }
+
+                if (validation.max !== undefined && Number(value) > Number(validation.max)) {
+                    return `Value must be at most ${validation.max}.`;
+                }
+            }
+
+            if (field.fieldType === "date" || field.fieldType === "datetime" || field.fieldType === "time") {
+                if (validation.min !== undefined && value < validation.min) {
+                    return `Please choose ${validation.min} or later.`;
+                }
+
+                if (validation.max !== undefined && value > validation.max) {
+                    return `Please choose ${validation.max} or earlier.`;
+                }
+            }
+
+            if (validation.customRule) {
+                const message = evaluateCustomRule(entry, validation.customRule, validation.customRuleMessage);
+                if (message) {
+                    return message;
+                }
+            }
+
+            return null;
+        }
+
+        function evaluateCustomRule(entry, rule, message) {
+            const match = String(rule).match(/^\s*field:([\w-]+)\s*(<=|>=|==|!=|<|>)\s*(?:field:([\w-]+)|(.+?))\s*$/);
+            if (!match) {
+                return null;
+            }
+
+            const [, leftId, operator, rightId, rightLiteral] = match;
+            const leftValue = resolveReferencedValue(entry, leftId);
+            const rightValue = rightId ? resolveReferencedValue(entry, rightId) : parseCustomRuleLiteral(rightLiteral);
+
+            if (leftValue === null || leftValue === undefined || leftValue === "") {
+                return null;
+            }
+
+            if (rightValue === null || rightValue === undefined || rightValue === "") {
+                return null;
+            }
+
+            if (!compareCustomRuleValues(leftValue, rightValue, operator)) {
+                return message || `The value does not satisfy the rule: ${rule}.`;
+            }
+
+            return null;
+        }
+
+        function parseCustomRuleLiteral(text) {
+            const trimmed = String(text || "").trim();
+            if (trimmed === "true") return true;
+            if (trimmed === "false") return false;
+            if (/^-?\d+(\.\d+)?$/.test(trimmed)) return Number(trimmed);
+
+            if ((trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+                (trimmed.startsWith("'") && trimmed.endsWith("'"))) {
+                return trimmed.slice(1, -1);
+            }
+
+            return trimmed;
+        }
+
+        function compareCustomRuleValues(left, right, operator) {
+            const leftNum = Number(left);
+            const rightNum = Number(right);
+            const numeric = !Number.isNaN(leftNum) && !Number.isNaN(rightNum);
+            const l = numeric ? leftNum : left;
+            const r = numeric ? rightNum : right;
+
+            switch (operator) {
+                case "<": return l < r;
+                case "<=": return l <= r;
+                case ">": return l > r;
+                case ">=": return l >= r;
+                case "==": return l === r;
+                case "!=": return l !== r;
+                default: return true;
+            }
+        }
+
+        function updateFieldErrorDisplay(entry, error) {
+            const shouldShow = Boolean(error) &&
+                !entry.isConditionallyHidden &&
+                (state.fieldsBlurred.has(entry.entryKey) || state.hasAttemptedSubmit);
+
+            entry.wrapper.classList.toggle("is-invalid", shouldShow);
+
+            if (shouldShow) {
+                entry.errorElement.textContent = error;
+                entry.errorElement.hidden = false;
+                entry.focusElement && entry.focusElement.setAttribute && entry.focusElement.setAttribute("aria-invalid", "true");
+            } else {
+                entry.errorElement.textContent = "";
+                entry.errorElement.hidden = true;
+                entry.focusElement && entry.focusElement.setAttribute && entry.focusElement.removeAttribute && entry.focusElement.removeAttribute("aria-invalid");
+            }
+        }
+
+        function countRequiredRemaining() {
+            let count = 0;
+            for (const entry of state.registryEntries) {
+                if (entry.isConditionallyHidden) continue;
+                if (!entry.field.required) continue;
+                if (isValueEmpty(entry.field.fieldType, entry.valueRef.read())) {
+                    count += 1;
+                }
+            }
+            return count;
+        }
+
+        function updateValidationSummary() {
+            if (!state.formData) {
+                validationSummary.hidden = true;
+                return;
+            }
+
+            validationSummary.hidden = false;
+            const remaining = countRequiredRemaining();
+            const errorCount = state.validationErrors.size;
+            const hasErrors = errorCount > 0;
+            const hasMissing = remaining > 0;
+
+            validationSummary.classList.toggle("has-errors", hasErrors);
+            validationSummary.classList.toggle("is-clean", !hasErrors && !hasMissing);
+
+            if (hasErrors) {
+                validationSummaryHeadline.textContent = `${errorCount} validation ${errorCount === 1 ? "issue" : "issues"} to resolve.`;
+                validationSummaryDetail.textContent = hasMissing
+                    ? `Also ${remaining} required field${remaining === 1 ? "" : "s"} empty. Fix errors before marking submitted.`
+                    : "Fix all errors before marking submitted.";
+            } else if (hasMissing) {
+                validationSummaryHeadline.textContent = `${remaining} required field${remaining === 1 ? "" : "s"} remaining.`;
+                validationSummaryDetail.textContent = "Complete required fields before marking submitted.";
+            } else {
+                validationSummaryHeadline.textContent = "All required fields complete.";
+                validationSummaryDetail.textContent = "No validation errors detected.";
+            }
+
+            const canSubmit = !hasErrors && !hasMissing;
+            submitButton.disabled = !canSubmit;
+            footerSubmitButton.disabled = !canSubmit;
+        }
+
+        function focusFirstValidationProblem() {
+            for (const entry of state.registryEntries) {
+                if (entry.isConditionallyHidden) continue;
+
+                const hasError = state.validationErrors.has(entry.entryKey);
+                const requiredEmpty = entry.field.required && isValueEmpty(entry.field.fieldType, entry.valueRef.read());
+
+                if (!hasError && !requiredEmpty) continue;
+
+                if (entry.context.tabId) {
+                    activateTab(entry.context.section.sectionId, entry.context.tabId, false);
+                }
+
+                if (entry.focusElement) {
+                    focusElementAfterScroll(entry.focusElement);
+                } else if (entry.wrapper) {
+                    entry.wrapper.scrollIntoView({ behavior: "smooth", block: "start" });
+                }
+
+                return;
+            }
         }
 
         function updateStatusPresentation() {
