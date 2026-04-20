@@ -64,6 +64,68 @@
           "costUsd": 0.5887199999999999
         }
       ]
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 1,
+      "stepKey": "session-2/draft-save",
+      "dateTime": "2026-04-20T10:21:23.089696+00:00",
+      "description": "Reviewed saveForm(false): confirmed draft save proceeds regardless of validation state. The validation gate is inside `if (markSubmitted)` only. No code change required; behavior was already correct.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 2,
+      "stepKey": "session-2/submit-distinction",
+      "dateTime": "2026-04-20T10:21:23.090741+00:00",
+      "description": "Updated validation summary detail text in updateValidationSummary() to explicitly inform the user that draft save is always available. Three messages updated: errors+missing, errors only, missing only. footerSubmitButton remains dynamically disabled when errors exist.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 3,
+      "stepKey": "session-2/save-feedback",
+      "dateTime": "2026-04-20T10:21:23.091281+00:00",
+      "description": "Added save confirmation toast: .save-toast CSS (fixed bottom-right, dark background, fade+slide, 3s auto-dismiss), <div id=save-toast> HTML with role=status aria-live=polite aria-atomic=true, showSaveToast() JS function, saveToastTimer variable. Toast fires after both File System Access and fallback download save paths succeed.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 4,
+      "stepKey": "session-2/save-regression",
+      "dateTime": "2026-04-20T10:21:23.091813+00:00",
+      "description": "Code review of expense-report save/reopen path: saveForm(false) serializes the full state.formData (including repeating rows, tab state, and all field values) regardless of validation. Existing normalization logic on load correctly reconstitutes all data. No regression issues found.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 5,
+      "stepKey": "session-2/build",
+      "dateTime": "2026-04-20T10:21:23.092328+00:00",
+      "description": "dotnet build: AccessFormJson.Contracts and AccessFormJson.Extractor succeed. AccessFormJson.Discovery fails with 42 pre-existing missing-reference errors (reference-only project per README). No .NET changes in this session.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 6,
+      "stepKey": "session-2/verification",
+      "dateTime": "2026-04-20T10:21:23.092846+00:00",
+      "description": "Cross-provider verification (gemini-pro). One minor issue found and fixed: validation summary detail text for errors+missing case was slightly clunky. Fixed per verifier suggestion. Tokens in=25864 out=177.",
+      "status": "complete",
+      "routedApiCalls": [
+        {
+          "model": "gemini-pro",
+          "taskType": "session-verification",
+          "inputTokens": 25864,
+          "outputTokens": 177,
+          "costUsd": 0.0341
+        }
+      ]
     }
   ]
 }

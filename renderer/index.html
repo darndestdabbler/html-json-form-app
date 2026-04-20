@@ -861,6 +861,30 @@
             }
         }
 
+        .save-toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            min-width: 180px;
+            padding: 12px 18px;
+            border-radius: var(--radius-md);
+            background: var(--text);
+            color: #fff;
+            font-size: 0.9rem;
+            font-weight: 600;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+            opacity: 0;
+            transform: translateY(8px);
+            transition: opacity 220ms ease, transform 220ms ease;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        .save-toast.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
     </style>
 </head>
 <body>
@@ -931,6 +955,8 @@
         </main>
     </div>
 
+    <div id="save-toast" class="save-toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
     <input id="fallback-file-input" class="sr-only" type="file" accept=".json,.form.json,application/json">
 
     <script>
@@ -951,6 +977,8 @@
             visibilitySubscribers: new Map(),
             customRuleSubscribers: new Map()
         };
+
+        let saveToastTimer = null;
 
         const supportedControlTypes = new Set([
             "text",
@@ -2450,6 +2478,7 @@
                 state.hasUnsavedChanges = false;
                 updateStatusPresentation();
                 updateDirtyPresentation();
+                showSaveToast(markSubmitted ? "Saved and marked submitted." : "Draft saved.");
             } catch (error) {
                 if (error && error.name === "AbortError") {
                     return;
@@ -2768,11 +2797,11 @@
             if (hasErrors) {
                 validationSummaryHeadline.textContent = `${errorCount} validation ${errorCount === 1 ? "issue" : "issues"} to resolve.`;
                 validationSummaryDetail.textContent = hasMissing
-                    ? `Also ${remaining} required field${remaining === 1 ? "" : "s"} empty. Fix errors before marking submitted.`
-                    : "Fix all errors before marking submitted.";
+                    ? `Save draft anytime. Resolve these errors and complete the ${remaining} required field${remaining === 1 ? "" : "s"} before marking submitted.`
+                    : "Save draft anytime. Fix validation errors before marking submitted.";
             } else if (hasMissing) {
                 validationSummaryHeadline.textContent = `${remaining} required field${remaining === 1 ? "" : "s"} remaining.`;
-                validationSummaryDetail.textContent = "Complete required fields before marking submitted.";
+                validationSummaryDetail.textContent = "Save draft anytime — complete required fields before marking submitted.";
             } else {
                 validationSummaryHeadline.textContent = "All required fields complete.";
                 validationSummaryDetail.textContent = "No validation errors detected.";
@@ -2838,6 +2867,17 @@
             actionMeta.textContent = state.formData.status === "submitted"
                 ? "The form is marked submitted. You can still save again if you need an updated copy."
                 : "The form is ready to edit, save, or mark as submitted.";
+        }
+
+        function showSaveToast(message) {
+            const toast = document.getElementById("save-toast");
+            if (!toast) return;
+            toast.textContent = message;
+            toast.classList.add("is-visible");
+            clearTimeout(saveToastTimer);
+            saveToastTimer = setTimeout(() => {
+                toast.classList.remove("is-visible");
+            }, 3000);
         }
 
         function setButtonsEnabled(isEnabled) {

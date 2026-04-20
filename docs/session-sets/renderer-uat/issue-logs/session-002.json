@@ -1,0 +1,10 @@
+[
+  {
+    "id": 1,
+    "severity": "Minor",
+    "description": "Validation summary detail text for errors+missing case was slightly awkward",
+    "location": "renderer/index.html updateValidationSummary()",
+    "status": "fixed",
+    "fix": "Replaced clunky text with cleaner sentence structure per verifier suggestion"
+  }
+]
