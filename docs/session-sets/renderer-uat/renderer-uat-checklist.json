@@ -1,7 +1,7 @@
 {
   "ProjectName": "access-form-json / Renderer",
   "ReleaseLabel": "renderer-uat",
-  "DocumentDate": "4/19/2026, 12:00:00 AM",
+  "DocumentDate": "4/20/2026, 4:12:50 AM",
   "Review": [
     {
       "FunctionalArea": "Open and Save Workflow",
@@ -10,7 +10,7 @@
       "HumanAction": "Open `http://127.0.0.1:8765/renderer/index.html` in Chrome or Edge before loading any form. Review the page framing, title area, empty-state messaging, and primary actions.",
       "Expectation": "The page clearly explains what the renderer does, what file to open, and what the user should do next. The UI feels intentional rather than like a developer placeholder.",
       "Passes": false,
-      "Feedback": ""
+      "Feedback": "It would be useful to have some way to configure the branding -- e.g., branded color scheme and icon, as well as high-level instructions.  The Renderer should be simpler ... there are too many buttons and places to look at.  Check out the layout of the UAT Checklist editor.  There should be a form navigation pane on the left and Open Form/JSON button and a Save button.  Of course it would be fine to incorporate an email submission, too.  But in general, the format should be simper."
     },
     {
       "FunctionalArea": "Open and Save Workflow",
@@ -19,7 +19,7 @@
       "HumanAction": "Use the Open action to load `renderer/samples/simple-contact.form.json`. Observe the transition from the empty state into the rendered form.",
       "Expectation": "The open flow is easy to discover. After opening, the renderer updates promptly, the form title/description are clear, and the page state does not feel jarring or confusing.",
       "Passes": false,
-      "Feedback": ""
+      "Feedback": "I think that all forms should be rendered in the main area of the canvas, not in the left side where the contact details now shows up.  It should be rendered on the right side of form taking up all the remaining horizontal space, excluding what is devoted to the Navigation Pane. In the uat-checklist-editor, the nav pane has a width = 260px and a min-width = 200px.  The font size in the Navigation Pane is between 12px and 14px.  Check out the embedded CSS for more styling "
     },
     {
       "FunctionalArea": "Open and Save Workflow",
@@ -28,7 +28,7 @@
       "HumanAction": "Open `renderer/samples/simple-contact.form.json`, fill in values, save the file, then reopen the saved version in the renderer.",
       "Expectation": "The save flow feels reliable. Reopened values match what was entered, and status/submission metadata behave in a way that makes sense to a user.",
       "Passes": false,
-      "Feedback": ""
+      "Feedback": "It might be helpful to have a \"toast\" popup that says something like \"form saved to ...\""
     },
     {
       "FunctionalArea": "Simple Contact Form",
@@ -36,7 +36,7 @@
       "ItemLabel": "Text, email, phone, and textarea fields are easy to use",
       "HumanAction": "Work through `renderer/samples/simple-contact.form.json`. Enter a full name, email, phone number, and a multi-line message.",
       "Expectation": "Labels are clear, spacing is comfortable, placeholders/help text add useful context, and the field set feels like a coherent form rather than a loose collection of controls.",
-      "Passes": false,
+      "Passes": true,
       "Feedback": ""
     },
     {
@@ -45,7 +45,7 @@
       "ItemLabel": "Status and Submitted By controls are understandable",
       "HumanAction": "Edit the simple contact form and observe the status indicator plus the Submitted By input before and after a save.",
       "Expectation": "A first-time user can understand what the status means, when it changes, and what Submitted By is for without needing source-code knowledge.",
-      "Passes": false,
+      "Passes": true,
       "Feedback": ""
     },
     {
@@ -54,7 +54,7 @@
       "ItemLabel": "Expense report layout is readable and well grouped",
       "HumanAction": "Open `renderer/samples/expense-report.form.json` and review the employee information, expense line items, and approval areas.",
       "Expectation": "Section boundaries are clear, titles feel meaningful, and the page is easy to scan. The layout should feel appropriate for a real business form.",
-      "Passes": false,
+      "Passes": true,
       "Feedback": ""
     },
     {
@@ -63,7 +63,7 @@
       "ItemLabel": "Repeating line-item workflow feels natural",
       "HumanAction": "Use the expense report to add rows, fill several line items, and remove a row. Pay attention to button clarity, numbering, and whether the interaction feels predictable.",
       "Expectation": "Adding and removing rows is easy to understand. Row numbering stays clear, controls feel responsive, and the interaction does not feel fragile or surprising.",
-      "Passes": false,
+      "Passes": true,
       "Feedback": ""
     },
     {
@@ -72,7 +72,7 @@
       "ItemLabel": "Conditional fields appear and disappear clearly",
       "HumanAction": "In the approval section, change the approval status so the denial reason field becomes visible, then change it back.",
       "Expectation": "The conditional field transition feels intentional. A user can tell why the field appeared, and hiding it again does not create confusion or visual glitches.",
-      "Passes": false,
+      "Passes": true,
       "Feedback": ""
     },
     {
@@ -81,7 +81,7 @@
       "ItemLabel": "Tabbed onboarding workflow feels organized",
       "HumanAction": "Open `renderer/samples/employee-onboarding.form.json`, switch between the Personal Info, Employment, and Benefits tabs, and enter values in each tab.",
       "Expectation": "Tabs are easy to recognize, switching feels smooth, and values remain intact when moving between tabs. The form should feel structured rather than fragmented.",
-      "Passes": false,
+      "Passes": true,
       "Feedback": ""
     },
     {
@@ -90,7 +90,7 @@
       "ItemLabel": "Radio buttons, checkbox groups, dropdowns, and dates feel polished",
       "HumanAction": "Use the onboarding sample to exercise radio groups, checkbox groups, dropdowns, checkboxes, and date fields.",
       "Expectation": "Selections are easy to understand, target sizes feel comfortable, and the control styling feels consistent across the different input types.",
-      "Passes": false,
+      "Passes": true,
       "Feedback": ""
     },
     {
@@ -108,7 +108,7 @@
       "ItemLabel": "Mobile or narrow-screen navigation remains usable",
       "HumanAction": "Narrow the browser window until the mobile jump control appears, then use it with a form that has navigation metadata.",
       "Expectation": "The compact navigation control is easy to find and use. The experience should still feel deliberate on a narrow layout rather than like a broken desktop UI.",
-      "Passes": false,
+      "Passes": true,
       "Feedback": ""
     },
     {
@@ -117,7 +117,7 @@
       "ItemLabel": "Validation messages are clear and actionable",
       "HumanAction": "Trigger validation errors on required or patterned fields, then correct them. Use at least one sample form with several validation rules.",
       "Expectation": "Validation feedback clearly explains what is wrong and what the user should do next. Error states should feel helpful, not accusatory or cryptic.",
-      "Passes": false,
+      "Passes": true,
       "Feedback": ""
     },
     {
@@ -126,7 +126,7 @@
       "ItemLabel": "Save and Save & Mark Submitted behaviors are easy to distinguish",
       "HumanAction": "Use both save actions on a sample form with meaningful data entered. Observe status changes, timestamps, and any disabled/enabled action states.",
       "Expectation": "A user can understand the difference between saving progress and marking a form submitted. The resulting state changes feel coherent and intentional.",
-      "Passes": false,
+      "Passes": true,
       "Feedback": ""
     },
     {
@@ -135,7 +135,7 @@
       "ItemLabel": "The bottom summary bar reflects the real state of the form",
       "HumanAction": "Open any sample form. Watch the summary bar above the footer action row while you fill in required fields, trigger errors, and correct them.",
       "Expectation": "The summary counts remaining required fields and validation issues accurately, switches tone once the form is clean, and reliably disables Save & Mark Submitted whenever the form still has problems.",
-      "Passes": false,
+      "Passes": true,
       "Feedback": ""
     },
     {
@@ -145,7 +145,7 @@
       "HumanAction": "Open `renderer/samples/expense-report.form.json`, set Trip End Date earlier than Trip Start Date, then correct it.",
       "Expectation": "The end-date error appears with clear wording, clears immediately once the dates are valid, and does not block saving work in progress.",
       "Passes": false,
-      "Feedback": ""
+      "Feedback": "This is good.  Did you also add a validation check for Expense Date -- must be within the dates defined for the trip?  This kind of validation rule that applies for each instance in a repeated section should be possible.  We might not support more complicated scenarios like summing across repeated sections -- but if that isn't hard to support, let's do it."
     },
     {
       "FunctionalArea": "Validation and Feedback",
@@ -153,7 +153,7 @@
       "ItemLabel": "Input masks guide formatted entry without fighting the user",
       "HumanAction": "In `renderer/samples/simple-contact.form.json`, type digits into the phone field and confirm the stored value by saving and reopening.",
       "Expectation": "Digits snap into the `(555) 123-4567` format as typed, the cursor stays at the end, and the saved JSON preserves the formatted value on reopen.",
-      "Passes": false,
+      "Passes": true,
       "Feedback": ""
     },
     {
@@ -162,7 +162,7 @@
       "ItemLabel": "Print preview of a filled form looks appropriate",
       "HumanAction": "Fill out any sample form with plausible data, then open the browser print preview.",
       "Expectation": "Top toolbar, navigation pane, footer actions, and the validation summary are hidden on paper. Section cards print cleanly, all tab panels are visible at once, and entered values read naturally.",
-      "Passes": false,
+      "Passes": true,
       "Feedback": ""
     },
     {
@@ -171,7 +171,7 @@
       "ItemLabel": "Primary form workflows are keyboard-friendly",
       "HumanAction": "Use the keyboard only to move through at least one sample form: tab through fields, operate navigation, switch tabs, and reach save actions.",
       "Expectation": "Focus order is logical, focus indicators are easy to see, and key actions are reachable without touching the mouse. Nothing important should feel keyboard-hostile.",
-      "Passes": false,
+      "Passes": true,
       "Feedback": ""
     },
     {
@@ -180,7 +180,7 @@
       "ItemLabel": "Text, controls, and states are easy to read",
       "HumanAction": "Review headings, body text, button labels, active states, help text, and validation feedback across the sample forms.",
       "Expectation": "The renderer feels readable and comfortable to use. Contrast is sufficient, active states are visible, and no part of the UI requires squinting or guesswork.",
-      "Passes": false,
+      "Passes": true,
       "Feedback": ""
     },
     {
@@ -189,8 +189,8 @@
       "ItemLabel": "The renderer feels ready to show to a real user",
       "HumanAction": "Step back after exercising all sample forms and imagine handing the renderer to a small organization that needs portable digital forms.",
       "Expectation": "The overall impression is cohesive and trustworthy. The renderer should feel like a real tool that solves a real problem, not just a technical prototype.",
-      "Passes": false,
-      "Feedback": ""
+      "Passes": true,
+      "Feedback": "Aside from the concern about branding, yes, it looks good"
     },
     {
       "FunctionalArea": "Open and Save Workflow",
@@ -220,7 +220,7 @@
       "HumanAction": "",
       "Expectation": "",
       "Passes": false,
-      "Feedback": ""
+      "Feedback": "I am wondering if it would be good to support digital signatures for approvals.  That's a bit more work, but it would be helpful.  The workflow would be like this: Some REST service is exposed where the form JSON can be uploaded and a digital signature is applied and sent to an email address.  The service begins by sending the user a one-time-pass code/link to an email that can be used for the digital signing service.  The signing service has (a) a parameter for the type of signature requested -- Authored, Reviewed, Approved, Approved with Qualifications and (b) a parameter for comments.  Essentially, the digital signature service says that it applied its digital signature under the authority of the submitter and the submitter is now the original recipient of the digitally signed form.  The service can also merge two identical documents signed by different authors/reviewers/approvers.  Of course, this would not be part of the form rendering/saving solution, but it would be important to keep this in mind for possible integrations (e.g., displaying a list of email addresses that have signed the form with different roles).  Clearly, that can be spoofed; so, it is important to provide the user with an online way of checking a digital signature from a reputable source."
     },
     {
       "FunctionalArea": "Employee Onboarding",
@@ -265,6 +265,216 @@
     {
       "FunctionalArea": "Overall Impression",
       "Subarea": "General",
+      "ItemLabel": "Other",
+      "IsOtherItem": true,
+      "HumanAction": "",
+      "Expectation": "",
+      "Passes": false,
+      "Feedback": ""
+    },
+    {
+      "FunctionalArea": "Open and Save Workflow",
+      "Subarea": "Startup Experience",
+      "ItemLabel": "Other",
+      "IsOtherItem": true,
+      "HumanAction": "",
+      "Expectation": "",
+      "Passes": false,
+      "Feedback": "Please add support for branding ... at a minimum support custom logo (with example dandelion-icon.png), one- two- or three-hue color scheme: (with example Natural Green (5b751c) and Natural Gold (fbce11)), and form organization with a custom font or in SVG (with example darndestdabbler.org in \"Coming Soon\" Google Font)\n"
+    },
+    {
+      "FunctionalArea": "Open and Save Workflow",
+      "Subarea": "Open Flow",
+      "ItemLabel": "Other",
+      "IsOtherItem": true,
+      "HumanAction": "",
+      "Expectation": "",
+      "Passes": false,
+      "Feedback": ""
+    },
+    {
+      "FunctionalArea": "Open and Save Workflow",
+      "Subarea": "Save Flow",
+      "ItemLabel": "Other",
+      "IsOtherItem": true,
+      "HumanAction": "",
+      "Expectation": "",
+      "Passes": false,
+      "Feedback": ""
+    },
+    {
+      "FunctionalArea": "Simple Contact Form",
+      "Subarea": "Core Fields",
+      "ItemLabel": "Other",
+      "IsOtherItem": true,
+      "HumanAction": "",
+      "Expectation": "",
+      "Passes": false,
+      "Feedback": ""
+    },
+    {
+      "FunctionalArea": "Simple Contact Form",
+      "Subarea": "Header Metadata",
+      "ItemLabel": "Other",
+      "IsOtherItem": true,
+      "HumanAction": "",
+      "Expectation": "",
+      "Passes": false,
+      "Feedback": ""
+    },
+    {
+      "FunctionalArea": "Expense Report",
+      "Subarea": "Overall Layout",
+      "ItemLabel": "Other",
+      "IsOtherItem": true,
+      "HumanAction": "",
+      "Expectation": "",
+      "Passes": false,
+      "Feedback": ""
+    },
+    {
+      "FunctionalArea": "Expense Report",
+      "Subarea": "Repeating Sections",
+      "ItemLabel": "Other",
+      "IsOtherItem": true,
+      "HumanAction": "",
+      "Expectation": "",
+      "Passes": false,
+      "Feedback": ""
+    },
+    {
+      "FunctionalArea": "Expense Report",
+      "Subarea": "Conditional Behavior",
+      "ItemLabel": "Other",
+      "IsOtherItem": true,
+      "HumanAction": "",
+      "Expectation": "",
+      "Passes": false,
+      "Feedback": ""
+    },
+    {
+      "FunctionalArea": "Employee Onboarding",
+      "Subarea": "Tabbed Sections",
+      "ItemLabel": "Other",
+      "IsOtherItem": true,
+      "HumanAction": "",
+      "Expectation": "",
+      "Passes": false,
+      "Feedback": ""
+    },
+    {
+      "FunctionalArea": "Employee Onboarding",
+      "Subarea": "Advanced Fields",
+      "ItemLabel": "Other",
+      "IsOtherItem": true,
+      "HumanAction": "",
+      "Expectation": "",
+      "Passes": false,
+      "Feedback": ""
+    },
+    {
+      "FunctionalArea": "Navigation",
+      "Subarea": "Desktop Navigation Pane",
+      "ItemLabel": "Other",
+      "IsOtherItem": true,
+      "HumanAction": "",
+      "Expectation": "",
+      "Passes": false,
+      "Feedback": "It would be better if the navigation pane was fixed and did not scroll along with the application area where the form is presented.  That is the behavior of the UAT Checklist editor."
+    },
+    {
+      "FunctionalArea": "Navigation",
+      "Subarea": "Responsive Navigation",
+      "ItemLabel": "Other",
+      "IsOtherItem": true,
+      "HumanAction": "",
+      "Expectation": "",
+      "Passes": false,
+      "Feedback": ""
+    },
+    {
+      "FunctionalArea": "Validation and Feedback",
+      "Subarea": "Inline Validation",
+      "ItemLabel": "Other",
+      "IsOtherItem": true,
+      "HumanAction": "",
+      "Expectation": "",
+      "Passes": false,
+      "Feedback": ""
+    },
+    {
+      "FunctionalArea": "Validation and Feedback",
+      "Subarea": "Submission Flow",
+      "ItemLabel": "Other",
+      "IsOtherItem": true,
+      "HumanAction": "",
+      "Expectation": "",
+      "Passes": false,
+      "Feedback": ""
+    },
+    {
+      "FunctionalArea": "Validation and Feedback",
+      "Subarea": "Validation Summary",
+      "ItemLabel": "Other",
+      "IsOtherItem": true,
+      "HumanAction": "",
+      "Expectation": "",
+      "Passes": false,
+      "Feedback": ""
+    },
+    {
+      "FunctionalArea": "Validation and Feedback",
+      "Subarea": "Cross-Field Rules",
+      "ItemLabel": "Other",
+      "IsOtherItem": true,
+      "HumanAction": "",
+      "Expectation": "",
+      "Passes": false,
+      "Feedback": "My saved report did not save ... is that the intended behavior with this test?"
+    },
+    {
+      "FunctionalArea": "Validation and Feedback",
+      "Subarea": "Input Mask",
+      "ItemLabel": "Other",
+      "IsOtherItem": true,
+      "HumanAction": "",
+      "Expectation": "",
+      "Passes": false,
+      "Feedback": ""
+    },
+    {
+      "FunctionalArea": "Accessibility and Keyboard",
+      "Subarea": "Print Layout",
+      "ItemLabel": "Other",
+      "IsOtherItem": true,
+      "HumanAction": "",
+      "Expectation": "",
+      "Passes": false,
+      "Feedback": ""
+    },
+    {
+      "FunctionalArea": "Accessibility and Keyboard",
+      "Subarea": "Keyboard Flow",
+      "ItemLabel": "Other",
+      "IsOtherItem": true,
+      "HumanAction": "",
+      "Expectation": "",
+      "Passes": false,
+      "Feedback": ""
+    },
+    {
+      "FunctionalArea": "Accessibility and Keyboard",
+      "Subarea": "Readability and Contrast",
+      "ItemLabel": "Other",
+      "IsOtherItem": true,
+      "HumanAction": "",
+      "Expectation": "",
+      "Passes": false,
+      "Feedback": ""
+    },
+    {
+      "FunctionalArea": "Overall Impression",
+      "Subarea": "Product Confidence",
       "ItemLabel": "Other",
       "IsOtherItem": true,
       "HumanAction": "",

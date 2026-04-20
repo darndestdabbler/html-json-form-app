@@ -5,9 +5,11 @@
   "createdBy": "AccessFormJson.Extractor",
   "createdDate": "2026-04-17T09:30:00Z",
   "submittedBy": "",
-  "submittedDate": "",
-  "status": "blank",
-  "configuration": {},
+  "submittedDate": "2026-04-19T13:10:39.566Z",
+  "status": "submitted",
+  "configuration": {
+    "activeTabs": {}
+  },
   "sections": [
     {
       "sectionId": "contact-details",
@@ -21,7 +23,7 @@
           "required": true,
           "placeholder": "Jane Doe",
           "helpText": "Enter the name you would like us to use when we reply.",
-          "value": "",
+          "value": "John Doe",
           "validation": {
             "minLength": 2,
             "maxLength": 80
@@ -33,7 +35,7 @@
           "fieldType": "email",
           "required": true,
           "placeholder": "jane@example.com",
-          "value": "",
+          "value": "john.doe@example.com",
           "validation": {
             "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
             "patternMessage": "Enter a valid email address."
@@ -45,7 +47,7 @@
           "fieldType": "phone",
           "placeholder": "(555) 123-4567",
           "helpText": "Optional, but include an area code if you want a call back.",
-          "value": "",
+          "value": "(888) 555-1212",
           "validation": {
             "inputMask": "(###) ###-####",
             "pattern": "^\\(\\d{3}\\) \\d{3}-\\d{4}$",
@@ -59,7 +61,7 @@
           "required": true,
           "rows": 5,
           "placeholder": "How can we help?",
-          "value": "",
+          "value": "This is a sample message.",
           "validation": {
             "minLength": 10,
             "maxLength": 1000

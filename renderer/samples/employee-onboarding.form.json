@@ -5,9 +5,13 @@
   "createdBy": "AccessFormJson.Extractor",
   "createdDate": "2026-04-17T09:40:00Z",
   "submittedBy": "",
-  "submittedDate": "",
-  "status": "blank",
-  "configuration": {},
+  "submittedDate": "2026-04-19T13:39:32.975Z",
+  "status": "submitted",
+  "configuration": {
+    "activeTabs": {
+      "onboarding-details": "benefits"
+    }
+  },
   "navigation": {
     "navigationTitle": "Onboarding Steps",
     "groups": [
@@ -79,33 +83,33 @@
               "fieldLabel": "First Name",
               "fieldType": "text",
               "required": true,
-              "value": ""
+              "value": "Bob"
             },
             {
               "fieldId": "last-name",
               "fieldLabel": "Last Name",
               "fieldType": "text",
               "required": true,
-              "value": ""
+              "value": "Jones"
             },
             {
               "fieldId": "personal-email",
               "fieldLabel": "Personal Email",
               "fieldType": "email",
               "required": true,
-              "value": ""
+              "value": "bob.jones@example.dom"
             },
             {
               "fieldId": "birth-date",
               "fieldLabel": "Birth Date",
               "fieldType": "date",
-              "value": ""
+              "value": "1980-01-18"
             },
             {
               "fieldId": "preferred-contact",
               "fieldLabel": "Preferred Contact Method",
               "fieldType": "radio",
-              "value": null,
+              "value": "Email",
               "options": [
                 {
                   "value": "Email",
@@ -132,14 +136,14 @@
               "fieldLabel": "Start Date",
               "fieldType": "date",
               "required": true,
-              "value": ""
+              "value": "2026-04-02"
             },
             {
               "fieldId": "employment-type",
               "fieldLabel": "Employment Type",
               "fieldType": "dropdown",
               "required": true,
-              "value": "",
+              "value": "FullTime",
               "options": [
                 {
                   "value": "FullTime",
@@ -159,7 +163,7 @@
               "fieldId": "department-choice",
               "fieldLabel": "Department",
               "fieldType": "dropdown",
-              "value": "",
+              "value": "HumanResources",
               "options": [
                 {
                   "value": "Engineering",
@@ -179,7 +183,7 @@
               "fieldId": "work-location",
               "fieldLabel": "Work Location",
               "fieldType": "radio",
-              "value": null,
+              "value": "Hybrid",
               "options": [
                 {
                   "value": "Onsite",
@@ -205,7 +209,7 @@
               "fieldId": "medical-plan",
               "fieldLabel": "Medical Plan",
               "fieldType": "radio",
-              "value": null,
+              "value": "Standard",
               "options": [
                 {
                   "value": "Standard",
@@ -225,13 +229,15 @@
               "fieldId": "retirement-enrollment",
               "fieldLabel": "Enroll in 401(k)",
               "fieldType": "checkbox",
-              "value": false
+              "value": true
             },
             {
               "fieldId": "wellness-programs",
               "fieldLabel": "Wellness Programs",
               "fieldType": "checkbox-group",
-              "value": [],
+              "value": [
+                "TransitBenefit"
+              ],
               "options": [
                 {
                   "value": "GymReimbursement",
@@ -251,7 +257,7 @@
               "fieldId": "tshirt-size",
               "fieldLabel": "T-Shirt Size",
               "fieldType": "dropdown",
-              "value": "",
+              "value": "M",
               "options": [
                 {
                   "value": "S",

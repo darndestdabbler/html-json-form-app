@@ -1,0 +1,69 @@
+{
+  "sessionSetName": "renderer-uat",
+  "createdDate": "2026-04-20T09:38:44.716438+00:00",
+  "totalSessions": 0,
+  "entries": [
+    {
+      "sessionNumber": 1,
+      "stepNumber": 1,
+      "stepKey": "session-1/layout-shell",
+      "dateTime": "2026-04-20T09:39:14.106904+00:00",
+      "description": "Refactored renderer/index.html: replaced app-shell/app-frame card wrapper with full-viewport flex-column body; replaced complex topbar with slim dark topbar (Open Form + Save); replaced .layout grid with .workspace flex container; moved mobile-jump inside content-area.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 2,
+      "stepKey": "session-1/empty-state",
+      "dateTime": "2026-04-20T09:39:14.106904+00:00",
+      "description": "Simplified startup framing: removed large decorative brand section (h1, eyebrow, description) and multi-button toolbar from header; topbar now shows only app name, filename display, and two buttons (Open Form, Save); status pill and Submitted By moved to canvas-header.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 3,
+      "stepKey": "session-1/fixed-navigation",
+      "dateTime": "2026-04-20T09:39:14.107916+00:00",
+      "description": "Updated desktop nav styling: .navigation replaced with .nav-pane (width:260px, min-width:200px, flex-shrink:0, overflow-y:auto); nav-button styling simplified to 13px font, calmer sizing; nav-pane h2 label styled 11px uppercase; removed topbar Submit button (kept in footer only).",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 4,
+      "stepKey": "session-1/responsive-shell",
+      "dateTime": "2026-04-20T09:39:14.107916+00:00",
+      "description": "Preserved mobile behavior: at max-width:980px nav-pane is display:none!important and mobile-jump is shown; at max-width:760px topbar filename hidden, content-area padding reduced; print CSS updated to hide topbar/nav-pane/canvas-form-meta.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 5,
+      "stepKey": "session-1/build",
+      "dateTime": "2026-04-20T09:40:03.934277+00:00",
+      "description": "dotnet build: AccessFormJson.Contracts and AccessFormJson.Extractor succeed. AccessFormJson.Discovery fails with 42 pre-existing missing-reference errors (reference-only project per README). No test projects exist yet. No .NET changes were made in this session.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 6,
+      "stepKey": "session-1/verification",
+      "dateTime": "2026-04-20T09:42:14.319593+00:00",
+      "description": "Cross-provider verification. Model: opus. Tokens in=26913 out=2467.",
+      "status": "complete",
+      "routedApiCalls": [
+        {
+          "model": "opus",
+          "taskType": "session-verification",
+          "inputTokens": 26913,
+          "outputTokens": 2467,
+          "costUsd": 0.5887199999999999
+        }
+      ]
+    }
+  ]
+}

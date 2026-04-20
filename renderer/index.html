@@ -34,7 +34,7 @@
         html,
         body {
             margin: 0;
-            min-height: 100%;
+            height: 100%;
         }
 
         body {
@@ -42,6 +42,9 @@
             color: var(--text);
             background: var(--page-bg);
             line-height: 1.5;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
         }
 
         button,
@@ -56,78 +59,85 @@
             cursor: pointer;
         }
 
-        .app-shell {
-            max-width: 1380px;
-            margin: 0 auto;
-            padding: 28px 18px 32px;
-        }
 
-        .app-frame {
-            background: rgba(255, 255, 255, 0.34);
-            border: 1px solid rgba(255, 255, 255, 0.5);
-            border-radius: calc(var(--radius-xl) + 8px);
-            box-shadow: var(--shadow);
-            backdrop-filter: blur(22px);
-            overflow: hidden;
-        }
 
         .topbar {
             display: flex;
-            flex-wrap: wrap;
-            gap: 20px;
-            align-items: flex-start;
+            align-items: center;
             justify-content: space-between;
-            padding: 26px 28px;
-            background:
-                radial-gradient(circle at top right, rgba(15, 118, 110, 0.16), transparent 34%),
-                linear-gradient(135deg, rgba(255, 250, 241, 0.96), rgba(233, 240, 244, 0.92));
-            border-bottom: 1px solid var(--border);
+            gap: 16px;
+            padding: 10px 20px;
+            background: var(--text);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.2);
+            flex-shrink: 0;
         }
 
-        .brand {
-            flex: 1 1 320px;
+        .app-name {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 600;
+            color: #fff;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .topbar-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
             min-width: 0;
         }
 
-        .eyebrow {
-            margin: 0 0 8px;
-            font-size: 0.78rem;
-            text-transform: uppercase;
-            letter-spacing: 0.18em;
-            color: var(--accent-strong);
+        .topbar-filename {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.65);
+            font-style: italic;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 260px;
         }
 
-        .brand h1 {
-            margin: 0;
-            font-family: var(--font-display);
-            font-size: clamp(2rem, 3vw, 3.2rem);
-            font-weight: 700;
-            line-height: 1.02;
+        .topbar-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            min-height: 34px;
+            padding: 0 14px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 6px;
+            background: rgba(255, 255, 255, 0.12);
+            color: #fff;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            font-family: inherit;
+            transition: background 160ms ease;
         }
 
-        .brand p {
-            max-width: 72ch;
-            margin: 10px 0 0;
-            color: var(--muted);
+        .topbar-button:hover:enabled,
+        .topbar-button:focus-visible {
+            background: rgba(255, 255, 255, 0.22);
         }
 
-        .toolbar {
-            flex: 0 1 540px;
-            display: grid;
-            gap: 14px;
+        .topbar-button:focus-visible {
+            outline: 2px solid rgba(255, 255, 255, 0.6);
+            outline-offset: 2px;
         }
 
-        .toolbar-actions,
-        .toolbar-meta {
+        .topbar-button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .toolbar-actions {
             display: flex;
             flex-wrap: wrap;
             gap: 10px;
             align-items: center;
             justify-content: flex-end;
-        }
-
-        .toolbar-meta {
-            gap: 14px;
         }
 
         .button {
@@ -242,33 +252,42 @@
             border-color: var(--border-strong);
         }
 
-        .layout {
-            display: grid;
-            grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
-            gap: 0;
-            min-height: 60vh;
+        .workspace {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
         }
 
-        .navigation {
-            display: none;
-            padding: 24px 18px 24px 22px;
+        .nav-pane {
+            width: 260px;
+            min-width: 200px;
+            flex-shrink: 0;
+            overflow-y: auto;
+            background: rgba(255, 251, 244, 0.97);
             border-right: 1px solid var(--border);
-            background: linear-gradient(180deg, rgba(255, 251, 244, 0.9), rgba(235, 241, 244, 0.82));
+            display: none;
+            padding: 10px 0;
         }
 
-        .navigation.is-visible {
+        .nav-pane.is-visible {
             display: block;
         }
 
-        .navigation h2 {
-            margin: 0 0 14px;
-            font-family: var(--font-display);
-            font-size: 1.32rem;
+        .nav-pane h2 {
+            margin: 0;
+            padding: 8px 16px;
+            font-size: 11px;
+            font-weight: 700;
+            font-family: var(--font-ui);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--muted);
         }
 
         .nav-list {
             display: grid;
-            gap: 8px;
+            gap: 2px;
+            padding: 4px 8px;
         }
 
         .nav-button {
@@ -276,31 +295,31 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 10px;
-            padding: 12px 14px;
-            border-radius: 14px;
-            border: 1px solid transparent;
+            gap: 8px;
+            padding: 7px 12px;
+            border-radius: 6px;
+            border: none;
             background: transparent;
             color: var(--text);
             text-align: left;
+            font-size: 13px;
+            font-family: inherit;
+            cursor: pointer;
         }
 
         .nav-button[data-depth="1"] {
-            margin-left: 14px;
-            width: calc(100% - 14px);
+            padding-left: 24px;
         }
 
         .nav-button:hover,
         .nav-button:focus-visible {
-            background: rgba(255, 255, 255, 0.58);
-            border-color: var(--border);
+            background: rgba(15, 118, 110, 0.08);
         }
 
         .nav-button.is-active {
-            background: var(--accent-soft);
-            border-color: rgba(15, 118, 110, 0.3);
+            background: rgba(13, 148, 136, 0.15);
             color: var(--accent-strong);
-            font-weight: 700;
+            font-weight: 600;
         }
 
         .nav-label {
@@ -308,19 +327,22 @@
         }
 
         .nav-arrow {
-            opacity: 0.55;
+            opacity: 0.4;
+            font-size: 11px;
         }
 
-        .content {
+        .content-area {
+            flex: 1;
+            overflow-y: auto;
             display: grid;
-            gap: 22px;
-            padding: 24px;
+            gap: 20px;
+            padding: 20px 24px;
+            align-content: start;
         }
 
         .mobile-jump {
             display: none;
             gap: 8px;
-            padding: 18px 18px 0;
         }
 
         .mobile-jump.is-visible {
@@ -345,19 +367,26 @@
 
         .canvas-header {
             display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
-            justify-content: space-between;
-            align-items: center;
-            padding: 18px 22px;
+            flex-direction: column;
+            gap: 10px;
+            padding: 16px 20px;
             border: 1px solid var(--border);
             border-radius: var(--radius-lg);
             background: var(--panel);
         }
 
+        .canvas-title-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
         .canvas-title {
             display: grid;
             gap: 4px;
+            flex: 1 1 200px;
         }
 
         .canvas-title strong {
@@ -369,6 +398,13 @@
         .canvas-meta {
             color: var(--muted);
             font-size: 0.92rem;
+        }
+
+        .canvas-form-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
         }
 
         .empty-state {
@@ -739,19 +775,13 @@
                 color: #111111;
             }
 
-            .app-frame {
-                border: 0;
-                border-radius: 0;
-                background: #ffffff;
-                backdrop-filter: none;
-            }
-
             .topbar,
-            .navigation,
+            .nav-pane,
             .mobile-jump,
             .action-row,
             .validation-summary,
             .empty-state,
+            .canvas-form-meta,
             .unsupported-note {
                 display: none !important;
             }
@@ -800,11 +830,7 @@
         }
 
         @media (max-width: 980px) {
-            .layout {
-                grid-template-columns: minmax(0, 1fr);
-            }
-
-            .navigation {
+            .nav-pane {
                 display: none !important;
             }
 
@@ -814,18 +840,16 @@
         }
 
         @media (max-width: 760px) {
-            .app-shell {
-                padding: 14px 10px 22px;
+            .topbar {
+                padding: 8px 14px;
             }
 
-            .topbar,
-            .content {
-                padding: 18px;
+            .topbar-filename {
+                display: none;
             }
 
-            .toolbar-actions,
-            .toolbar-meta {
-                justify-content: flex-start;
+            .content-area {
+                padding: 14px 16px;
             }
 
             .section-head,
@@ -840,36 +864,22 @@
     </style>
 </head>
 <body>
-    <div class="app-shell">
-        <div class="app-frame">
-            <header class="topbar">
-                <div class="brand">
-                    <p class="eyebrow">Access Form JSON</p>
-                    <h1 id="app-title">Form Workspace</h1>
-                    <p id="app-description">Open a `.form.json` file to render and capture form data in a single portable document.</p>
-                </div>
+    <header class="topbar">
+        <h1 class="app-name">Form Workspace</h1>
+        <div class="topbar-controls">
+            <span id="topbar-filename" class="topbar-filename"></span>
+            <button id="open-button" class="topbar-button" type="button">Open Form</button>
+            <button id="save-button" class="topbar-button" type="button" disabled>Save</button>
+        </div>
+    </header>
 
-                <div class="toolbar">
-                    <div class="toolbar-actions">
-                        <button id="open-button" class="button secondary" type="button">Open Form</button>
-                        <button id="save-button" class="button secondary" type="button" disabled>Save</button>
-                        <button id="submit-button" class="button accent" type="button" disabled>Save &amp; Mark Submitted</button>
-                    </div>
+    <div class="workspace">
+        <aside id="navigation-pane" class="nav-pane" aria-label="Form navigation">
+            <h2 id="navigation-title">Form Navigation</h2>
+            <div id="navigation-list" class="nav-list"></div>
+        </aside>
 
-                    <div class="toolbar-meta">
-                        <div id="status-pill" class="status-pill" data-status="blank" aria-live="polite">
-                            <span class="status-dot" aria-hidden="true"></span>
-                            <span id="status-text">Blank</span>
-                        </div>
-
-                        <div class="meta-field">
-                            <label for="submitted-by-input">Submitted By</label>
-                            <input id="submitted-by-input" class="text-input" type="text" placeholder="Enter your name" disabled>
-                        </div>
-                    </div>
-                </div>
-            </header>
-
+        <main class="content-area">
             <div class="mobile-jump" id="mobile-jump">
                 <label for="jump-select">Jump to Section</label>
                 <select id="jump-select" class="jump-select">
@@ -877,45 +887,48 @@
                 </select>
             </div>
 
-            <div class="layout">
-                <aside id="navigation-pane" class="navigation" aria-label="Form navigation">
-                    <h2 id="navigation-title">Form Navigation</h2>
-                    <div id="navigation-list" class="nav-list"></div>
-                </aside>
-
-                <main class="content">
-                    <section class="canvas-header" aria-live="polite">
-                        <div class="canvas-title">
-                            <strong id="file-name">No file loaded</strong>
-                            <span id="canvas-subtitle">Everything stays client-side. Open a form definition to begin.</span>
+            <section class="canvas-header" aria-live="polite">
+                <div class="canvas-title-row">
+                    <div class="canvas-title">
+                        <strong id="file-name">No file loaded</strong>
+                        <span id="canvas-subtitle">Everything stays client-side. Open a form definition to begin.</span>
+                    </div>
+                    <div class="canvas-form-meta">
+                        <div id="status-pill" class="status-pill" data-status="blank" aria-live="polite">
+                            <span class="status-dot" aria-hidden="true"></span>
+                            <span id="status-text">Blank</span>
                         </div>
-                        <div id="canvas-meta" class="canvas-meta">No unsaved changes.</div>
-                    </section>
-
-                    <section id="empty-state" class="empty-state">
-                        <h2>Bring a form to life.</h2>
-                        <p>The renderer opens standalone `.form.json` files, displays the form, and writes values back into the same JSON structure when you save.</p>
-                        <p class="sample-note">Tip: when serving this folder locally for testing, you can load a sample automatically with `?sample=samples/simple-contact.form.json`.</p>
-                        <button id="empty-open-button" class="button" type="button">Choose a Form File</button>
-                    </section>
-
-                    <section id="form-sections" class="form-sections" hidden></section>
-
-                    <section id="validation-summary" class="validation-summary is-clean" role="status" aria-live="polite" hidden>
-                        <p id="validation-summary-headline" class="summary-headline">All required fields complete.</p>
-                        <p id="validation-summary-detail" class="summary-detail">No validation errors detected.</p>
-                    </section>
-
-                    <section class="action-row">
-                        <div class="action-meta" id="action-meta">Open a form to enable saving and submission status updates.</div>
-                        <div class="toolbar-actions">
-                            <button id="footer-save-button" class="button secondary" type="button" disabled>Save</button>
-                            <button id="footer-submit-button" class="button accent" type="button" disabled>Save &amp; Mark Submitted</button>
+                        <div class="meta-field">
+                            <label for="submitted-by-input">Submitted By</label>
+                            <input id="submitted-by-input" class="text-input" type="text" placeholder="Enter your name" disabled>
                         </div>
-                    </section>
-                </main>
-            </div>
-        </div>
+                    </div>
+                </div>
+                <div id="canvas-meta" class="canvas-meta">No unsaved changes.</div>
+            </section>
+
+            <section id="empty-state" class="empty-state">
+                <h2>Bring a form to life.</h2>
+                <p>The renderer opens standalone <code>.form.json</code> files, displays the form, and writes values back into the same JSON structure when you save.</p>
+                <p class="sample-note">Tip: when serving this folder locally for testing, you can load a sample automatically with <code>?sample=samples/simple-contact.form.json</code>.</p>
+                <button id="empty-open-button" class="button" type="button">Choose a Form File</button>
+            </section>
+
+            <section id="form-sections" class="form-sections" hidden></section>
+
+            <section id="validation-summary" class="validation-summary is-clean" role="status" aria-live="polite" hidden>
+                <p id="validation-summary-headline" class="summary-headline">All required fields complete.</p>
+                <p id="validation-summary-detail" class="summary-detail">No validation errors detected.</p>
+            </section>
+
+            <section class="action-row">
+                <div class="action-meta" id="action-meta">Open a form to enable saving and submission status updates.</div>
+                <div class="toolbar-actions">
+                    <button id="footer-save-button" class="button secondary" type="button" disabled>Save</button>
+                    <button id="footer-submit-button" class="button accent" type="button" disabled>Save &amp; Mark Submitted</button>
+                </div>
+            </section>
+        </main>
     </div>
 
     <input id="fallback-file-input" class="sr-only" type="file" accept=".json,.form.json,application/json">
@@ -956,8 +969,7 @@
             "currency"
         ]);
 
-        const appTitle = document.getElementById("app-title");
-        const appDescription = document.getElementById("app-description");
+        const topbarFilenameEl = document.getElementById("topbar-filename");
         const fileNameElement = document.getElementById("file-name");
         const canvasSubtitle = document.getElementById("canvas-subtitle");
         const canvasMeta = document.getElementById("canvas-meta");
@@ -968,7 +980,6 @@
         const emptyOpenButton = document.getElementById("empty-open-button");
         const saveButton = document.getElementById("save-button");
         const footerSaveButton = document.getElementById("footer-save-button");
-        const submitButton = document.getElementById("submit-button");
         const footerSubmitButton = document.getElementById("footer-submit-button");
         const submittedByInput = document.getElementById("submitted-by-input");
         const emptyState = document.getElementById("empty-state");
@@ -989,7 +1000,6 @@
         emptyOpenButton.addEventListener("click", openFormFile);
         saveButton.addEventListener("click", () => saveForm(false));
         footerSaveButton.addEventListener("click", () => saveForm(false));
-        submitButton.addEventListener("click", () => saveForm(true));
         footerSubmitButton.addEventListener("click", () => saveForm(true));
         fallbackFileInput.addEventListener("change", handleFallbackFileOpen);
         jumpSelect.addEventListener("change", () => {
@@ -1280,8 +1290,6 @@
             state.navigationEntries = flattenNavigationGroups(formData.navigation && Array.isArray(formData.navigation.groups) ? formData.navigation.groups : []);
             state.sectionVisibility.clear();
 
-            appTitle.textContent = formData.formTitle || "Form Workspace";
-            appDescription.textContent = formData.formDescription || "Fill in the form fields below and save the updated JSON file.";
             document.title = `${formData.formTitle || "Form"} | Access Form JSON Renderer`;
 
             emptyState.hidden = true;
@@ -2771,7 +2779,6 @@
             }
 
             const canSubmit = !hasErrors && !hasMissing;
-            submitButton.disabled = !canSubmit;
             footerSubmitButton.disabled = !canSubmit;
         }
 
@@ -2836,11 +2843,11 @@
         function setButtonsEnabled(isEnabled) {
             saveButton.disabled = !isEnabled;
             footerSaveButton.disabled = !isEnabled;
-            submitButton.disabled = !isEnabled;
             footerSubmitButton.disabled = !isEnabled;
         }
 
         function setCanvasState(name, subtitle, meta) {
+            topbarFilenameEl.textContent = name !== "No file loaded" ? name : "";
             fileNameElement.textContent = name;
             canvasSubtitle.textContent = subtitle;
             canvasMeta.textContent = meta;

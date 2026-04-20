@@ -25,6 +25,7 @@ The Access Form Extractor is a .NET console application that reads form definiti
 
 - **Opinionated with escape hatches.** The extractor makes reasonable assumptions by default, tells the user what it assumed via INFO messages, and documents how to override each assumption using the Access `Tag` property.
 - **Convention over configuration.** A single-tab tab control means "repeating section." A text box with `EnterKeyBehavior = True` or `ScrollBars > 0` means "textarea." A field named "Email" gets email validation inferred. The designer doesn't need to learn a new tool — they use Access as the visual form editor and the `Tag` property as the annotation layer.
+- **Navigation metadata should be extracted, not re-inferred by the renderer.** If an Access form communicates higher-level grouping through tab pages, repeating sections, or explicit `Tag` annotations, the extractor should emit that structure into the JSON so the renderer can build a left navigation pane without Access-specific heuristics.
 - **The CLI output log is the documentation.** Every assumption is reported as an INFO message. The designer runs the tool, reads the output, and adjusts the Access form to change any incorrect inferences.
 - **Semantic extraction, not pixel-faithful reproduction.** Spatial properties (Left, Top, Width, Height) are used for field ordering, same-row detection, and section boundary inference — not for reproducing the exact Access layout. The HTML renderer handles layout independently.
 
@@ -104,7 +105,19 @@ The Access `Tag` property on any control can contain key-value pairs to override
 | `placeholder` | Add placeholder text | `placeholder=e.g. john@example.com` |
 | `minRows` | Set minimum rows for a repeating section | `minRows=1` |
 | `maxRows` | Set maximum rows for a repeating section | `maxRows=20` |
+| `nav-group` | Mark a control or section boundary as a named left-navigation group | `nav-group=Billing Contact` |
+| `nav-parent` | Assign a navigation group under a named parent group | `nav-parent=account-details` |
 | `skip` | Exclude this control from the form JSON | `skip` (value-less key) |
+
+### Navigation Group Extraction
+
+When the schema supports left navigation, the extractor emits navigation metadata alongside sections using these rules:
+
+1. Any repeating section becomes a navigation group.
+2. Any tab control with multiple pages becomes a parent navigation group, and each page becomes a child navigation subgroup.
+3. Any control or inferred section boundary with `Tag` containing `nav-group=<label>` becomes a navigation group even if it is not repeating or tabbed.
+4. The navigation target for a group is the input control in that group with the lowest `TabIndex`. If `TabIndex` is unavailable or tied, fall back to the normal field ordering rules (`Top`, then `Left`).
+5. When `nav-parent=<group-id>` is present, place the group under the referenced parent group rather than at the top level.
 
 ---
 
@@ -183,16 +196,19 @@ The existing `FormControlInfo` in `AccessInventory.cs` captures: Name, ControlTy
    - Enumerate pages and the controls on each page.
    - Apply the single-tab convention (repeating vs. standard based on `Tag`).
    - Multi-tab controls become `tabbed` sections with one tab per page.
+   - Multi-tab controls also become parent navigation groups, with each page emitted as a child group targeting the page's first input by `TabIndex`.
 
 2. **Controls outside tab controls** are grouped into sections by:
    - Standalone label heuristic: a bold or larger-font label that spans a significant width (> 50% of form width) and has no associated field control is treated as a section header. Controls below it (by Top position) until the next section header belong to that section.
    - If no section headers are detected, all non-tab controls go into a single "General" section.
+   - If a section or control has `Tag` containing `nav-group`, emit a navigation group for it using the supplied label.
 
 ### Step 3: Order Fields Within Sections
 
 1. Sort controls by `Top` (primary), then `Left` (secondary).
 2. Detect same-row fields: controls whose `Top` values are within a tolerance (e.g., 100 twips ≈ 1/14 inch) are on the same row. Same-row fields are ordered by `Left`.
 3. Within a row, if `TabIndex` is available and consistent, use it as the ordering tiebreaker.
+4. The lowest `TabIndex` input in each navigation group becomes that group's focus target in emitted JSON.
 
 ### Step 4: Resolve Options for Dropdown/Radio Fields
 
@@ -233,9 +249,10 @@ For option groups:
 
 1. Assemble the top-level form structure with `formTitle` from the form's `Caption` property (or form name as fallback).
 2. Populate sections with ordered fields.
-3. Set `createdBy: "AccessFormJson.Extractor"`, `createdDate` to current timestamp, `status: "blank"`.
-4. Serialize to JSON with `WriteIndented = true`.
-5. Write to `<output-dir>/<form-name>.form.json`.
+3. Populate navigation metadata for repeating sections, tabbed pages, and any Tag-defined navigation groups.
+4. Set `createdBy: "AccessFormJson.Extractor"`, `createdDate` to current timestamp, `status: "blank"`.
+5. Serialize to JSON with `WriteIndented = true`.
+6. Write to `<output-dir>/<form-name>.form.json`.
 
 ---
 
@@ -322,6 +339,7 @@ Extraction complete: 5 forms → 5 .form.json files
    - Default "General" section fallback.
    - Field ordering within sections (Top → Left → TabIndex).
    - Same-row detection with tolerance.
+   - Navigation-group detection for repeating sections, multi-page tab controls, and `nav-group` Tag annotations, with lowest-`TabIndex` focus target selection.
 2. Create `src/AccessFormJson.Extractor/Analysis/ConventionEngine.cs` — implements the convention-based inference:
    - Control type → field type mapping (the full mapping table from this spec).
    - Textarea detection (EnterKeyBehavior, ScrollBars, Height threshold).
@@ -329,6 +347,7 @@ Extraction complete: 5 forms → 5 .form.json files
    - Format-based heuristics (Currency format, date format).
    - Tag property parsing (`key=value;key2=value2` and value-less keys).
    - Tag overrides applied after heuristic inference.
+   - Tag parsing for `nav-group` and `nav-parent`.
 3. Create `src/AccessFormJson.Extractor/Analysis/ValidationMapper.cs` — translates Access validation constructs to JSON schema validation:
    - `ValidationRule` expression parsing (Is Not Null, comparisons, Between, Like).
    - `InputMask` character translation.
@@ -355,6 +374,7 @@ Extraction complete: 5 forms → 5 .form.json files
    - Maps `ExtractedForm` + layout analysis results → `FormDefinition` with sections and fields.
    - Handles repeating section data structure (empty `rows` array with field definitions).
    - Handles tabbed section structure.
+   - Emits navigation metadata so the renderer can build a left panel and focus the lowest-tab-order field in each group.
    - Sets metadata fields (formTitle, createdBy, createdDate, status).
    - Serializes with `System.Text.Json`, `WriteIndented = true`, camelCase naming.
 2. Update `src/AccessFormJson.Extractor/Program.cs` — implement the full CLI:
