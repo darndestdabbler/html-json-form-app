@@ -38,6 +38,9 @@
     "configuration": {
       "type": "object"
     },
+    "branding": {
+      "$ref": "#/$defs/branding"
+    },
     "navigation": {
       "$ref": "#/$defs/navigation"
     },
@@ -193,6 +196,58 @@
             "$ref": "#/$defs/navigationGroup"
           }
         }
+      }
+    },
+    "branding": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Optional lightweight branding that customizes the renderer shell appearance.",
+      "properties": {
+        "logoUrl": {
+          "type": "string",
+          "description": "URL of a logo image displayed in the renderer topbar. May be an absolute URL, a relative path, or a data URI."
+        },
+        "logoAlt": {
+          "type": "string",
+          "description": "Accessible alt text for the logo image. Required when logoUrl is set."
+        },
+        "appName": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Custom application name shown in the topbar in place of the default 'Form Workspace' label."
+        },
+        "instructionalText": {
+          "type": "string",
+          "description": "Custom instructional framing displayed in the renderer canvas header alongside the form title and filename."
+        },
+        "colors": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Up to three CSS color values used to lightly theme the renderer shell. Accepts any valid CSS color string.",
+          "properties": {
+            "primary": {
+              "type": "string",
+              "description": "Accent color applied to interactive elements such as buttons and active navigation states."
+            },
+            "surface": {
+              "type": "string",
+              "description": "Background color for the renderer topbar."
+            },
+            "onSurface": {
+              "type": "string",
+              "description": "Text color for the renderer topbar, applied to the application name."
+            }
+          }
+        }
+      },
+      "if": {
+        "required": ["logoUrl"],
+        "properties": {
+          "logoUrl": { "minLength": 1 }
+        }
+      },
+      "then": {
+        "required": ["logoAlt"]
       }
     },
     "validation": {

@@ -126,6 +126,147 @@
           "costUsd": 0.0341
         }
       ]
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 6,
+      "stepKey": "session-1/verification",
+      "dateTime": "2026-04-20T10:49:25.304800+00:00",
+      "description": "Cross-provider verification. Model: opus. Tokens in=27308 out=3208.",
+      "status": "complete",
+      "routedApiCalls": [
+        {
+          "model": "opus",
+          "taskType": "session-verification",
+          "inputTokens": 27308,
+          "outputTokens": 3208,
+          "costUsd": 0.65022
+        }
+      ]
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 1,
+      "stepKey": "session-3/branding-schema",
+      "dateTime": "2026-04-20T10:53:32.462390+00:00",
+      "description": "Extended schemas/form-schema.json: added optional top-level branding property and branding defs with logoUrl, logoAlt, appName, instructionalText, and colors (primary, surface, onSurface). All fields optional; additionalProperties: false.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 2,
+      "stepKey": "session-3/branding-renderer",
+      "dateTime": "2026-04-20T10:53:32.462390+00:00",
+      "description": "Updated renderer/index.html: added brand-logo CSS, id=topbar on header, id=app-name-heading on h1, img#brand-logo in topbar; added topbarEl/appNameEl/brandLogoEl DOM refs; added branding normalization; added applyBranding() function; called applyBranding after normalizeFormData; updated renderForm to use branding.instructionalText.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 3,
+      "stepKey": "session-3/branding-docs",
+      "dateTime": "2026-04-20T10:53:32.463384+00:00",
+      "description": "Updated schemas/README.md: added branding row to fields table; added Branding section with property table; updated Sample Forms section.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 4,
+      "stepKey": "session-3/branding-sample",
+      "dateTime": "2026-04-20T10:53:32.463384+00:00",
+      "description": "Created renderer/samples/branded-contact.form.json with branding block: SVG data URI logo, appName, instructionalText, amber/brown color theme.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 5,
+      "stepKey": "session-3/build",
+      "dateTime": "2026-04-20T10:53:32.464384+00:00",
+      "description": "dotnet build: AccessFormJson.Contracts and AccessFormJson.Extractor succeed. AccessFormJson.Discovery fails with pre-existing missing-reference errors (reference-only). No .NET changes.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 1,
+      "stepKey": "session-3/branding-schema",
+      "dateTime": "2026-04-20T10:54:12.748346+00:00",
+      "description": "Extended schemas/form-schema.json: added optional top-level branding property ($ref to branding def) and branding $def with logoUrl, logoAlt, appName, instructionalText, and colors object (primary, surface, onSurface). All fields optional; additionalProperties: false.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 2,
+      "stepKey": "session-3/branding-renderer",
+      "dateTime": "2026-04-20T10:54:12.749817+00:00",
+      "description": "Updated renderer/index.html: added .brand-logo CSS (max-height:28px, max-width:120px); added id=topbar on header, id=app-name-heading on h1, <img id=brand-logo> before h1 in topbar; added topbarEl/appNameEl/brandLogoEl DOM refs; added branding normalization in normalizeFormData; added applyBranding() function (colors via CSS custom props + inline styles, appName text, logo show/hide); called applyBranding after normalizeFormData in loadFormData; updated renderForm setCanvasState to use branding.instructionalText when present.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 3,
+      "stepKey": "session-3/branding-docs",
+      "dateTime": "2026-04-20T10:54:12.751201+00:00",
+      "description": "Updated schemas/README.md: added branding row to top-level fields table; added Branding section with property/effect table and behavior notes; updated Sample Forms section to describe branded-contact.form.json.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 4,
+      "stepKey": "session-3/branding-sample",
+      "dateTime": "2026-04-20T10:54:12.751201+00:00",
+      "description": "Created renderer/samples/branded-contact.form.json: simple-contact variant with branding block demonstrating SVG data URI logo, logoAlt, appName (Acme Corp Forms), instructionalText, and all three color overrides (amber/brown corporate theme).",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 5,
+      "stepKey": "session-3/build",
+      "dateTime": "2026-04-20T10:54:12.752209+00:00",
+      "description": "dotnet build: AccessFormJson.Contracts and AccessFormJson.Extractor succeed. AccessFormJson.Discovery fails with pre-existing missing-reference errors (reference-only project per README). No .NET changes in this session.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 6,
+      "stepKey": "session-3/verification",
+      "dateTime": "2026-04-20T10:54:38.269327+00:00",
+      "description": "Cross-provider verification. Model: gemini-pro. Tokens in=3781 out=779.",
+      "status": "complete",
+      "routedApiCalls": [
+        {
+          "model": "gemini-pro",
+          "taskType": "session-verification",
+          "inputTokens": 3781,
+          "outputTokens": 779,
+          "costUsd": 0.01251625
+        }
+      ]
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 7,
+      "stepKey": "session-3/verification-round2",
+      "dateTime": "2026-04-20T10:57:40.454156+00:00",
+      "description": "Round-2 verification after fixing Issue 3 (schema if/then logoAlt enforcement) and stray brace. Issues 1 and 2 from round 1 were false positives (truncated excerpt / textContent). Model: opus. Tokens in=4484 out=3032.",
+      "status": "complete",
+      "routedApiCalls": [
+        {
+          "model": "opus",
+          "taskType": "session-verification",
+          "inputTokens": 4484,
+          "outputTokens": 3032,
+          "costUsd": 0.29466
+        }
+      ]
     }
   ]
 }

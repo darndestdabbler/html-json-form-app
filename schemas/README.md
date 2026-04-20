@@ -13,6 +13,7 @@
 | `submittedBy` / `submittedDate` | No | Filled in by the renderer/user |
 | `status` | No | `blank`, `in-progress`, or `submitted` |
 | `configuration` | No | Renderer-owned UI state |
+| `branding` | No | Optional lightweight shell theming; see Branding below |
 | `navigation` | No | Optional left-navigation metadata for large or tabbed forms |
 | `sections` | Yes | Ordered collection of form sections |
 
@@ -52,10 +53,30 @@ Section IDs, tab IDs, and field IDs use kebab-case so renderer logic and extract
 - `validation`: supports length, regex, numeric/date range, input-mask, and `customRule` / `customRuleMessage`
 - `visibleWhen`: supports `equals`, `notEquals`, `in`, `notEmpty`, and `empty`
 
+## Branding
+
+The optional top-level `branding` object lets a form definition lightly customize the renderer shell without requiring a build step or custom CSS. It is intentionally limited to avoid committing the renderer to a full theming system.
+
+| Property | Type | Effect |
+| --- | --- | --- |
+| `logoUrl` | `string` | URL, relative path, or data URI for a logo image shown in the topbar |
+| `logoAlt` | `string` | Accessible alt text for the logo; required when `logoUrl` is set |
+| `appName` | `string` | Replaces the default "Form Workspace" label in the topbar |
+| `instructionalText` | `string` | Custom framing shown in the canvas header alongside the form title |
+| `colors.primary` | `string` (CSS color) | Overrides the accent color used for buttons and active navigation |
+| `colors.surface` | `string` (CSS color) | Overrides the topbar background color |
+| `colors.onSurface` | `string` (CSS color) | Overrides the topbar application-name text color |
+
+All branding fields are optional. The renderer applies sensible defaults for any field that is omitted and clears applied branding automatically when a new form without branding is opened.
+
 ## Sample Forms
 
-Session 1 also seeds three sample files under `renderer/samples/`:
+Session 1 seeds three sample files under `renderer/samples/`:
 
 - `simple-contact.form.json` for a compact standard form
 - `expense-report.form.json` for repeating rows, conditional visibility, and cross-field rules
 - `employee-onboarding.form.json` for tabbed sections and richer field variety
+
+Session 3 of `renderer-uat` adds a fourth sample:
+
+- `branded-contact.form.json` — the simple-contact form with a `branding` block demonstrating logo, appName, instructionalText, and all three color overrides

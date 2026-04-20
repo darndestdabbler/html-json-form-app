@@ -861,6 +861,14 @@
             }
         }
 
+        .brand-logo {
+            max-height: 28px;
+            max-width: 120px;
+            width: auto;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+
         .save-toast {
             position: fixed;
             bottom: 24px;
@@ -888,8 +896,9 @@
     </style>
 </head>
 <body>
-    <header class="topbar">
-        <h1 class="app-name">Form Workspace</h1>
+    <header id="topbar" class="topbar">
+        <img id="brand-logo" class="brand-logo" src="" alt="" hidden>
+        <h1 id="app-name-heading" class="app-name">Form Workspace</h1>
         <div class="topbar-controls">
             <span id="topbar-filename" class="topbar-filename"></span>
             <button id="open-button" class="topbar-button" type="button">Open Form</button>
@@ -1021,6 +1030,9 @@
         const validationSummary = document.getElementById("validation-summary");
         const validationSummaryHeadline = document.getElementById("validation-summary-headline");
         const validationSummaryDetail = document.getElementById("validation-summary-detail");
+        const topbarEl = document.getElementById("topbar");
+        const appNameEl = document.getElementById("app-name-heading");
+        const brandLogoEl = document.getElementById("brand-logo");
 
         const supportsFileSystemAccess = "showOpenFilePicker" in window && "showSaveFilePicker" in window;
 
@@ -1135,6 +1147,7 @@
             state.hasAttemptedSubmit = false;
 
             normalizeFormData(state.formData);
+            applyBranding(state.formData);
             submittedByInput.disabled = false;
             submittedByInput.value = state.formData.submittedBy || "";
 
@@ -1155,6 +1168,7 @@
             formData.configuration.activeTabs = formData.configuration.activeTabs && typeof formData.configuration.activeTabs === "object"
                 ? formData.configuration.activeTabs
                 : {};
+            formData.branding = formData.branding && typeof formData.branding === "object" ? formData.branding : null;
 
             for (const section of formData.sections) {
                 if (section.sectionType === "tabbed" && Array.isArray(section.tabs)) {
@@ -1324,9 +1338,12 @@
             formSections.hidden = false;
             formSections.replaceChildren();
 
+            const brandingSubtitle = (formData.branding && typeof formData.branding.instructionalText === "string" && formData.branding.instructionalText)
+                ? formData.branding.instructionalText
+                : (formData.formDescription || "Rendered from a portable JSON form definition.");
             setCanvasState(
                 state.fileName || formData.formTitle || "Untitled Form",
-                formData.formDescription || "Rendered from a portable JSON form definition.",
+                brandingSubtitle,
                 ""
             );
 
@@ -2891,6 +2908,46 @@
             fileNameElement.textContent = name;
             canvasSubtitle.textContent = subtitle;
             canvasMeta.textContent = meta;
+        }
+
+        function applyBranding(formData) {
+            const branding = formData && formData.branding;
+            const root = document.documentElement;
+            const colors = branding && branding.colors;
+
+            if (colors && typeof colors.primary === "string" && colors.primary) {
+                root.style.setProperty("--accent", colors.primary);
+                root.style.setProperty("--accent-strong", colors.primary);
+            } else {
+                root.style.removeProperty("--accent");
+                root.style.removeProperty("--accent-strong");
+            }
+
+            if (colors && typeof colors.surface === "string" && colors.surface) {
+                topbarEl.style.background = colors.surface;
+            } else {
+                topbarEl.style.removeProperty("background");
+            }
+
+            if (colors && typeof colors.onSurface === "string" && colors.onSurface) {
+                appNameEl.style.color = colors.onSurface;
+            } else {
+                appNameEl.style.removeProperty("color");
+            }
+
+            appNameEl.textContent = (branding && typeof branding.appName === "string" && branding.appName)
+                ? branding.appName
+                : "Form Workspace";
+
+            if (branding && typeof branding.logoUrl === "string" && branding.logoUrl) {
+                brandLogoEl.src = branding.logoUrl;
+                brandLogoEl.alt = typeof branding.logoAlt === "string" ? branding.logoAlt : "";
+                brandLogoEl.hidden = false;
+            } else {
+                brandLogoEl.hidden = true;
+                brandLogoEl.src = "";
+                brandLogoEl.alt = "";
+            }
         }
 
         function humanizeStatus(status) {

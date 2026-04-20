@@ -1,0 +1,80 @@
+{
+  "formTitle": "Acme Corp — Contact Us",
+  "formDescription": "Questions? Fill out this form and an Acme representative will follow up within one business day.",
+  "formVersion": "1.0",
+  "createdBy": "AccessFormJson.Extractor",
+  "createdDate": "2026-04-20T00:00:00Z",
+  "submittedBy": "",
+  "submittedDate": "",
+  "status": "blank",
+  "configuration": {
+    "activeTabs": {}
+  },
+  "branding": {
+    "logoUrl": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='28' viewBox='0 0 88 28'%3E%3Crect width='88' height='28' rx='4' fill='%23d97706'/%3E%3Ctext x='44' y='19' font-family='sans-serif' font-size='13' font-weight='700' fill='white' text-anchor='middle'%3EACME CORP%3C/text%3E%3C/svg%3E",
+    "logoAlt": "Acme Corp logo",
+    "appName": "Acme Corp Forms",
+    "instructionalText": "Use this form to get in touch with Acme Corp. We respond to all enquiries within one business day.",
+    "colors": {
+      "primary": "#d97706",
+      "surface": "#92400e",
+      "onSurface": "#fef3c7"
+    }
+  },
+  "sections": [
+    {
+      "sectionId": "contact-details",
+      "sectionTitle": "Contact Details",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "full-name",
+          "fieldLabel": "Full Name",
+          "fieldType": "text",
+          "required": true,
+          "placeholder": "Jane Doe",
+          "helpText": "Enter the name you would like us to use when we reply.",
+          "validation": {
+            "minLength": 2,
+            "maxLength": 80
+          }
+        },
+        {
+          "fieldId": "email-address",
+          "fieldLabel": "Email Address",
+          "fieldType": "email",
+          "required": true,
+          "placeholder": "jane@example.com",
+          "validation": {
+            "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+            "patternMessage": "Enter a valid email address."
+          }
+        },
+        {
+          "fieldId": "phone-number",
+          "fieldLabel": "Phone Number",
+          "fieldType": "phone",
+          "placeholder": "(555) 123-4567",
+          "helpText": "Optional, but include an area code if you want a call back.",
+          "validation": {
+            "inputMask": "(###) ###-####",
+            "pattern": "^\\(\\d{3}\\) \\d{3}-\\d{4}$",
+            "patternMessage": "Use the format (555) 123-4567."
+          }
+        },
+        {
+          "fieldId": "message",
+          "fieldLabel": "Message",
+          "fieldType": "textarea",
+          "required": true,
+          "rows": 5,
+          "placeholder": "How can we help?",
+          "validation": {
+            "minLength": 10,
+            "maxLength": 1000
+          }
+        }
+      ]
+    }
+  ]
+}
