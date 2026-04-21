@@ -152,6 +152,92 @@
       "E2ETestReference": "tests/open-and-save.spec.js :: Open and Save Workflow :: Saving and reopening a form inspires confidence [open-and-save:save-flow]",
       "Passes": false,
       "Feedback": ""
+    },
+    {
+      "FunctionalArea": "Navigation",
+      "Subarea": "Desktop Navigation Pane",
+      "ItemLabel": "Desktop navigation pane stays anchored while the form canvas scrolls",
+      "Steps": [
+        {
+          "StepNumber": 1,
+          "Action": "Set the browser viewport to {{DesktopViewportWidth}}x{{DesktopViewportHeight}}, then use the Open Form button to load {{SampleFile}}.",
+          "Verifications": [
+            {
+              "Text": "The left navigation pane is visible on desktop while the mobile jump control stays hidden.",
+              "VerificationMethod": "ui"
+            },
+            {
+              "Text": "The left navigation pane lists `Employee Information`, `Expense Line Items`, and `Approval`.",
+              "VerificationMethod": "ui"
+            }
+          ]
+        },
+        {
+          "StepNumber": 2,
+          "Action": "Scroll the main form canvas downward until the `Approval` section enters view.",
+          "Verifications": [
+            {
+              "Text": "The `Approval` section enters the visible canvas area.",
+              "VerificationMethod": "ui"
+            },
+            {
+              "Text": "The left navigation pane stays in the same anchored position while the canvas scrolls.",
+              "VerificationMethod": "ui"
+            }
+          ]
+        }
+      ],
+      "TestData": {
+        "SampleFile": "renderer/samples/expense-report.form.json",
+        "DesktopViewportWidth": 1440,
+        "DesktopViewportHeight": 900
+      },
+      "E2ETestReference": "tests/navigation.spec.js :: Navigation :: Desktop navigation pane stays anchored while the form canvas scrolls [navigation:desktop-navigation-pane]",
+      "Passes": false,
+      "Feedback": ""
+    },
+    {
+      "FunctionalArea": "Navigation",
+      "Subarea": "Responsive Navigation",
+      "ItemLabel": "Responsive jump control reaches the requested section on narrow screens",
+      "Steps": [
+        {
+          "StepNumber": 1,
+          "Action": "Set the browser viewport to {{MobileViewportWidth}}x{{MobileViewportHeight}}, then use the Open Form button to load {{SampleFile}}.",
+          "Verifications": [
+            {
+              "Text": "The left navigation pane is hidden on the narrow viewport.",
+              "VerificationMethod": "ui"
+            },
+            {
+              "Text": "The `Jump to Section` control is visible with options for `Employee Information`, `Expense Line Items`, and `Approval`.",
+              "VerificationMethod": "ui"
+            }
+          ]
+        },
+        {
+          "StepNumber": 2,
+          "Action": "Use the `Jump to Section` control to choose `Approval`.",
+          "Verifications": [
+            {
+              "Text": "The jump control keeps `Approval` selected.",
+              "VerificationMethod": "ui"
+            },
+            {
+              "Text": "The `Approval` section moves into view and the first approval option receives focus.",
+              "VerificationMethod": "ui"
+            }
+          ]
+        }
+      ],
+      "TestData": {
+        "SampleFile": "renderer/samples/expense-report.form.json",
+        "MobileViewportWidth": 430,
+        "MobileViewportHeight": 932
+      },
+      "E2ETestReference": "tests/navigation.spec.js :: Navigation :: Responsive jump control reaches the requested section on narrow screens [navigation:responsive-navigation]",
+      "Passes": false,
+      "Feedback": ""
     }
   ],
   "Configuration": {
