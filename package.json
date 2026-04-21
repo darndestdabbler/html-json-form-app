@@ -1,0 +1,16 @@
+{
+  "name": "html-json-form-app",
+  "private": true,
+  "version": "0.0.0",
+  "description": "HTML form renderer + JSON form schema, developed under the AI-led session workflow.",
+  "scripts": {
+    "serve": "http-server renderer -p 8080 -c-1 -s",
+    "test": "playwright test",
+    "test:ui": "playwright test --ui",
+    "test:headed": "playwright test --headed"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0",
+    "http-server": "^14.1.1"
+  }
+}

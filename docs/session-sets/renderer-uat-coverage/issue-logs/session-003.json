@@ -1,0 +1,16 @@
+[
+  {
+    "description": "Round 1 verifier requested the core-fields test use label-based locators consistently instead of mixing getByLabel with name-based selectors.",
+    "category": "test-quality",
+    "severity": "Low",
+    "status": "fixed",
+    "resolution": "Updated tests/simple-contact.spec.js to use getByLabel for fill and value assertions in the core-fields test, then reran the focused and cumulative Playwright slices to green."
+  },
+  {
+    "description": "Round 2 verifier requested an explicit assertion that the save toast auto-dismisses in the header-metadata test.",
+    "category": "test-quality",
+    "severity": "Low",
+    "status": "fixed",
+    "resolution": "Added save-toast dismissal coverage with toBeHidden({ timeout: 5000 }) in the header-metadata test, then reran the focused and cumulative Playwright slices to green."
+  }
+]

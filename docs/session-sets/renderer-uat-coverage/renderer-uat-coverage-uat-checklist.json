@@ -238,6 +238,117 @@
       "E2ETestReference": "tests/navigation.spec.js :: Navigation :: Responsive jump control reaches the requested section on narrow screens [navigation:responsive-navigation]",
       "Passes": false,
       "Feedback": ""
+    },
+    {
+      "FunctionalArea": "Simple Contact Form",
+      "Subarea": "Core Fields",
+      "ItemLabel": "Simple contact fields accept edited values and preserve the phone mask",
+      "Steps": [
+        {
+          "StepNumber": 1,
+          "Action": "Use the Open Form button to load {{SampleFile}}.",
+          "Verifications": [
+            {
+              "Text": "The `Contact Details` section is visible and the `Full Name`, `Email Address`, `Phone Number`, and `Message` fields are ready to edit.",
+              "VerificationMethod": "ui"
+            }
+          ]
+        },
+        {
+          "StepNumber": 2,
+          "Action": "Replace the core field values with `{{FullName}}`, `{{EmailAddress}}`, the phone digits `{{PhoneDigits}}`, and the message `{{Message}}`.",
+          "Verifications": [
+            {
+              "Text": "Full Name displays `{{FullName}}`.",
+              "VerificationMethod": "ui"
+            },
+            {
+              "Text": "Email Address displays `{{EmailAddress}}`.",
+              "VerificationMethod": "ui"
+            },
+            {
+              "Text": "Phone Number displays `{{PhoneFormatted}}` after the digits are entered.",
+              "VerificationMethod": "ui"
+            },
+            {
+              "Text": "Message displays `{{Message}}`.",
+              "VerificationMethod": "ui"
+            }
+          ]
+        }
+      ],
+      "TestData": {
+        "SampleFile": "renderer/samples/simple-contact.form.json",
+        "FullName": "Jordan Rivera",
+        "EmailAddress": "jordan.rivera@example.com",
+        "PhoneDigits": "6465550199",
+        "PhoneFormatted": "(646) 555-0199",
+        "Message": "Following up on the accessibility review notes."
+      },
+      "E2ETestReference": "tests/simple-contact.spec.js :: Simple Contact Form :: Simple contact fields accept edited values and preserve the phone mask [simple-contact:core-fields]",
+      "Passes": false,
+      "Feedback": ""
+    },
+    {
+      "FunctionalArea": "Simple Contact Form",
+      "Subarea": "Header Metadata",
+      "ItemLabel": "Header metadata keeps submitted status and Submitted By across a save",
+      "Steps": [
+        {
+          "StepNumber": 1,
+          "Action": "Use the Open Form button to load {{SampleFile}}.",
+          "Verifications": [
+            {
+              "Text": "The status pill reads `{{SubmittedStatus}}`.",
+              "VerificationMethod": "ui"
+            },
+            {
+              "Text": "The `Submitted By` field is enabled and starts empty.",
+              "VerificationMethod": "ui"
+            }
+          ]
+        },
+        {
+          "StepNumber": 2,
+          "Action": "Enter `{{SubmittedBy}}` in `Submitted By` and use the top-bar Save button to save the form.",
+          "Verifications": [
+            {
+              "Text": "A `Draft saved.` toast appears.",
+              "VerificationMethod": "ui"
+            },
+            {
+              "Text": "The canvas metadata updates to show a `Last saved` message.",
+              "VerificationMethod": "ui"
+            },
+            {
+              "Text": "The saved JSON still records status `submitted` and Submitted By `{{SubmittedBy}}`.",
+              "VerificationMethod": "file"
+            }
+          ]
+        },
+        {
+          "StepNumber": 3,
+          "Action": "Reopen the saved file with the Open Form button.",
+          "Verifications": [
+            {
+              "Text": "The status pill still reads `{{SubmittedStatus}}`.",
+              "VerificationMethod": "ui"
+            },
+            {
+              "Text": "Submitted By reopens as `{{SubmittedBy}}`.",
+              "VerificationMethod": "ui"
+            }
+          ]
+        }
+      ],
+      "TestData": {
+        "SampleFile": "renderer/samples/simple-contact.form.json",
+        "SubmittedStatus": "Submitted",
+        "SubmittedBy": "Taylor Reviewer"
+      },
+      "E2ETestReference": "tests/simple-contact.spec.js :: Simple Contact Form :: Header metadata keeps submitted status and Submitted By across a save [simple-contact:header-metadata]",
+      "Passes": false,
+      "Feedback": ""
     }
   ],
   "Configuration": {
