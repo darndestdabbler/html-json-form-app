@@ -267,6 +267,111 @@
           "costUsd": 0.29466
         }
       ]
+    },
+    {
+      "sessionNumber": 4,
+      "stepNumber": 1,
+      "stepKey": "session-4/repeating-validation",
+      "dateTime": "2026-04-20T11:29:35.739974+00:00",
+      "description": "Extended schemas/form-schema.json: added optional customRules array to validation $def (array of {rule, message} objects, additionalProperties:false). Added not constraint to prevent simultaneous use of customRule and customRules on the same field. Updated renderer/index.html validateField() to iterate validation.customRules array, calling evaluateCustomRule for each item after the existing customRule check. resolveReferencedValue already handles cross-section lookups from repeating-row context.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 4,
+      "stepNumber": 2,
+      "stepKey": "session-4/expense-sample-update",
+      "dateTime": "2026-04-20T11:29:35.744294+00:00",
+      "description": "Updated renderer/samples/expense-report.form.json: added customRules to expense-date field in expense-lines repeating section with two rules: field:trip-start-date <= field:expense-date (expense date must be on or after trip start) and field:expense-date <= field:trip-end-date (expense date must be on or before trip end). Trip-start-date and trip-end-date are resolved cross-section via fieldRegistry lookup.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 4,
+      "stepNumber": 3,
+      "stepKey": "session-4/checklist-refresh",
+      "dateTime": "2026-04-20T11:29:35.744294+00:00",
+      "description": "Refreshed docs/session-sets/renderer-uat/renderer-uat-checklist.json for second human UAT pass: reset all Passes to false; updated Startup Experience, Open Flow, and Save Flow expectations to reflect sessions 1-2 shell simplification and save toast; updated Navigation item to test fixed nav pane (not scrolling); added new Branding functional area item for branded-contact.form.json; updated Cross-Field Rules item to cover repeating-row expense-date validation; updated Submission Flow expectation to reflect save always succeeds; preserved original Expense Report Other feedback note about digital signature future integration.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 4,
+      "stepNumber": 4,
+      "stepKey": "session-4/schema-readme-update",
+      "dateTime": "2026-04-20T11:29:35.744294+00:00",
+      "description": "Updated schemas/README.md Reusable Structures section to document customRules array (array of {rule, message} pairs for multiple rules on one field, used for repeating-row range checks where row fields reference top-level fields in other sections).",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 4,
+      "stepNumber": 5,
+      "stepKey": "session-4/build",
+      "dateTime": "2026-04-20T11:29:35.750332+00:00",
+      "description": "dotnet build: AccessFormJson.Contracts and AccessFormJson.Extractor succeed. AccessFormJson.Discovery fails with pre-existing missing-reference errors (reference-only project per README). No .NET changes in this session.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 4,
+      "stepNumber": 6,
+      "stepKey": "session-4/verification",
+      "dateTime": "2026-04-20T11:29:35.756992+00:00",
+      "description": "Round 1 cross-provider verification. Model: gemini-pro. Issue 1 (truncated JSON in prompt): false positive. Issue 2 (schema allows both customRule and customRules simultaneously): valid \u2014 fixed by adding not:{required:[customRule,customRules]} constraint to validation $def. Issue 3 (ReDoS on new RegExp): informational, pre-existing code, internal tool, deferred. Tokens in=4755 out=587.",
+      "status": "complete",
+      "routedApiCalls": [
+        {
+          "model": "gemini-pro",
+          "taskType": "session-verification",
+          "inputTokens": 4755,
+          "outputTokens": 587,
+          "costUsd": 0.0118
+        }
+      ]
+    },
+    {
+      "sessionNumber": 4,
+      "stepNumber": 7,
+      "stepKey": "session-4/verification-round2",
+      "dateTime": "2026-04-20T11:29:35.756992+00:00",
+      "description": "Round 2 verification after fixing Issue 2 (not constraint). VERIFIED. Model: gemini-pro. Tokens in=2541 out=185.",
+      "status": "complete",
+      "routedApiCalls": [
+        {
+          "model": "gemini-pro",
+          "taskType": "session-verification",
+          "inputTokens": 2541,
+          "outputTokens": 185,
+          "costUsd": 0.005
+        }
+      ]
+    },
+    {
+      "sessionNumber": 4,
+      "stepNumber": 8,
+      "stepKey": "session-4/checklist-repair",
+      "dateTime": "2026-04-21T10:53:16.325862+00:00",
+      "description": "Repaired renderer-uat-checklist.json: the session-4 refresh (step 3) had written the new 304-line checklist but left the prior 494-line completed pass-1 checklist appended, producing invalid JSON (Extra data at char 16178). Truncated to the first balanced JSON object (31 review items, 22 functional + 9 other-slots, all Passes=false). Verifier rounds 1 and 2 did not catch this because the verification prompt included only the first 4000 chars of the checklist. No data loss: the pass-1 findings live in spec.md UAT Findings section and in the original feedback preserved on the Expense Report Other item.",
+      "status": "fixed",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 4,
+      "stepNumber": 9,
+      "stepKey": "session-4/changelog",
+      "dateTime": "2026-04-21T10:53:16.326863+00:00",
+      "description": "Generated change-log.md via route(task_type=summarization, max_tier=1). Used max_tier=1 to force gemini-flash because summarization + gemini-pro 400s: the router-config task_type_params set thinking_budget=0 for pro, but Gemini 2.5 Pro rejects thinking_budget=0. Config bug to fix in a future session. Model: gemini-flash. Tokens in=3051 out=597 cost=/usr/bin/bash.0008.",
+      "status": "complete",
+      "routedApiCalls": [
+        {
+          "model": "gemini-flash",
+          "taskType": "summarization",
+          "inputTokens": 3051,
+          "outputTokens": 597,
+          "costUsd": 0.0008
+        }
+      ]
     }
   ]
 }

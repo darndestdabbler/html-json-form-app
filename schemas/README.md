@@ -50,7 +50,7 @@ Section IDs, tab IDs, and field IDs use kebab-case so renderer logic and extract
 
 - `options[]`: `{ "value": "...", "label": "..." }`
 - `navigation.groups[]`: named jump targets with `groupId`, `groupLabel`, and a `target` object containing `sectionId`, `fieldId`, and optional `tabId`
-- `validation`: supports length, regex, numeric/date range, input-mask, and `customRule` / `customRuleMessage`
+- `validation`: supports length, regex, numeric/date range, input-mask, `customRule` / `customRuleMessage` (single rule), and `customRules` (array of `{ "rule", "message" }` pairs for multiple rules on one field — used for repeating-row range checks where each row field is validated against top-level fields in other sections)
 - `visibleWhen`: supports `equals`, `notEquals`, `in`, `notEmpty`, and `empty`
 
 ## Branding

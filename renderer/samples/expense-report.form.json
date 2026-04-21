@@ -108,7 +108,19 @@
           "fieldLabel": "Expense Date",
           "fieldType": "date",
           "required": true,
-          "value": ""
+          "value": "",
+          "validation": {
+            "customRules": [
+              {
+                "rule": "field:trip-start-date <= field:expense-date",
+                "message": "Expense date must be on or after the trip start date."
+              },
+              {
+                "rule": "field:expense-date <= field:trip-end-date",
+                "message": "Expense date must be on or before the trip end date."
+              }
+            ]
+          }
         },
         {
           "fieldId": "expense-category",

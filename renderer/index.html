@@ -2706,6 +2706,15 @@
                 }
             }
 
+            if (Array.isArray(validation.customRules)) {
+                for (const item of validation.customRules) {
+                    const message = evaluateCustomRule(entry, item.rule, item.message);
+                    if (message) {
+                        return message;
+                    }
+                }
+            }
+
             return null;
         }
 

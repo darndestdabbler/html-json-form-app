@@ -1,14 +1,14 @@
-# AGENTS.md -- Dabbler Platform (Codex)
+# AGENTS.md (Codex)
 
 ## Project Overview
 
-Integrated repo for the AcmeCoffeeOnline rebuild, required Dabbler libraries,
-and the AI-led workflow assets used to keep app, library, and test work in
-one canonical place.
+Integrated repo for a single-file HTML form application, its JSON form
+schema, and the AI-led workflow assets used to keep renderer, schema,
+and test work in one canonical place.
 
-Current intended development mode: use integrated source references under
-`src/Libs/`. Do not add new sibling-repo dependencies unless a session spec
-explicitly requires an import from a sibling repo.
+Current intended development mode: work from the integrated repo layout
+in this directory. Do not add sibling-repo dependencies unless a session
+spec explicitly requires it.
 
 ## Required reading before every session
 
@@ -19,10 +19,13 @@ explicitly requires an import from a sibling repo.
 - `docs/ai-led-session-workflow.md` -- the authoritative session-set
   workflow. This is the single source of truth for the step-by-step
   procedure, the AI router usage, cross-provider verification, UAT checklist
-  handling, the Step 9 reorganization review (run after the Step 8 notify
-  so the human is not blocking the completion signal), **the Delegation
-  Discipline rules (when to route vs. handle directly)**, and the
-  mandatory rules list. Do not duplicate that content here.
+  handling, **the When-UAT-Is-Required and E2E-Coverage-Before-UAT rules**,
+  **the Step 7 verifier-disagreement resolution procedure (four human
+  options, disagreement logging)**, the Step 9 reorganization review (run
+  after the Step 8 notify so the human is not blocking the completion
+  signal), **the Delegation Discipline rules (when to route vs. handle
+  directly)**, and the mandatory rules list. Do not duplicate that content
+  here.
 
 When the human says **"Start the next session"**, follow the workflow in
 `docs/ai-led-session-workflow.md` exactly. What follows below is only the
@@ -79,30 +82,44 @@ directly when it is mechanical, single-file, and under ~50 lines.
 
 This is not cost paranoia; it is the design of the workflow. The router
 already picks the cheapest capable model and applies the correct reasoning
-depth from `router-config.yaml` / `router-tuning.json`. Your job is to
-pass the right `task_type` and let the router handle the rest.
+depth from `router-config.yaml`. Your job is to pass the right `task_type`
+and let the router handle the rest.
 
 See `docs/ai-led-session-workflow.md` -> **Delegation Discipline** for the
-full criteria, the human-tunable thresholds (in `ai-router/router-tuning.json`),
-and the rationale.
+full criteria, the human-tunable thresholds (in `ai-router/router-config.yaml`
+under `delegation:`), and the rationale.
 
 ## Building & Testing
 
+No compilation step. The renderer is a single `index.html` file served
+statically; samples are JSON. Typical loops:
+
 ```bash
-dotnet build Dabbler.Platform.sln
-dotnet test Dabbler.Platform.sln
-docker compose -f docker/docker-compose.yml up --build --abort-on-container-exit playwright
+# Serve the renderer locally for manual inspection:
+npx http-server renderer -p 8080 -c-1
+
+# Run the Playwright E2E suite (headless Chromium):
+npx playwright test
+
+# Run a single spec:
+npx playwright test tests/e2e/<spec-name>.spec.ts
 ```
 
-## Solution Structure
+Playwright browsers are cached machine-wide under
+`%LOCALAPPDATA%\ms-playwright`; nothing is committed to the repo.
 
-- `src/Apps/AcmeCoffeeOnline.Web/` -- Blazor Server web app
-- `src/Apps/AcmeCoffeeOnline.Api/` -- ASP.NET Core Web API
-- `src/Libs/` -- integrated Dabbler libraries
-- `tests/` -- xUnit, bUnit, and Playwright tests
-- `docker/` -- local and CI-like compose stack
-- `ai-router/` -- routing code, prompt templates, and workflow utilities
-- `docs/` -- workflow docs and session sets
+## Repository Structure
 
-Code style conventions (namespaces, casing, nullable, `Async` suffix) live in
+- `renderer/` -- single-file HTML form renderer (`index.html`) + sample
+  `.form.json` files.
+- `schemas/form-schema.json` -- JSON Schema describing `.form.json` files.
+- `tests/` -- Playwright E2E specs + any helper fixtures.
+- `ai-router/` -- Python router, prompt templates, workflow utilities.
+- `docs/` -- workflow docs, planning notes, session sets.
+
+Supporting tools that extract or produce `.form.json` files may live
+alongside these folders; their presence does not change the fact that
+the renderer itself is the primary HTML deliverable.
+
+Code style conventions (HTML, CSS, JavaScript, JSON shape) live in
 `docs/planning/project-guidance.md` -> Conventions -> Code Style.
