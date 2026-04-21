@@ -305,4 +305,80 @@ intentionally because the router configuration and behavior is shared.
 
 ## Repo-specific lessons
 
-(Accrue new entries here as this repository's sessions surface them.)
+## Verifier Truncation Blinds The Verifier To Defects Inside Large Included Files
+
+- **Context:** End-of-session cross-provider verification where the
+  prompt includes a large generated file (e.g., a UAT checklist JSON).
+- **Failure or friction:** Session 4 of the `renderer-uat` set refreshed
+  `renderer-uat-checklist.json` but the write operation left the prior
+  completed pass-1 checklist appended after the closing brace of the
+  new content, producing invalid JSON (`Extra data at char 16178`).
+  Both round-1 and round-2 verification passes returned VERIFIED
+  because the verification prompt truncated the checklist to the
+  first 4000 characters — the corruption lived at offset 16178 and
+  was never in the verifier's context. The existing lesson *Send
+  Related Files To The Cross-Provider Verifier* addresses missing
+  *related* files; this is a different failure mode — the file was
+  included, but only its head was.
+- **Lesson:** Truncation in a verification prompt hides defects inside
+  the truncated tail. The verifier cannot flag what it cannot see, and
+  a `VERIFIED` verdict on a truncated file says nothing about the
+  tail. Large or variable-length artifacts (checklists, config files,
+  sample data) need a guard that is not *also* based on the verifier
+  reading them end-to-end.
+- **Action for future sessions:** When a verification prompt includes
+  a file larger than the truncation window, do one of:
+  1. **Pre-validate in the orchestrator** — run a cheap structural
+     check (`json.load`, schema validate, line-count sanity) on the
+     file itself, separate from the verifier prompt. For JSON, the
+     orchestrator should always parse the file before packaging it.
+  2. **Include the file whole**, explicitly raising the prompt size
+     budget, when structural integrity matters and the file fits in
+     context.
+  3. **Chunk and send tail-first or as multiple verifier calls** when
+     the file is too large to include whole and the relevant change
+     lives somewhere specific.
+
+  Never ship a file whose end the verifier did not see. If the
+  session's work *modified* a file's tail (append, replace-all, rewrite)
+  and the verifier only saw the head, that is a session-closeout
+  defect — re-verify before commit.
+
+## Gemini 2.5 Pro Rejects `thinking_budget: 0`; `summarization` Task Type Misconfigured
+
+- **Context:** Generating narrative prose (change logs, release notes)
+  via `route(task_type='summarization')` when the complexity estimate
+  exceeds the tier-1 threshold and the router picks `gemini-pro`.
+- **Failure or friction:** Session 4 of `renderer-uat` attempted
+  `route(content=change_log_prompt, task_type='summarization')`.
+  Complexity scored 40 (over the tier-1 threshold of 30), so the router
+  picked `gemini-pro`. The API returned `400 Bad Request` on every
+  retry. Minimal reproduction: `query(model='gemini-pro',
+  content='Write a two-sentence summary.', task_type='summarization')`
+  also 400s. Swapping to `task_type='general'` on the same model succeeds
+  (200). Inspection of `resolve_generation_params` showed `summarization`
+  + `gemini-pro` resolves to `{'thinking_budget': 0}` while `general`
+  + `gemini-pro` resolves to `{'thinking_budget': -1}`. Gemini 2.5 Pro
+  rejects `thinking_budget: 0` because it cannot fully disable thinking
+  (unlike Flash).
+- **Lesson:** `router-config.yaml`'s `task_type_params.summarization`
+  block sets `thinking_budget: 0` for `gemini-pro`, but that value is
+  not legal on Gemini 2.5 Pro. The router does not validate task-type
+  parameter combinations against per-model constraints, so a misconfig
+  surfaces as a hard 400 at call time. This is different from the
+  earlier `documentation`-template 400 (which was a prompt-shape
+  issue); this 400 is a generation-parameter issue.
+- **Action for future sessions:**
+  - **Immediate workaround:** For narrative prose where the router
+    might pick Pro, pass `max_tier=1` to force `gemini-flash`, which
+    accepts `thinking_budget: 0` and handles summarization well.
+  - **Config fix (schedule for a router-tuning session):** Change
+    `task_type_params.summarization.gemini-pro.thinking_budget` to a
+    minimum legal value for Pro (typically 128, or `-1` for
+    adaptive), or exclude `gemini-pro` from the `summarization`
+    task-type override so Pro uses its model-level default.
+  - **Guard for the future:** Add a validation pass in
+    `resolve_generation_params` (or in `load_config`) that rejects
+    `thinking_budget: 0` for any Gemini model whose `model_id` begins
+    with `gemini-2.5-pro` or newer Pro tiers. A bad config should
+    fail at load time, not at call time three retries in.
