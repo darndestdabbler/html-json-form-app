@@ -1,0 +1,74 @@
+{
+  "sessionSetName": "renderer-uat-coverage",
+  "createdDate": "2026-04-21T22:40:38.570901+00:00",
+  "totalSessions": 0,
+  "entries": [
+    {
+      "sessionNumber": 1,
+      "stepNumber": 1,
+      "stepKey": "session-1/open-save-spec",
+      "dateTime": "2026-04-21T22:52:55.081659+00:00",
+      "description": "Created tests/open-and-save.spec.js with three Playwright tests covering startup, open flow, and save/reopen via the real Open Form and Save buttons using the fallback file-input/download path. Added simple-contact navigation metadata so Session 1 open-flow coverage and the pre-existing smoke spec both exercise the expected left-nav state. Fixed two real renderer visibility defects exposed by the first run: global [hidden] handling and save-toast default visibility.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 2,
+      "stepKey": "session-1/checklist-scaffold",
+      "dateTime": "2026-04-21T22:52:55.082569+00:00",
+      "description": "Created docs/session-sets/renderer-uat-coverage/renderer-uat-coverage-uat-checklist.json with the file header and three structured Open and Save Workflow items. Added shared literal test data, E2ETestReference strings, and performed the required JSON load/dump round-trip guard after edits.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 3,
+      "stepKey": "session-1/open-save-playwright",
+      "dateTime": "2026-04-21T22:52:55.082569+00:00",
+      "description": "Ran npx playwright test tests/smoke.spec.js tests/open-and-save.spec.js. First run surfaced real hidden/toast visibility bugs in renderer/index.html; after the CSS fix, the rerun passed green with 5/5 tests.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 4,
+      "stepKey": "session-1/build",
+      "dateTime": "2026-04-21T22:52:55.082569+00:00",
+      "description": "Ran dotnet build. AccessFormJson.Contracts and AccessFormJson.Extractor still build successfully. AccessFormJson.Discovery still fails with the same pre-existing missing Dabbler.AccessIr / Sqlite / OleDb references documented in earlier session logs; no .NET files were changed in this session.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 5,
+      "stepKey": "session-1/open-save-verification",
+      "dateTime": "2026-04-21T22:52:55.082569+00:00",
+      "description": "Cross-provider session verification: Round 1 (gemini-pro) found one low-severity checklist naming issue plus two context-gap false positives; fixed the checklist naming issue and reran. Round 2 (gemini-pro) repeated a toast false positive due incomplete function context. Round 3 escalated from gemini-pro to opus and returned VERIFIED after receiving the exact showSaveToast implementation and the current phone-format contract context.",
+      "status": "complete",
+      "routedApiCalls": [
+        {
+          "model": "gemini-pro",
+          "taskType": "session-verification",
+          "inputTokens": 9048,
+          "outputTokens": 1022,
+          "costUsd": 0.02153
+        },
+        {
+          "model": "gemini-pro",
+          "taskType": "session-verification",
+          "inputTokens": 7361,
+          "outputTokens": 170,
+          "costUsd": 0.01090125
+        },
+        {
+          "model": "opus",
+          "taskType": "session-verification",
+          "inputTokens": 7398,
+          "outputTokens": 2410,
+          "costUsd": 0.29172
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,166 @@
+{
+  "ProjectName": "access-form-json / Renderer",
+  "ReleaseLabel": "renderer-uat-coverage",
+  "DocumentDate": "2026-04-21T13:15:00-04:00",
+  "Review": [
+    {
+      "FunctionalArea": "Open and Save Workflow",
+      "Subarea": "Startup Experience",
+      "ItemLabel": "Renderer landing state feels clean and focused",
+      "Steps": [
+        {
+          "StepNumber": 1,
+          "Action": "Open `http://127.0.0.1:8080/index.html` before loading any form.",
+          "Verifications": [
+            {
+              "Text": "The app name heading is visible in the top bar.",
+              "VerificationMethod": "ui"
+            },
+            {
+              "Text": "The Open Form button is visible and the Save button is disabled.",
+              "VerificationMethod": "ui"
+            },
+            {
+              "Text": "The empty state is visible and the form sections are still hidden.",
+              "VerificationMethod": "ui"
+            },
+            {
+              "Text": "The navigation pane is not visible before a form is opened.",
+              "VerificationMethod": "ui"
+            }
+          ]
+        }
+      ],
+      "E2ETestReference": "tests/open-and-save.spec.js :: Open and Save Workflow :: Renderer landing state feels clean and focused [open-and-save:startup-experience]",
+      "Passes": false,
+      "Feedback": ""
+    },
+    {
+      "FunctionalArea": "Open and Save Workflow",
+      "Subarea": "Open Flow",
+      "ItemLabel": "Opening a sample form renders correctly in the main canvas",
+      "Steps": [
+        {
+          "StepNumber": 1,
+          "Action": "Use the Open Form button to load {{SampleFile}}.",
+          "Verifications": [
+            {
+              "Text": "The filename area updates to `simple-contact.form.json`.",
+              "VerificationMethod": "ui"
+            },
+            {
+              "Text": "The empty state hides and the main form canvas becomes visible.",
+              "VerificationMethod": "ui"
+            },
+            {
+              "Text": "The `Contact Details` section is visible in the main canvas.",
+              "VerificationMethod": "ui"
+            },
+            {
+              "Text": "The left navigation pane becomes visible and lists `Contact Details`.",
+              "VerificationMethod": "ui"
+            },
+            {
+              "Text": "The Save button becomes enabled after the form loads.",
+              "VerificationMethod": "ui"
+            }
+          ]
+        }
+      ],
+      "TestData": {
+        "SampleFile": "renderer/samples/simple-contact.form.json"
+      },
+      "E2ETestReference": "tests/open-and-save.spec.js :: Open and Save Workflow :: Opening a sample form renders correctly in the main canvas [open-and-save:open-flow]",
+      "Passes": false,
+      "Feedback": ""
+    },
+    {
+      "FunctionalArea": "Open and Save Workflow",
+      "Subarea": "Save Flow",
+      "ItemLabel": "Saving and reopening a form inspires confidence",
+      "Steps": [
+        {
+          "StepNumber": 1,
+          "Action": "Use the Open Form button to load {{SampleFile}}.",
+          "Verifications": [
+            {
+              "Text": "The simple contact form is loaded and ready to edit.",
+              "VerificationMethod": "ui"
+            }
+          ]
+        },
+        {
+          "StepNumber": 2,
+          "Action": "Enter `{{FullName}}`, `{{EmailAddress}}`, the phone digits `{{PhoneDigits}}`, the message `{{Message}}`, and set Submitted By to `{{SubmittedBy}}`.",
+          "Verifications": [
+            {
+              "Text": "The phone field displays `{{PhoneFormatted}}` after the digits are entered.",
+              "VerificationMethod": "ui"
+            }
+          ]
+        },
+        {
+          "StepNumber": 3,
+          "Action": "Use the top-bar Save button to save the form.",
+          "Verifications": [
+            {
+              "Text": "A `Draft saved.` toast appears.",
+              "VerificationMethod": "ui"
+            },
+            {
+              "Text": "The toast dismisses automatically after appearing.",
+              "VerificationMethod": "ui"
+            }
+          ]
+        },
+        {
+          "StepNumber": 4,
+          "Action": "Reopen the saved file with the Open Form button.",
+          "Verifications": [
+            {
+              "Text": "Full Name reopens as `{{FullName}}`.",
+              "VerificationMethod": "ui"
+            },
+            {
+              "Text": "Email Address reopens as `{{EmailAddress}}`.",
+              "VerificationMethod": "ui"
+            },
+            {
+              "Text": "Phone Number reopens as `{{PhoneFormatted}}`.",
+              "VerificationMethod": "ui"
+            },
+            {
+              "Text": "Message reopens as `{{Message}}`.",
+              "VerificationMethod": "ui"
+            },
+            {
+              "Text": "Submitted By reopens as `{{SubmittedBy}}`.",
+              "VerificationMethod": "ui"
+            }
+          ]
+        }
+      ],
+      "TestData": {
+        "SampleFile": "renderer/samples/simple-contact.form.json",
+        "FullName": "Avery Stone",
+        "EmailAddress": "avery.stone@example.com",
+        "PhoneDigits": "2125550148",
+        "PhoneFormatted": "(212) 555-0148",
+        "Message": "Please send the updated pricing guide.",
+        "SubmittedBy": "Avery Stone"
+      },
+      "E2ETestReference": "tests/open-and-save.spec.js :: Open and Save Workflow :: Saving and reopening a form inspires confidence [open-and-save:save-flow]",
+      "Passes": false,
+      "Feedback": ""
+    }
+  ],
+  "Configuration": {
+    "reviewWidths": [
+      "6%",
+      "16%",
+      "28%",
+      "8%",
+      "42%"
+    ]
+  }
+}

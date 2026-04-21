@@ -1,0 +1,30 @@
+[
+  {
+    "title": "Checklist message placeholder naming mismatch",
+    "severity": "Low",
+    "status": "fixed",
+    "sourceRound": 1,
+    "description": "Gemini Pro noted that the Save Flow checklist item used MessageText while the Playwright test data used message. Updated the checklist placeholders and TestData key to Message."
+  },
+  {
+    "title": "Toast auto-dismiss reported missing",
+    "severity": "Critical",
+    "status": "disagreed-context-gap",
+    "sourceRound": 1,
+    "description": "Round 1 incorrectly inferred that showSaveToast never removed the is-visible class. Round 3 verified the exact current function body and confirmed the 3-second auto-dismiss path is implemented and exercised by the passing Playwright test."
+  },
+  {
+    "title": "Formatted phone persistence reported as data-integrity defect",
+    "severity": "High",
+    "status": "disagreed-current-contract",
+    "sourceRound": 1,
+    "description": "Round 1 flagged formatted phone persistence, but the current repo contract stores formatted phone values in sample data and validates against the formatted representation. Round 3 verified that the test matches the current contract."
+  },
+  {
+    "title": "Toast visibility reported as impossible under current CSS/JS",
+    "severity": "High",
+    "status": "disagreed-context-gap",
+    "sourceRound": 2,
+    "description": "Round 2 saw an incomplete showSaveToast excerpt and concluded the toast never became visible. Round 3 included the exact function and returned VERIFIED."
+  }
+]

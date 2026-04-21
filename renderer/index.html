@@ -31,6 +31,10 @@
             box-sizing: border-box;
         }
 
+        [hidden] {
+            display: none !important;
+        }
+
         html,
         body {
             margin: 0;
@@ -882,6 +886,7 @@
             font-weight: 600;
             box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
             opacity: 0;
+            visibility: hidden;
             transform: translateY(8px);
             transition: opacity 220ms ease, transform 220ms ease;
             pointer-events: none;
@@ -890,6 +895,7 @@
 
         .save-toast.is-visible {
             opacity: 1;
+            visibility: visible;
             transform: translateY(0);
         }
 

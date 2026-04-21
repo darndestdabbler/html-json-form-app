@@ -10,6 +10,19 @@
   "configuration": {
     "activeTabs": {}
   },
+  "navigation": {
+    "navigationTitle": "Contact Navigation",
+    "groups": [
+      {
+        "groupId": "contact-details",
+        "groupLabel": "Contact Details",
+        "target": {
+          "sectionId": "contact-details",
+          "fieldId": "full-name"
+        }
+      }
+    ]
+  },
   "sections": [
     {
       "sectionId": "contact-details",
