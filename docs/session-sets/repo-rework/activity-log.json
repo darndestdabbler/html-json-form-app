@@ -1,0 +1,41 @@
+{
+  "sessionSetName": "repo-rework",
+  "createdDate": "2026-05-18T09:32:42.202543+00:00",
+  "totalSessions": 0,
+  "entries": [
+    {
+      "sessionNumber": 1,
+      "stepNumber": 1,
+      "stepKey": "session-1/prelude-renderer-uat-coverage",
+      "dateTime": "2026-05-18T09:32:44.095337+00:00",
+      "description": "Generated close-out change-log for superseded session set renderer-uat-coverage via Gemini Flash (summarization, max_tier=1) and updated its session-state.json to lifecycleState=superseded.",
+      "status": "complete",
+      "routedApiCalls": [
+        {
+          "model": "gemini-flash",
+          "taskType": "summarization",
+          "inputTokens": 584,
+          "outputTokens": 186,
+          "costUsd": 0.0001992
+        }
+      ]
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 2,
+      "stepKey": "session-1/prelude-access-extractor",
+      "dateTime": "2026-05-18T09:33:23.659162+00:00",
+      "description": "Generated close-out change-log for superseded session set access-extractor via Gemini Flash (summarization, max_tier=1) and updated its session-state.json to lifecycleState=superseded.",
+      "status": "complete",
+      "routedApiCalls": [
+        {
+          "model": "gemini-flash",
+          "taskType": "summarization",
+          "inputTokens": 525,
+          "outputTokens": 188,
+          "costUsd": 0.00019154999999999997
+        }
+      ]
+    }
+  ]
+}
