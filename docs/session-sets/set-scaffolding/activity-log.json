@@ -100,6 +100,130 @@
       "description": "Took the verifier's optional Minor suggestion (batch-validation Feature 2): added a clarifying sentence acknowledging the dual submit-block + purge-on-submit mechanism. The submit-block is authorized by rework-proposal \u00a77 risk-table mitigation (which was not included in the verifier prompt context); the purge is the data-integrity backup. Not a re-verify trigger \u2014 verdict was VERIFIED with the observation explicitly non-blocking.",
       "status": "complete",
       "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 11,
+      "stepKey": "session-1/commit-push-notify",
+      "dateTime": "2026-05-18T20:37:59.850841+00:00",
+      "description": "Committed (9b52597), pushed to origin/master, sent Pushover notification.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 1,
+      "stepKey": "session-2/proposal-reread",
+      "dateTime": "2026-05-18T20:59:49.950800+00:00",
+      "description": "Re-read rework-proposal.md \u00a75d, \u00a75a (HTML slice + controls remainder), \u00a75e, and the \u00a76 sequencing rows for sets 5, 6, 7. Confirmed the verbatim security-boundary paragraph from \u00a75d for reproduction in the access-code-gate spec.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 2,
+      "stepKey": "session-2/access-code-gate-spec",
+      "dateTime": "2026-05-18T20:59:49.950800+00:00",
+      "description": "Authored docs/session-sets/access-code-gate/spec.md (2 sessions, scope per \u00a75d: accessCode schema block with hashAlgorithm/hash/unlockMessage/lockedSections, constantTimeEquals helper, Web Crypto SHA-256 hashing, URL-param ?code=<guid> auto-unlock with history.replaceState, paste flow with generic mismatch messaging, locked-section gating reusing existing section-render filter, accessCode.unlockedAt timestamp metadata, verbatim \u00a75d security-boundary paragraph reproduced in schemas/README.md, mandatory manual-review checkpoint per the named Principle).",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 3,
+      "stepKey": "session-2/access-code-gate-state",
+      "dateTime": "2026-05-18T20:59:49.951799+00:00",
+      "description": "Set docs/session-sets/access-code-gate/session-state.json totalSessions: 2 (pre-existing stub had totalSessions: null).",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 4,
+      "stepKey": "session-2/sanitized-html-spec",
+      "dateTime": "2026-05-18T20:59:49.951799+00:00",
+      "description": "Authored docs/session-sets/sanitized-html/spec.md (2 sessions, scope per \u00a75a HTML slice: pin DOMPurify SHA in scripts/update-dompurify.{ps1,sh} from PENDING-SET-6-PIN-BEFORE-FIRST-RUN to a real lowercase-hex digest, run the script to inline DOMPurify between sentinels, sanitizeAndAppend helper with RETURN_DOM_FRAGMENT + appendChild, SANITIZER_ALLOWED constant, dev-time sanitization-removal log under ?dev=1, questionHtml per-field property with fieldLabel plain-text fallback, html-block field type display-only, verbatim \u00a75a single-sentence security-model statement, mandatory manual-review checkpoint; richtext explicitly deferred to set 7).",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 5,
+      "stepKey": "session-2/sanitized-html-state",
+      "dateTime": "2026-05-18T20:59:49.952798+00:00",
+      "description": "Set docs/session-sets/sanitized-html/session-state.json totalSessions: 2.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 6,
+      "stepKey": "session-2/controls-and-branding-polish-spec",
+      "dateTime": "2026-05-18T20:59:49.953797+00:00",
+      "description": "Authored docs/session-sets/controls-and-branding-polish/spec.md (3 sessions, scope per \u00a75a controls remainder + \u00a75e: richtext field type behind schema enum value with serializeRichtext + extractPlainText pure helpers and plain-text-based required/maxLength validators, repeatingMin/repeatingMax with disable-and-tooltip on Add/Remove Row buttons, colors.secondary/colors.danger via CSS custom properties, footer block with html (sanitized via set 6 helper) preferred over text fallback, favicon top-level field with data: URI acceptance, relativeLuminance + contrastRatio helpers driving non-blocking contrast warnings in the set-2 validation summary, mandatory manual-review checkpoint, sequence-close change-log referencing prior six change-logs).",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 7,
+      "stepKey": "session-2/controls-and-branding-polish-state",
+      "dateTime": "2026-05-18T20:59:49.953797+00:00",
+      "description": "Set docs/session-sets/controls-and-branding-polish/session-state.json totalSessions: 3.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 8,
+      "stepKey": "session-2/playwright",
+      "dateTime": "2026-05-18T21:00:32.670847+00:00",
+      "description": "npx playwright test: 9 passed in 17.6s. Confirms test infrastructure unchanged by docs-only spec authoring (this set touches docs/session-sets/ only).",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 9,
+      "stepKey": "session-2/verification",
+      "dateTime": "2026-05-18T21:05:38.565901+00:00",
+      "description": "Cross-provider verification via task_type=session-verification. Verifier: opus. Tokens in=29270 out=10741. Cost=$1.2446.",
+      "status": "complete",
+      "routedApiCalls": [
+        {
+          "model": "opus",
+          "taskType": "session-verification",
+          "inputTokens": 29270,
+          "outputTokens": 10741,
+          "costUsd": 1.244625
+        }
+      ]
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 10,
+      "stepKey": "session-2/verifier-minor-fixes",
+      "dateTime": "2026-05-18T21:06:21.327343+00:00",
+      "description": "Applied both optional Minor findings from the round-1 verification. Minor #1 (controls-and-branding-polish): extended Session 2 Step 6 to include the rework-proposal-\u00a75e contrast-validation documentation expectation in the schemas/README.md update. Minor #2 (access-code-gate): re-flowed the Maintenance-Rules reference copy of the \u00a75d security-boundary paragraph so developer-tools is unhyphenated across the line break (cosmetic only; the committed reproduction pulls from \u00a75d directly per Session 2 Step 1). Verdict was VERIFIED with both observations explicitly non-blocking, so no re-verification round.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 11,
+      "stepKey": "session-2/change-log",
+      "dateTime": "2026-05-18T21:07:25.694656+00:00",
+      "description": "Generated docs/session-sets/set-scaffolding/change-log.md via route(task_type=summarization, max_tier=1). Model: gemini-flash. Tokens in=8556 out=867. Cost=$0.0018.",
+      "status": "complete",
+      "routedApiCalls": [
+        {
+          "model": "gemini-flash",
+          "taskType": "summarization",
+          "inputTokens": 8556,
+          "outputTokens": 867,
+          "costUsd": 0.0018035999999999998
+        }
+      ]
     }
   ]
 }
