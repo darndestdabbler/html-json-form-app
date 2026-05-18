@@ -2,9 +2,10 @@
 
 ## Project Overview
 
-Integrated repo for a single-file HTML form application, its JSON form
-schema, and the AI-led workflow assets used to keep renderer, schema,
-and test work in one canonical place.
+Integrated repo for a single-file HTML form application that renders
+forms and captures structured data, paired with the JSON form schema
+it consumes and the AI-led workflow assets used to keep renderer,
+schema, and test work in one canonical place.
 
 Current intended development mode: work from the integrated repo layout
 in this directory. Do not add sibling-repo dependencies unless a session
@@ -18,9 +19,8 @@ spec explicitly requires it.
   tactics learned from prior sessions
 - `docs/ai-led-session-workflow.md` -- the authoritative session-set
   workflow. This is the single source of truth for the step-by-step
-  procedure, the AI router usage, cross-provider verification, UAT checklist
-  handling, **the When-UAT-Is-Required and E2E-Coverage-Before-UAT rules**,
-  **the Step 7 verifier-disagreement resolution procedure (four human
+  procedure, the AI router usage, cross-provider verification, **the
+  Step 7 verifier-disagreement resolution procedure (four human
   options, disagreement logging)**, the Step 9 reorganization review (run
   after the Step 8 notify so the human is not blocking the completion
   signal), **the Delegation Discipline rules (when to route vs. handle
@@ -115,11 +115,12 @@ Playwright browsers are cached machine-wide under
 - `schemas/form-schema.json` -- JSON Schema describing `.form.json` files.
 - `tests/` -- Playwright E2E specs + any helper fixtures.
 - `ai-router/` -- Python router, prompt templates, workflow utilities.
+- `scripts/` -- maintenance scripts (e.g., `update-dompurify.ps1` /
+  `.sh` for refreshing the inlined sanitizer).
 - `docs/` -- workflow docs, planning notes, session sets.
-
-Supporting tools that extract or produce `.form.json` files may live
-alongside these folders; their presence does not change the fact that
-the renderer itself is the primary HTML deliverable.
+- `docs/form-author-guide.md` -- author-facing guidance: file-attachment
+  naming conventions and pointers to external services (DocuSign,
+  online notary) for needs the renderer deliberately does not handle.
 
 Code style conventions (HTML, CSS, JavaScript, JSON shape) live in
 `docs/planning/project-guidance.md` -> Conventions -> Code Style.

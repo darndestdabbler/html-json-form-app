@@ -1,73 +1,50 @@
-# access-form-json
+# html-json-form-app
 
-`access-form-json` extracts form definitions from Microsoft Access
-databases and emits standalone `.form.json` files that can be rendered,
-filled, and submitted using a single-file HTML application. No backend,
-no accounts, no vendor lock-in -- the same JSON is the input to the
-renderer, the output of a fill-in session, and a durable archival format.
+`html-json-form-app` is a static, single-file HTML form renderer that opens `.form.json` files, captures structured data, and saves the result back as `.form.json`. It requires no backend, no accounts, and no build step. The same JSON serves as both the input the renderer receives and the output it emits, establishing `.form.json` as an archival format.
 
-## Three-part architecture
+## Overview
 
-The project is delivered in three pieces, each built in its own
-session set under `docs/session-sets/`:
-
-1. **JSON Form Schema** (`schemas/form-schema.json`).
-   A JSON Schema describing arbitrary forms: fields, sections, repeating
-   sections, validation rules, and submission metadata. This is the
-   contract shared by the renderer and the extractor.
-
-2. **HTML Form Renderer** (`renderer/index.html`).
-   A single HTML file that loads a `.form.json` file, renders the form
-   with appropriate controls, validates input, and lets the user save or
-   submit the completed form. No build step, no runtime dependencies.
-
-3. **Access Form Extractor CLI** (`src/AccessFormJson.Extractor/`).
-   A .NET console app that reads Access `.accdb` form definitions via
-   COM automation, applies layout analysis and convention-based
-   inference, and emits `.form.json` files conforming to the schema.
-
-## Quick start
-
-_Session 2 of `solution-setup` bootstraps the repo; deliverables come
-online in later session sets. The commands below describe the intended
-developer loop once the deliverables exist._
-
-```bash
-# .NET (Contracts + Extractor build today; Discovery is reference-only):
-dotnet build src/AccessFormJson.Contracts/
-dotnet build src/AccessFormJson.Extractor/
-
-# Python AI router (see scripts/setup-venv.* for a helper that does this):
-.venv/Scripts/python.exe -m pip install -r ai-router/requirements.txt
-
-# Renderer: open renderer/index.html in a browser with a .form.json file
-# (filled in by the form-schema-renderer session set).
-```
+This project provides a renderer and an associated schema for a flexible, human-readable data capture format. The renderer is a standalone HTML file that interprets a `.form.json` file's structure to display an interactive form, allowing users to input data and then save the updated JSON back to disk. This pairing enables robust, offline-first data collection and archival.
 
 ## Repository layout
 
-- `src/AccessFormJson.Contracts/` -- shared form-schema .NET types.
-- `src/AccessFormJson.Extractor/` -- .NET console CLI (entry point).
-- `src/AccessFormJson.Discovery/` -- reference inspectors copied from
-  the `Dabbler.Discovery` project; reference-only until the
-  access-extractor session set adapts them.
-- `renderer/` -- single-file HTML form renderer and sample form JSON.
-- `schemas/form-schema.json` -- JSON Schema for `.form.json` files.
-- `ai-router/` -- Python router that dispatches reasoning tasks to
-  cheaper external models and runs cross-provider verification.
-- `docs/ai-led-session-workflow.md` -- the full AI-led session-set
-  workflow followed by every contributor, human or AI.
-- `docs/session-sets/` -- per-feature plans (`spec.md`, activity logs,
-  session reviews).
-- `scripts/` -- venv setup helpers for the Python router
-  (`setup-venv.sh`, `setup-venv.ps1`).
+- `renderer/` — Single-file HTML form renderer (`index.html`) and sample `.form.json` files
+- `schemas/form-schema.json` — JSON Schema describing `.form.json` files
+- `tests/` — Playwright E2E specs
+- `ai-router/` — Python router for delegated AI reasoning tasks and cross-provider verification
+- `scripts/` — Maintenance scripts (e.g. `update-dompurify.ps1` / `.sh` for refreshing the inlined sanitizer; see Contributing)
+- `docs/ai-led-session-workflow.md` — The AI-led session-set workflow
+- `docs/form-author-guide.md` — Author-facing guidance (attachment naming convention, pointers to external services)
+- `docs/planning/` — Durable principles, lessons learned, the strategic proposal driving the current direction, and the PDF/A archival upgrade design stub
+- `docs/session-sets/` — Per-feature session plans, activity logs, and verifier reviews
+
+## Quick start
+
+To serve the renderer:
+```bash
+npx http-server renderer -p 8080 -c-1
+```
+
+Open in browser:
+```
+http://localhost:8080/index.html
+```
+
+To run E2E tests:
+```bash
+npx playwright test
+```
+
+To set up the Python router:
+```bash
+python -m venv .venv
+.venv/Scripts/pip install -r ai-router/requirements.txt
+```
 
 ## Contributing
 
-See `docs/ai-led-session-workflow.md` for how work is planned and
-executed one session at a time, and `CLAUDE.md` / `AGENTS.md` /
-`GEMINI.md` for the orchestrator-specific instructions.
+Work is planned and executed in session sets under `docs/session-sets/`, following `docs/ai-led-session-workflow.md`. Each session set includes orchestrator instruction files (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`). When set 6 lands inlined DOMPurify into the renderer, refresh it quarterly (or on any DOMPurify security advisory) by running `scripts/update-dompurify.ps1` (Windows) or `scripts/update-dompurify.sh` (POSIX), which downloads a pinned release, verifies SHA-256, and re-inlines between `<!-- BEGIN DOMPurify -->` / `<!-- END DOMPurify -->` sentinels in `renderer/index.html`.
 
 ## License
 
-MIT.
+MIT License

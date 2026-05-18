@@ -1,0 +1,3 @@
+# Accessibility Session Set — Closed (Superseded)
+
+The `accessibility` session set, originally scoped for WCAG 2.1 Level AA audit and remediation of `renderer/index.html` (spec authored 2026-04-14), has been closed and superseded as of 2026-05-18 by `repo-rework` Session 3. This set was never started. The commitment to accessibility is carried forward and replaced by the `a11y-hardening` session set, as detailed in `docs/planning/rework-proposal.md` v2 (§5g, §6 set 3). The new set will focus on axe-core integration, region/workflow focus/tab-order assertions, and print-mode accessibility. For restoration of the original spec, refer to `docs/session-sets/_superseded.md`.

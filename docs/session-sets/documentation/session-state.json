@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 2,
+  "sessionSetName": "documentation",
+  "currentSession": null,
+  "totalSessions": null,
+  "status": "complete",
+  "lifecycleState": "superseded",
+  "startedAt": null,
+  "completedAt": "2026-05-18T00:00:00+00:00",
+  "verificationVerdict": "superseded-by-rework",
+  "orchestrator": null
+}

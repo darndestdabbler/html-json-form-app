@@ -1,6 +1,11 @@
 # JSON Form Schema
 
-`schemas/form-schema.json` defines the `.form.json` contract shared by the Access extractor and the single-file renderer. It uses JSON Schema draft 2020-12 and is designed for both blank form definitions and saved work-in-progress/submitted forms.
+`schemas/form-schema.json` defines the `.form.json` contract consumed
+by the single-file HTML renderer in `renderer/index.html`. It uses
+JSON Schema draft 2020-12 and is designed for both blank form
+definitions and saved work-in-progress / submitted forms. Any
+producer of `.form.json` files — an AI engine, a hand-authored
+template, a future extractor — should conform to this schema.
 
 ## Top-Level Fields
 
@@ -25,7 +30,8 @@
 | `repeating` | `fields[]`, optional `rows[]`, `minRows`, `maxRows` | Line-item or detail grids |
 | `tabbed` | `tabs[]` | Multi-tab data entry |
 
-Section IDs, tab IDs, and field IDs use kebab-case so renderer logic and extractor output stay consistent.
+Section IDs, tab IDs, and field IDs use kebab-case so renderer
+logic and any external producer stay consistent.
 
 ## Field Type Quick Reference
 
@@ -71,12 +77,9 @@ All branding fields are optional. The renderer applies sensible defaults for any
 
 ## Sample Forms
 
-Session 1 seeds three sample files under `renderer/samples/`:
+Sample `.form.json` files live under `renderer/samples/`:
 
-- `simple-contact.form.json` for a compact standard form
-- `expense-report.form.json` for repeating rows, conditional visibility, and cross-field rules
-- `employee-onboarding.form.json` for tabbed sections and richer field variety
-
-Session 3 of `renderer-uat` adds a fourth sample:
-
-- `branded-contact.form.json` — the simple-contact form with a `branding` block demonstrating logo, appName, instructionalText, and all three color overrides
+- `simple-contact.form.json` — compact standard form
+- `expense-report.form.json` — repeating rows, conditional visibility, and cross-field rules
+- `employee-onboarding.form.json` — tabbed sections and richer field variety
+- `branded-contact.form.json` — `simple-contact` plus a `branding` block demonstrating logo, appName, instructionalText, and all three color overrides

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://darndestdabbler.github.io/html-json-form-app/schemas/form-schema.json",
-  "title": "AccessFormJson Form Definition",
+  "title": "html-json-form-app Form Definition",
   "description": "Schema for standalone .form.json files rendered and filled by the single-file HTML form renderer.",
   "type": "object",
   "additionalProperties": false,

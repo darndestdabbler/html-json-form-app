@@ -6,7 +6,7 @@
 
 Read this file before every AI-led session. Use it as the first-stop reference
 before changing architecture, testing strategy, UI patterns, workflow assets,
-or human-UAT conventions.
+or manual-review conventions.
 
 Session-set specs may narrow the scope for a particular effort, but they should
 not silently violate anything here without explicit human approval.
@@ -83,7 +83,9 @@ Testing follows this order of preference:
 2. Integration tests (renderer + schema + sample `.form.json` together,
    without a real browser where possible)
 3. True end-to-end tests (Playwright against a real browser + real DOM)
-4. Human UAT through the checklist editor
+4. Manual review for visual and trust-sensitive output changes (see
+   the `Manual Review For Visual And Trust-Sensitive Output Changes`
+   Principle below for when it is required)
 
 **Strict unit tests first.** Use them for any logic that can be isolated
 from the DOM and from I/O. Structure JavaScript so the unit-testable
@@ -105,68 +107,41 @@ trips, and the effect of important workflows on the persisted
 `.form.json` are all fair game.
 
 **Styling and accessibility must be tested too.** Styling defects that
-materially affect usability should be caught before human UAT whenever
-practical. Reusable components and key workflow screens should have
-automated checks for visible focus, contrast, readable text against
-backgrounds, layout overlap, and other WCAG 2.1 AA-adjacent
+materially affect usability should be caught before manual review
+whenever practical. Reusable components and key workflow screens should
+have automated checks for visible focus, contrast, readable text
+against backgrounds, layout overlap, and other WCAG 2.1 AA-adjacent
 presentation risks.
 
-**Human UAT last.** Human UAT is a confidence and judgment layer, not a
-replacement for the automated hierarchy. Use it for clarity, coherence,
-trust, visual quality, and other judgments automation cannot score
-well. If human UAT starts finding numerous broken controls, the
-automation strategy needs correction before more human testing
-continues.
+**Manual review last.** Manual review is a confidence and judgment
+layer, not a replacement for the automated hierarchy. Use it for
+clarity, coherence, trust, visual quality, and other judgments
+automation cannot score well. If manual review starts finding numerous
+broken controls, the automation strategy needs correction before more
+manual review continues. The specific cases where manual review is
+mandatory are listed in the principle below.
 
-### Human UAT Philosophy
+### Manual Review For Visual And Trust-Sensitive Output Changes
 
-> Human UAT reviews judgment, not correctness. Every functional claim in
-> a UAT checklist must have E2E test coverage that exercises the same
-> sequence and verifies the same outcome. Items that genuinely cannot
-> be automated must be flagged as judgment items with justification.
+> Human review catches what automation cannot score — visual coherence,
+> brand identity, the rendered shape of AI-authored HTML, the print
+> output's professionalism, and the trust signals an unlock screen
+> sends.
 
-This principle is the answer to the governance question *"what stops an
-AI agent from shipping broken code?"* The answer is **not** *"the human
-will catch it in UAT."* Human UAT is the judgment backstop; automated
-E2E tests are the correctness backstop. Handing a human a checklist
-full of untested steps inverts the testing hierarchy and makes the
-human the first automation pass — slow, frustrating, and corrosive to
-the feedback loop. See the `E2E Coverage Before UAT` section and rule
-11 of the authoritative rules list in `docs/ai-led-session-workflow.md`
-for the procedural enforcement.
+Automated tests validate correctness. Human review evaluates aspects
+automation cannot score: visual coherence, brand identity adherence,
+the rendered shape of AI-authored question HTML, print output
+professionalism, and trust signals conveyed by an unlock screen.
 
-- **Step N in the UAT checklist corresponds to Step N in the E2E test.
-  Identical actions. Identical parameters. Identical verifications.
-  Not "equivalent" — identical.** The discipline is mechanical on
-  purpose: if "equivalent" were enough, every drift point between
-  prose and automation would re-surface as a human surprise. A
-  Playwright test that clicks a field with a different label, or
-  drives a different sample file, or asserts against a paraphrased
-  expectation, does not satisfy this discipline even when it passes.
-- **Parameter values are shared, not parallel.** Sample filename,
-  field values, keyboard sequences, and expected outcomes that the
-  human will act on are the same literal values the Playwright test
-  drove. The structured `Steps` `TestData` object is the shared source
-  of truth; the Playwright fixture reads from the same values.
-- **E2E passes before the human is notified.** Sequencing matters: the
-  Playwright suite runs to green first, the checklist is generated
-  from the green suite, `uat-coverage-review` returns VERIFIED on the
-  pair, then the commit lands, then the human is notified. Generating
-  a checklist against a red suite and asking the human to triage is
-  the failure mode this principle exists to prevent.
-- **Judgment items still get sequence coverage.** An item flagged
-  `IsJudgmentItem: true` is exempt from the matching-step requirement
-  but not from the reachability requirement — a test must still drive
-  the UI to the state the human will be evaluating, so the human is
-  rendering judgment on a verified-live screen rather than debugging
-  an exception. A one-sentence justification accompanies every
-  judgment flag.
-- Human UAT is where confidence and judgment live. It is not where
-  basic operability defects should first be discovered.
-- Pending human UAT blocks downstream sessions unless the human
-  explicitly overrides the pause.
-- Capture screenshot evidence when practical so the human can see
-  styling and interaction changes evolve across sessions.
+Any session set that alters print output, brand colors / typography /
+footer, the HTML sanitizer's allowlist, or the access-code unlock
+flow must include a manual-review checkpoint. During this checkpoint
+a human opens the affected screen in a browser and confirms its
+acceptability before the session is marked complete. This is a rule,
+not a checklist artifact — no JSON files generated, no editor URL
+involved. The rule applies to the planned `print-and-archive`,
+`access-code-gate`, `sanitized-html`, and `controls-and-branding-polish`
+session sets identified in `docs/planning/rework-proposal.md` v2.
 
 ### Precedence
 
@@ -280,79 +255,6 @@ human before proceeding.
   browser cache at `%LOCALAPPDATA%\ms-playwright` is reused.
 - When practical during UI and E2E work, provide screenshots to the
   human so they can see visual state and interaction progress.
-
-### Human UAT And Checklist Editor
-
-- Use the UAT checklist editor schema from
-  `https://github.com/darndestdabbler/uat-checklist-editor/blob/main/checklist-schema.json`
-  for checklist JSON files intended for human execution.
-- Open and run those files through
-  `https://darndestdabbler.github.io/uat-checklist-editor/`.
-- Save human review results inline in the checklist JSON itself. Do not
-  create a separate empty `*-findings.json` scaffold for pending review.
-- **Generate a new UAT checklist per session set.** Name the file
-  `{session-set-slug}-uat-checklist.json` and place it inside that
-  session set's folder. Do not re-use or re-run a checklist from an
-  earlier session set — each set should have its own inline result
-  record so audit history stays scoped and unambiguous.
-- Include concrete test data (sample filename, field values, expected
-  saved values) in the `HumanAction` field for any step that involves
-  loading, filling, or saving a form. The reviewer should not have to
-  guess which sample to load or what to type.
-- When a session creates or refreshes a human-UAT checklist and that
-  review has not yet been completed, treat the pending human step as a
-  blocker for new sessions unless the human explicitly overrides it.
-- Handoff messages for pending UAT must be unmistakable: name the
-  checklist path, link the editor, say that the agent is waiting for
-  the human response, and keep any optional parallel work low-risk.
-- **Playwright pre-testing per UAT item is mandatory.** Before
-  committing a checklist to the repo and notifying the human, each
-  functional `Review` item must have a corresponding Playwright test
-  that:
-  1. Opens the renderer with the same `.form.json` sample the checklist
-     names.
-  2. Executes the same navigation and interaction steps the checklist
-     describes, using the same parameter values — the ones carried in
-     the item's `TestData` object or, for legacy items, embedded in
-     the `HumanAction` text.
-  3. Asserts the objective portion of the expectation: the expected
-     DOM state was reached, the required controls are present and
-     operable, the described save/round-trip behavior occurred, no
-     uncaught console error bubbled up, and no required data is
-     missing from the UI or the emitted `.form.json`.
-
-  **Preferred authoring shape for items paralleling an E2E test:** use
-  the extended checklist schema's structured `Steps` array with
-  numbered steps, each step's `Verifications` list, and
-  `E2ETestReference` set to the fully-qualified test name. The step
-  numbers, actions, parameters, and verifications in the checklist are
-  *identical* to those in the matching Playwright test — see
-  `Principles → Human UAT Philosophy` for the rationale. Legacy
-  `HumanAction`/`Expectation` items remain valid and render in the
-  editor unchanged; prefer the structured form whenever parallelism
-  with an E2E test exists.
-
-  **Authoring and verification go through the router.** Use
-  `route(task_type="uat-plan-generation")` to produce the structured
-  checklist from the session set's spec and the Playwright coverage
-  file. Before committing, call
-  `route(task_type="uat-coverage-review")` with the generated checklist
-  and the Playwright file — it returns VERIFIED only when every
-  non-judgment item has a matching E2E step with identical action,
-  parameters, and verifications. A mismatch blocks the checklist
-  handoff.
-
-  Group the Playwright tests in a `*-uat-coverage.spec.ts` file under
-  `tests/` and cross-reference the UAT item in a comment on each test
-  so future changes stay in sync. If a test is infeasible because the
-  expectation is purely aesthetic, mark the checklist item
-  `IsJudgmentItem: true` with a one-sentence justification — the test
-  still covers the step sequence and asserts reachable-state so the
-  human is rendering judgment on a verified-live UI. Checklists shipped
-  without this coverage are a session-closeout defect — re-run the
-  pre-test step before marking the session complete.
-
----
 
 ### Code Style
 

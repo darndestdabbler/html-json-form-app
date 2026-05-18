@@ -1,14 +1,14 @@
 # renderer/
 
 Single-file HTML application that opens, renders, edits, validates, and
-saves `.form.json` files. Zero install, zero dependencies, zero backend --
+saves `.form.json` files. Zero install, zero dependencies, zero backend —
 everything runs client-side.
 
 ## Contents
 
-- `index.html` -- the renderer. All HTML, CSS, and JavaScript live in this
+- `index.html` — the renderer. All HTML, CSS, and JavaScript live in this
   one file.
-- `samples/` -- example `.form.json` documents that exercise every
+- `samples/` — example `.form.json` documents that exercise every
   supported schema feature.
 
 ## Browser Requirements
@@ -33,7 +33,7 @@ everything runs client-side.
    http://127.0.0.1:8765/renderer/index.html
    ```
 
-3. Click **Open Form** and choose a `.form.json` file -- or append
+3. Click **Open Form** and choose a `.form.json` file — or append
    `?sample=samples/simple-contact.form.json` to preload one of the
    included samples.
 
@@ -42,7 +42,7 @@ everything runs client-side.
    controls; the bottom summary bar tracks remaining work.
 
 5. Click **Save** at any time to write your progress back into the JSON
-   file. Click **Save & Mark Submitted** to lock in the final copy --
+   file. Click **Save & Mark Submitted** to lock in the final copy —
    the renderer will scroll you to the first unresolved problem if the
    form still has errors or empty required fields.
 
@@ -87,8 +87,8 @@ the user gets a chance to fill in the form.
 
 ## Testing
 
-Testing for this renderer is manual. Open each sample form in
-Chrome/Edge, fill in every field, trigger validation errors, save, and
-reopen to confirm the JSON round-trips cleanly. The human UAT checklist
-at `docs/session-sets/renderer-uat/renderer-uat-checklist.json` covers
-the full set of workflows a reviewer should judge by hand.
+End-to-end tests live in `tests/` and run under Playwright
+(`npx playwright test` from the repo root). Manual smoke-testing is
+useful in addition: open each sample form in Chrome or Edge, fill in
+every field, trigger validation errors, save, and reopen to confirm
+the JSON round-trips cleanly.

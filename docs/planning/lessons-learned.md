@@ -49,31 +49,6 @@ session-set workflow with the shared AI router. Repo-specific lessons
 (HTML, CSS, JS, schema, renderer, extractor) accrue below this block as
 they are discovered.
 
-## UAT Checklist Files Must Match The Editor Contract
-
-- **Context:** Human-executed UAT checklist preparation
-- **Failure or friction:** A custom checklist JSON shape was created even
-  though the intended reviewer workflow depended on the checklist editor.
-- **Lesson:** UAT checklist files should use the checklist editor schema from
-  the start so the human can open, execute, and save results inline without a
-  conversion pass later.
-- **Action for future sessions:** When preparing human UAT assets, generate the
-  JSON directly against the checklist-editor schema and point the human to the
-  editor URL in the handoff message.
-
-## Pending Human UAT Must Be Called Out Explicitly
-
-- **Context:** Sessions that prepare a UAT checklist for later human review
-- **Failure or friction:** A checklist can exist in the repo without an
-  unmistakable handoff, making it easy for the human to miss that the next move
-  belongs to them.
-- **Lesson:** When UAT is waiting on the human, the handoff must stand out and
-  clearly say that progress is paused pending human review unless the human
-  overrides it.
-- **Action for future sessions:** In the closeout message, name the checklist
-  path, link the checklist editor, state that the AI is waiting for the human,
-  and offer only low-risk optional side work.
-
 ## Share Visual Evidence During UI And E2E Work When Practical
 
 - **Context:** UI and browser-driven sessions
@@ -83,22 +58,6 @@ they are discovered.
   reasonable.
 - **Action for future sessions:** When already exercising browser flows or UI
   states, include screenshots at meaningful checkpoints when practical.
-
-## Human UAT Must Not Be The First Discovery Point For Broken Controls
-
-- **Context:** Full-application UAT uncovered interactive controls that did
-  not behave as a human reviewer expected — navigation elements, toggles,
-  conditional sections, and reload/refresh behavior.
-- **Failure or friction:** Automation had proved some outcomes and surface
-  reachability, but it had not comprehensively proved that the same
-  interactive controls worked through the real user path.
-- **Lesson:** Basic operability defects should be caught before UAT by a mix of
-  unit tests, DOM-level tests, and browser automation that explicitly
-  exercises the real controls.
-- **Action for future sessions:** Before asking the human to run UAT on a UI
-  workflow, ensure that the supported buttons, toggles, conditional fields,
-  validation messages, and save-and-reload behaviors already have automated
-  coverage.
 
 ## Do Not Treat Direct Route Navigation As Proof That UI Navigation Works
 
@@ -115,15 +74,15 @@ they are discovered.
 
 ## Styling Issues Need Automated Checks, Not Just Manual Taste Review
 
-- **Context:** UAT feedback included layout overlap, unreadable state
-  treatments, and low-contrast surfaces.
+- **Context:** Manual review feedback included layout overlap, unreadable
+  state treatments, and low-contrast surfaces.
 - **Failure or friction:** Styling and accessibility-adjacent problems were
   left mostly to manual discovery.
 - **Lesson:** Visual and styling defects that affect usability should have
   automated guardrails.
 - **Action for future sessions:** Add browser assertions, accessibility
   checks, and screenshot or visual-regression coverage for key screens and
-  reusable components before human UAT.
+  reusable components before manual review.
 
 ## Spacing And Theme Safety Should Be Centralized Early
 
@@ -137,28 +96,6 @@ they are discovered.
 - **Action for future sessions:** Prefer shared spacing scales, shared theme
   tokens, and reusable contrast or accessibility guardrails instead of
   scattered visual fixes.
-
-## UAT Checklists Must Include Explicit Test Data And Search Terms
-
-- **Collapsed to reference.** The same guidance is already captured — with
-  equivalent specificity — in `project-guidance.md` → Conventions → Human
-  UAT And Checklist Editor: *"Include concrete test data (sample filename,
-  field values, expected saved values) in the `HumanAction` field for any
-  step that involves loading, filling, or saving a form."* Follow the
-  convention.
-- **Original entry preserved below for context.**
-- **Context:** Human-executed UAT where checklist items asked the reviewer to
-  use search or filter controls without specifying what to search for.
-- **Failure or friction:** The reviewer does not know the seeded test data
-  and should not have to guess or explore to find usable inputs.
-- **Lesson:** UAT checklists should include concrete search terms, filter
-  values, sample filenames, field values, and other test data the reviewer
-  needs so they can execute each step without prerequisite investigation.
-- **Action for future sessions:** When generating human-UAT checklists,
-  include specific examples in the HumanAction field for any step that
-  involves searching, filtering, loading a sample, or selecting by name.
-  Reference the seed data source if the reviewer needs to find additional
-  examples.
 
 ## Send Related Files To The Cross-Provider Verifier Or Disclaim What Is Out Of Scope
 
@@ -199,32 +136,6 @@ they are discovered.
   that absence. Complement with a positive-path test that confirms a
   permitted role or state does see the control. Flag any disabled-state
   test that relies on brittle role or flag behavior as a maintenance risk.
-
-## Every UAT Checklist Item Must Be Pre-Tested In Playwright Before The Human Runs The Checklist
-
-- **Context:** Human UAT runs where the checklist was handed off without an
-  accompanying Playwright suite that drove each item's steps end-to-end.
-- **Failure or friction:** The human discovered multiple blocking defects on
-  the first pass — uncaught console errors the moment a view rendered,
-  controls that gated access to the very content the checklist wanted to
-  evaluate, disabled buttons that should have been enabled, missing data in
-  populated lists. Every one of those defects is something a Playwright test
-  with the same steps and same parameters would have caught during the
-  session that shipped the feature.
-- **Lesson:** A UAT checklist is a human-judgment layer, not an operability
-  gate. Handing the human a checklist without first proving the steps run
-  end-to-end in an automated browser test inverts the testing hierarchy:
-  the human becomes the first automation pass. That's slow, frustrating,
-  and it burns goodwill. Every checklist item must have a Playwright test
-  that drives the same steps with the same parameters before the checklist
-  is committed and the human is notified. For aesthetic/judgment items,
-  the Playwright test still exercises the sequence and asserts a reachable
-  live state so the human is rendering judgment on a verified-live UI, not
-  debugging exceptions.
-- **Action for future sessions:** Before committing a UAT checklist, run
-  `route(task_type="uat-coverage-review")` on the checklist + Playwright
-  file pair and confirm VERIFIED. If it returns mismatches, fix them
-  before notifying the human.
 
 ---
 
@@ -308,24 +219,24 @@ intentionally because the router configuration and behavior is shared.
 ## Verifier Truncation Blinds The Verifier To Defects Inside Large Included Files
 
 - **Context:** End-of-session cross-provider verification where the
-  prompt includes a large generated file (e.g., a UAT checklist JSON).
-- **Failure or friction:** Session 4 of the `renderer-uat` set refreshed
-  `renderer-uat-checklist.json` but the write operation left the prior
-  completed pass-1 checklist appended after the closing brace of the
-  new content, producing invalid JSON (`Extra data at char 16178`).
-  Both round-1 and round-2 verification passes returned VERIFIED
-  because the verification prompt truncated the checklist to the
-  first 4000 characters — the corruption lived at offset 16178 and
-  was never in the verifier's context. The existing lesson *Send
-  Related Files To The Cross-Provider Verifier* addresses missing
-  *related* files; this is a different failure mode — the file was
-  included, but only its head was.
+  prompt includes a large generated JSON or other multi-kilobyte
+  artifact (sample form, schema, config file, exported audit log).
+- **Failure or friction:** A prior session refreshed a large generated
+  JSON, but the write operation left the prior pass appended after the
+  closing brace of the new content, producing invalid JSON (`Extra
+  data at char 16178`). Both round-1 and round-2 verification passes
+  returned VERIFIED because the verification prompt truncated the
+  file to the first 4000 characters — the corruption lived at offset
+  16178 and was never in the verifier's context. The existing lesson
+  *Send Related Files To The Cross-Provider Verifier* addresses
+  missing *related* files; this is a different failure mode — the
+  file was included, but only its head was.
 - **Lesson:** Truncation in a verification prompt hides defects inside
   the truncated tail. The verifier cannot flag what it cannot see, and
   a `VERIFIED` verdict on a truncated file says nothing about the
-  tail. Large or variable-length artifacts (checklists, config files,
-  sample data) need a guard that is not *also* based on the verifier
-  reading them end-to-end.
+  tail. Large or variable-length artifacts (sample forms, schemas,
+  config files, exported logs) need a guard that is not *also* based
+  on the verifier reading them end-to-end.
 - **Action for future sessions:** When a verification prompt includes
   a file larger than the truncation window, do one of:
   1. **Pre-validate in the orchestrator** — run a cheap structural

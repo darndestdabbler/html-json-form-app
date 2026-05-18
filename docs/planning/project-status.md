@@ -9,16 +9,17 @@
 
 ## Project in one paragraph
 
-A prototype that pairs a single-file HTML form renderer with a JSON form
-schema, developed under an AI-led session workflow. The renderer
-(`renderer/index.html`) consumes `.form.json` files conforming to the
-schema (`schemas/form-schema.json`) and renders, validates, and
-persists forms with no backend and no build step. The workflow
-(spec → sessions → cross-provider verification → commit → E2E tests →
-human UAT → change log → lessons learned) is the same workflow applied
-across other repositories built from the same approach; what is
-repo-specific is the HTML/JSON domain and the Playwright-based E2E
-harness that covers the renderer.
+A focused, one-part product: a static single-file HTML form renderer
+that captures structured data, paired with the JSON form schema it
+consumes. The renderer (`renderer/index.html`) opens a `.form.json`
+file, renders the form, validates input, lets the user save or submit,
+and emits the result as `.form.json` — making the same JSON both
+input and output, and therefore an archival format. There is no
+backend and no build step. Development follows an AI-led session
+workflow (spec → sessions → cross-provider verification → commit →
+E2E tests → change log → lessons learned) backed by a Python AI
+router that delegates reasoning tasks to cheaper external models and
+runs cross-provider verification at the end of every session.
 
 ---
 
@@ -28,16 +29,20 @@ Everything below is the authoritative source for its topic.
 
 | Topic | Authoritative file |
 |---|---|
+| Strategic direction driving the current state of the repo | `docs/planning/rework-proposal.md` (v2) |
 | Durable strategic commitments (principles, conventions) | `docs/planning/project-guidance.md` |
 | Practical lessons from execution | `docs/planning/lessons-learned.md` |
-| Session-set workflow — procedure, rules, router usage, verification, UAT, close-out | `docs/ai-led-session-workflow.md` |
+| Lessons retired by the rework (preserved, not deleted) | `docs/planning/lessons-learned-archive.md` |
+| Session-set workflow — procedure, rules, router usage, cross-provider verification, Step 7 disagreement, Step 9 reorganization, mandatory rules list | `docs/ai-led-session-workflow.md` |
+| Manifest of hard-deleted / closed session sets | `docs/session-sets/_superseded.md` |
 | Orchestrator bootstrap (API keys, import snippets) | `CLAUDE.md`, `AGENTS.md`, `GEMINI.md` |
 | Router design rationale (rules-first verifier selection, per-task `on_disagreement`, complexity-heuristic stopping point) | Comment blocks inline in `ai-router/router-config.yaml` |
 | LLM instructions used for every routed task | `ai-router/prompt-templates/system-prompts.md`, `task-prompts.md`, `verification.md` |
-| UAT checklist schema and editor behavior | `uat-checklist-editor` repo (separate): `checklist-schema.json`, `index.html`, `README.md`, `sample-checklist.json` |
 | Form schema contract | `schemas/form-schema.json` (and its `README.md`) |
 | Renderer entry point | `renderer/index.html` |
 | Sample form data | `renderer/samples/*.form.json` |
+| Author-facing guidance (attachment naming, external services) | `docs/form-author-guide.md` |
+| Future PDF/A-2b companion CLI design stub | `docs/planning/pdf-archival-upgrade.md` |
 
 If a fact is not in one of these files, treat it as unresolved rather
 than reconstructing it from conversation history.
@@ -54,12 +59,16 @@ than reconstructing it from conversation history.
 ├── README.md
 ├── renderer/
 │   ├── index.html
+│   ├── README.md
 │   └── samples/
 │       └── *.form.json
 ├── schemas/
 │   ├── form-schema.json
 │   └── README.md
 ├── tests/                              (Playwright E2E specs)
+├── scripts/
+│   ├── update-dompurify.ps1
+│   └── update-dompurify.sh
 ├── ai-router/
 │   ├── __init__.py
 │   ├── config.py
@@ -81,20 +90,22 @@ than reconstructing it from conversation history.
 │       └── verification.md
 └── docs/
     ├── ai-led-session-workflow.md
+    ├── form-author-guide.md
     ├── planning/
     │   ├── project-status.md           (this file)
     │   ├── project-guidance.md
-    │   └── lessons-learned.md
+    │   ├── lessons-learned.md
+    │   ├── lessons-learned-archive.md
+    │   ├── rework-proposal.md
+    │   └── pdf-archival-upgrade.md
     └── session-sets/                   (per-session-set specs + logs)
+        └── _superseded.md
 ```
 
-The UAT checklist editor (`checklist-schema.json`, `index.html`,
-`README.md`, `sample-checklist.json`) lives in the separate
-`darndestdabbler/uat-checklist-editor` repo.
-
-Supporting extractor tooling (for sourcing `.form.json` files from other
-systems) may live alongside these folders when a session set introduces
-it; it is not part of the core HTML/renderer deliverable.
+UAT execution lives in the sibling `uat-checklist-editor` repo;
+UAT-DSL-to-Playwright generation lives in the sibling
+`dabbler-uat-dsl` repo. Neither is a dependency of this repo and
+neither references it.
 
 ---
 
@@ -110,6 +121,7 @@ and governance context. A compact upload set is usually sufficient:
 - `docs/planning/project-status.md` (this file)
 - `docs/planning/project-guidance.md`
 - `docs/planning/lessons-learned.md`
+- `docs/planning/rework-proposal.md`
 - `ai-router/router-config.yaml`
 - The three prompt-template files
 - `schemas/form-schema.json` (when schema-relevant)
