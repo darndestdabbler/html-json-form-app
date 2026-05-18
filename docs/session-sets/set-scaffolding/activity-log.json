@@ -224,6 +224,24 @@
           "costUsd": 0.0018035999999999998
         }
       ]
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 12,
+      "stepKey": "session-2/commit-push-notify",
+      "dateTime": "2026-05-18T21:08:32.171853+00:00",
+      "description": "Committed (0e69a26), pushed to origin/master, sent Pushover notification. Set set-scaffolding now closed with change-log.md present.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 13,
+      "stepKey": "session-2/reorganization-review",
+      "dateTime": "2026-05-18T21:59:41.262700+00:00",
+      "description": "Step 9 reorganization review (post-notify). Scanned project-guidance.md and lessons-learned.md. Surfaced one borderline candidate to the human: promote the spec-authoring-direct rule from set-scaffolding spec.md Maintenance Rules into project-guidance.md Workflow Expectations as a permanent Delegation Discipline carve-out. Human chose No (strict two-context promotion rule, both applications happened within this single set). All other patterns this set exercised (Verifier Truncation pre-validation, max_tier=1 for narrative summarization) are already Conventions. Output: No reorganization changes recommended.",
+      "status": "complete",
+      "routedApiCalls": []
     }
   ]
 }
