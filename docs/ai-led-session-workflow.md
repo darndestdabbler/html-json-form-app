@@ -7,8 +7,8 @@ session at a time. A separate **AI Router** Python module routes reasoning
 tasks to cheaper external models and enforces cross-provider verification.
 
 This document is the single source of truth for the session-set workflow
-itself — procedure, rules, router usage, verification, UAT handling, and
-session-set close. `CLAUDE.md`, `AGENTS.md`, and `GEMINI.md` provide only
+itself — procedure, rules, router usage, verification, and session-set
+close. `CLAUDE.md`, `AGENTS.md`, and `GEMINI.md` provide only
 agent-specific bootstrap (API key export, router import snippet) and point
 here for everything else.
 
@@ -18,7 +18,7 @@ they read differs.
 
 Read `docs/planning/project-guidance.md` and
 `docs/planning/lessons-learned.md` before every session and before changing
-architecture, testing strategy, workflow assets, or human-UAT conventions.
+architecture, testing strategy, or workflow assets.
 
 ## Overview
 
@@ -43,7 +43,7 @@ Orchestrator (Claude / Codex / Gemini)
   |    |     +-- auto-verification for code-review/security-review
   |    |-- logs every step to activity-log.json
   |
-  |-- runs dotnet build && dotnet test
+  |-- runs npx playwright test
   |
   |-- MANDATORY: end-of-session verification
   |     |-- sends all work to a DIFFERENT AI provider
@@ -76,12 +76,6 @@ session set lives in `docs/session-sets/<name>/` and contains:
 | `session-reviews/session-NNN.md` | Raw verifier output for each session (never edited) |
 | `session-reviews/issues-NNN.json` | Issue log if verification found problems |
 | `change-log.md` | Generated after the final session; marks the set as complete |
-| `<name>-uat-checklist.json` | Per-set human-UAT checklist (if the set requires one) |
-
-Human-UAT sets use one checklist per session set, named after the set, rather
-than re-running an earlier set's checklist. See
-`docs/planning/project-guidance.md` → Conventions → Human UAT And Checklist
-Editor.
 
 ### Session
 
@@ -92,10 +86,6 @@ Session 2 of 5, etc.). Each session:
 - Is executed by exactly one orchestrator in one conversation
 - Ends with a mandatory cross-provider verification
 - Produces a commit on completion
-
-If a session creates or refreshes a checklist for later human UAT execution,
-that pending human review becomes a blocker for downstream sessions unless the
-human explicitly overrides it.
 
 ### AI Router
 
@@ -328,78 +318,6 @@ the Responses API via plain HTTP.
 When the human says **"Start the next session"**, the orchestrator follows
 this exact procedure.
 
-### UAT Checklist Rule
-
-When a session set includes a human-executed UAT checklist:
-
-- Each session set gets its own checklist named
-  `<session-set-slug>-uat-checklist.json`, placed inside the session set's
-  folder. Do not re-use or re-run a checklist from an earlier session set.
-- The checklist JSON must match the schema from
-  `https://github.com/darndestdabbler/uat-checklist-editor/blob/main/checklist-schema.json`
-- The human runs it through
-  `https://darndestdabbler.github.io/uat-checklist-editor/`
-- Review results are saved inline in the checklist JSON
-- Do not create a separate empty findings scaffold just to hold future human
-  review results
-- After a checklist is prepared and waiting on the human, do not start a new
-  session that depends on or bypasses that review unless the human explicitly
-  says to do so
-
-### When UAT Is Required
-
-A session set must produce a UAT checklist whenever its work changes the
-behavior of a UI surface or a service that the UI talks to directly. In
-practice, any of these triggers UAT:
-
-- Any change to a Blazor page, component, nav menu, form, grid, or dialog.
-- Any change to a shell element (app bar, drawer, theme, layout) or a
-  cross-page interaction pattern (role switcher, org switcher, sign-in flow).
-- Any change to an API endpoint the UI consumes — request shape, response
-  shape, error-status contract, or authorization rule.
-- Any change to authorization rules (role assignments, restriction types,
-  mask exemptions, loopback gates) that the UI can surface.
-- Any change to a browser-visible workflow: search, filter, sort, paging,
-  export, document generation, multi-step forms.
-
-A session set does **not** require UAT when it only touches internal-only
-surfaces — pure library refactors, build or infrastructure changes with no
-UI effect, router or prompt-template edits, test-only changes, and
-documentation. If a session is ambiguous (e.g., refactoring an API the UI
-may depend on), default to requiring UAT.
-
-When UAT is required, the checklist is built during the session set that
-makes the change — not deferred to a later "UAT session set." Deferring
-UAT across session sets breaks the traceability between a change and its
-human sign-off.
-
-### E2E Coverage Before UAT
-
-Before a UAT checklist is committed and the human is notified, every
-functional item in the checklist must have matching E2E test coverage.
-This is the procedural form of the "human UAT is not the first line of
-defense" principle in `docs/planning/project-guidance.md`.
-
-Specifically:
-
-- Every checklist item with a functional expectation (route reached,
-  control visible/enabled, data persisted, grid refreshed, error shown,
-  etc.) must have a Playwright test that drives the same steps with the
-  same parameters and asserts the same outcome.
-- Items whose expectation is purely a judgment call (aesthetic, layout
-  feel, copy quality) are flagged with `IsJudgmentItem: true` in the
-  checklist JSON and must include a one-sentence justification. These
-  are exempt from the matching-test requirement but should still have
-  a sequence-reachability test so the human is rendering judgment on a
-  verified-live UI rather than debugging exceptions.
-- The `uat-coverage-review` task type (see Task Types table) is the
-  mechanical check: given the checklist and the Playwright file, it
-  returns `VERIFIED` only when every non-judgment item has a matching
-  test. Any mismatch blocks the checklist handoff.
-
-A checklist shipped without this coverage is a session-closeout defect
-and must be rebuilt before the human is notified.
-
 ### Step 0: Verify API Keys And Read Guidance
 
 Before doing anything else:
@@ -483,8 +401,7 @@ During execution:
 ### Step 5: Build and Test
 
 ```bash
-dotnet build
-dotnet test
+npx playwright test
 ```
 
 Log the result with `log.log_step()`.
@@ -714,14 +631,6 @@ the review itself is the checkpoint.
 Report: session number, verification verdict, deferred issues (if any),
 cost summary, and sessions remaining.
 
-If the session produced or refreshed a human-UAT checklist that still needs
-the human to run it, the stop message must also:
-
-- clearly identify the checklist path
-- point the human to the checklist editor URL
-- state that work is waiting on the human review
-- keep any optional parallel suggestions low-risk and clearly optional
-
 **Do not start the next session. Wait for the human.**
 
 ---
@@ -756,8 +665,8 @@ Each agent-specific file should contain:
 8. **Solution structure**
 
 The instruction file **should not** duplicate the per-step procedure, the
-rules list, the UAT checklist rule, or the reorganization-proposal rule —
-those live here, and duplication creates drift.
+rules list, or the reorganization-proposal rule — those live here, and
+duplication creates drift.
 
 ### Switching Orchestrators Between Sessions
 
@@ -808,20 +717,10 @@ On Windows, use `.venv/Scripts/python.exe` to run Python.
 | `code-review` | 40 | Sonnet (if overridden) or Gemini Pro |
 | `analysis` | 55 | Gemini Pro |
 | `refactoring` | 65 | Gemini Pro |
-| `uat-plan-generation` | 70 | Opus |
-| `uat-coverage-review` | 70 | Opus |
 | `session-verification` | 70 | Opus |
 | `security-review` | 75 | Opus |
 | `architecture` | 80 | Opus |
 | `planning` | 70 | Opus |
-
-`uat-plan-generation` produces the structured UAT checklist (numbered
-steps, verifications, test data) for a session set. `uat-coverage-review`
-verifies that every functional checklist item has a matching E2E step
-with the same action, parameters, and verifications. Both are
-auto-verified cross-provider — they are the checks that prevent the
-"UAT as first line of defense" failure mode, so they get high-effort
-settings in `router-config.yaml`.
 
 ### Model Tiers and Pricing
 
@@ -1088,24 +987,13 @@ This is the authoritative rules list. Instruction files (`CLAUDE.md`,
 8. **Before every session, read both guidance files.**
    `docs/planning/project-guidance.md` and
    `docs/planning/lessons-learned.md` are mandatory pre-session context.
-9. **Treat pending human UAT as blocking.** Do not start downstream sessions
-   on top of a checklist the human has not yet reviewed unless the human
-   explicitly overrides the pause.
-10. **One UAT checklist per session set.** Name it
-    `<session-set-slug>-uat-checklist.json` and keep human results inline.
-11. **E2E coverage before UAT handoff.** Every functional checklist item
-    must have matching Playwright coverage and pass `uat-coverage-review`
-    before the checklist is committed and the human is notified. Judgment
-    items (`IsJudgmentItem: true`) are exempt from matching-test parity
-    but still require sequence-reachability coverage. See the `E2E
-    Coverage Before UAT` section above.
-12. **Share screenshots during UI and E2E work when practical.**
-13. **Escalate durable new guidance.** If the human gives an instruction that
+9. **Share screenshots during UI and E2E work when practical.**
+10. **Escalate durable new guidance.** If the human gives an instruction that
     looks like a future principle or convention, ask whether it should be
     added to `docs/planning/project-guidance.md`.
-14. **Recommend lessons learned after failures.** When a failure suggests a
+11. **Recommend lessons learned after failures.** When a failure suggests a
     reusable tactic, propose an update to `docs/planning/lessons-learned.md`.
-15. **Run the Step 9 reorganization review on the last session of every
+12. **Run the Step 9 reorganization review on the last session of every
     set, after the notify.** Output "no changes recommended" if nothing
     qualifies — but do the review. Apply any accepted proposals in a
     separate follow-up commit so the session-complete notification is

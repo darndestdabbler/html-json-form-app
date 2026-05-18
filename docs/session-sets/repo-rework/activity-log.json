@@ -53,6 +53,94 @@
           "costUsd": 0.68475
         }
       ]
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 1,
+      "stepKey": "session-2/delete-dotnet",
+      "dateTime": "2026-05-18T09:57:42.408829+00:00",
+      "description": "Hard-deleted the .NET tree: removed src/ (Contracts, Discovery, Extractor) and access-form-json.sln via git rm + rm -rf for the untracked obj/bin artifacts. Deletion authorized by rework proposal v2; will be disclosed in verification prompt.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 2,
+      "stepKey": "session-2/router-yaml",
+      "dateTime": "2026-05-18T09:57:42.409821+00:00",
+      "description": "Edited ai-router/router-config.yaml: removed uat-plan-generation and uat-coverage-review from task_type_overrides, always_route_task_types, task_type_params, task_type_scores, and auto_verify_task_types. No other entries touched.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 3,
+      "stepKey": "session-2/workflow-doc",
+      "dateTime": "2026-05-18T09:57:42.409821+00:00",
+      "description": "Edited docs/ai-led-session-workflow.md: removed \"UAT Checklist Rule\", \"When UAT Is Required\", and \"E2E Coverage Before UAT\" sections; removed UAT-related table row + paragraph from Session Set Anatomy; removed the UAT pending-handoff paragraph in Step 10; removed UAT task types from the Task Types table + the following explanatory paragraph; collapsed rules 9-11 from the authoritative rules list and renumbered 12-15 to 9-12; replaced dotnet build/test commands in Step 5 with npx playwright test; replaced dotnet line in overview diagram with the Playwright command; updated header references to UAT in the source-of-truth and reading-mandate paragraphs.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 4,
+      "stepKey": "session-2/orchestrator-files",
+      "dateTime": "2026-05-18T09:57:42.409821+00:00",
+      "description": "Verified CLAUDE.md, AGENTS.md, GEMINI.md already contain no dotnet/.sln/.csproj references. Build & Testing sections use npx http-server + npx playwright test. No edits required for Session 2 scope (dotnet only). NOTE: All three files still reference UAT-related workflow rules in their \"Required reading\" sections \u2014 that scope belongs to Session 3 per the sweep partitioning and is disclosed in the verification prompt.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 5,
+      "stepKey": "session-2/sweep-additional-cleanup",
+      "dateTime": "2026-05-18T09:57:42.410821+00:00",
+      "description": "Per session 1 sweep (S2-EDIT items): removed vestigial \"// UAT item:\" comments from tests/simple-contact.spec.js (2), tests/navigation.spec.js (2), tests/open-and-save.spec.js (3); deleted dead scripts/verify_session.py (hardcoded to deleted docs/session-sets/renderer-uat/ and contained dotnet-build text \u2014 no callers, sweep flagged for review/remove).",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 6,
+      "stepKey": "session-2/playwright",
+      "dateTime": "2026-05-18T09:57:42.410821+00:00",
+      "description": "npx playwright test: 9 passed (12.4s). Test infrastructure unchanged.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 7,
+      "stepKey": "session-2/router-smoke",
+      "dateTime": "2026-05-18T09:59:44.187406+00:00",
+      "description": "Router smoke test after YAML edits: routed a trivial formatting task. Model=gemini-flash, in=114 out=24. YAML parses; router module loads cleanly; routed call round-trips.",
+      "status": "complete",
+      "routedApiCalls": [
+        {
+          "model": "gemini-flash",
+          "taskType": "formatting",
+          "inputTokens": 114,
+          "outputTokens": 24,
+          "costUsd": 3.15e-05
+        }
+      ]
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 8,
+      "stepKey": "session-2/verification",
+      "dateTime": "2026-05-18T10:02:20.907711+00:00",
+      "description": "Cross-provider session verification via opus (task_type=session-verification, complexity_hint=70). Raw review saved to session-reviews/session-002.md (never edited).",
+      "status": "complete",
+      "routedApiCalls": [
+        {
+          "model": "opus",
+          "taskType": "session-verification",
+          "inputTokens": 13408,
+          "outputTokens": 3066,
+          "costUsd": 0.43107
+        }
+      ]
     }
   ]
 }

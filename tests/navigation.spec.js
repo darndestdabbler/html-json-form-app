@@ -52,7 +52,6 @@ test.describe('Navigation', () => {
     expect(consoleErrors, consoleErrors.join('\n')).toEqual([]);
   });
 
-  // UAT item: Navigation > Desktop Navigation Pane
   test('Desktop navigation pane stays anchored while the form canvas scrolls', async ({ page }) => {
     test.info().annotations.push({ type: 'test-id', description: TEST_IDS.desktopNavigationPane });
 
@@ -91,7 +90,6 @@ test.describe('Navigation', () => {
     expect(Math.abs(afterScrollBox.y - beforeScrollBox.y)).toBeLessThanOrEqual(1);
   });
 
-  // UAT item: Navigation > Responsive Navigation
   test('Responsive jump control reaches the requested section on narrow screens', async ({ page }) => {
     test.info().annotations.push({ type: 'test-id', description: TEST_IDS.responsiveNavigation });
 

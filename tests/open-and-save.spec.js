@@ -69,7 +69,6 @@ test.describe('Open and Save Workflow', () => {
     expect(consoleErrors, consoleErrors.join('\n')).toEqual([]);
   });
 
-  // UAT item: Open and Save Workflow > Startup Experience
   test('Renderer landing state feels clean and focused', async ({ page }) => {
     test.info().annotations.push({ type: 'test-id', description: TEST_IDS.startupExperience });
 
@@ -82,7 +81,6 @@ test.describe('Open and Save Workflow', () => {
     await expect(page.locator('#navigation-pane')).not.toBeVisible();
   });
 
-  // UAT item: Open and Save Workflow > Open Flow
   test('Opening a sample form renders correctly in the main canvas', async ({ page }) => {
     test.info().annotations.push({ type: 'test-id', description: TEST_IDS.openFlow });
 
@@ -98,7 +96,6 @@ test.describe('Open and Save Workflow', () => {
     await expect(page.locator('#save-button')).toBeEnabled();
   });
 
-  // UAT item: Open and Save Workflow > Save Flow
   test('Saving and reopening a form inspires confidence', async ({ page }, testInfo) => {
     test.info().annotations.push({ type: 'test-id', description: TEST_IDS.saveFlow });
 

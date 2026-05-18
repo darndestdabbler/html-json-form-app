@@ -71,7 +71,6 @@ test.describe('Simple Contact Form', () => {
     expect(consoleErrors, consoleErrors.join('\n')).toEqual([]);
   });
 
-  // UAT item: Simple Contact Form > Core Fields
   test('Simple contact fields accept edited values and preserve the phone mask', async ({ page }) => {
     test.info().annotations.push({ type: 'test-id', description: TEST_IDS.coreFields });
 
@@ -89,7 +88,6 @@ test.describe('Simple Contact Form', () => {
     await expect(page.getByLabel('Message')).toHaveValue(TEST_DATA.coreFields.message);
   });
 
-  // UAT item: Simple Contact Form > Header Metadata
   test('Header metadata keeps submitted status and Submitted By across a save', async ({ page }, testInfo) => {
     test.info().annotations.push({ type: 'test-id', description: TEST_IDS.headerMetadata });
 

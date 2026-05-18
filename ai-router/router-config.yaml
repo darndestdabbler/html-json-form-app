@@ -220,11 +220,6 @@ routing:
     # produced a 100% verifier rejection rate in early metrics — the
     # task type is always high-stakes regardless of prompt length.
     architecture: opus
-    # UAT checklist generation and its coverage audit are high-stakes
-    # governance gates; route them straight to Tier 3 rather than relying
-    # on heuristic scoring to land there indirectly.
-    uat-plan-generation: opus
-    uat-coverage-review: opus
 
 # --- Delegation ---
 # Guidance for orchestrators (Claude Code / Codex / Gemini) on which
@@ -236,8 +231,6 @@ delegation:
     - security-review
     - architecture
     - planning
-    - uat-plan-generation
-    - uat-coverage-review
     - analysis
     - session-verification
     - documentation
@@ -307,14 +300,6 @@ task_type_params:
     opus:       { effort: high, thinking: { enabled: true, type: adaptive } }
     gemini-pro: { thinking_budget: -1 }
     gpt-5-4:    { reasoning_effort: high }
-  uat-plan-generation:
-    opus:       { effort: high, thinking: { enabled: true, type: adaptive } }
-    gemini-pro: { thinking_budget: -1 }
-    gpt-5-4:    { reasoning_effort: high }
-  uat-coverage-review:
-    opus:       { effort: high, thinking: { enabled: true, type: adaptive } }
-    gemini-pro: { thinking_budget: -1 }
-    gpt-5-4:    { reasoning_effort: high }
 
   # Verification task type used by the internal verify() path. Kept
   # separate from 'session-verification' so per-task-type overrides
@@ -360,8 +345,6 @@ complexity:
     analysis: 55
     test-generation: 35
     planning: 70
-    uat-plan-generation: 70
-    uat-coverage-review: 70
     formatting: 10
     summarization: 20
     architecture: 80
@@ -474,8 +457,6 @@ verification:
     - code-review
     - security-review
     - architecture
-    - uat-plan-generation
-    - uat-coverage-review
     - documentation           # Sonnet verifies Gemini's doc output (uses weekly Sonnet credits)
     # - test-generation       # uncomment to auto-verify test generation
     # - analysis              # uncomment to auto-verify general analysis
