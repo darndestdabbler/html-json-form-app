@@ -218,6 +218,13 @@ intentionally because the router configuration and behavior is shared.
 
 ## Verifier Truncation Blinds The Verifier To Defects Inside Large Included Files
 
+- **Collapsed to reference.** Promoted to `project-guidance.md` →
+  Conventions → Workflow Expectations during the Step 9 reorganization
+  review at the end of the `repo-rework` set, after the orchestrator
+  applied this lesson a second time (json.load-validating every
+  sample/state JSON before constructing session 3's verification
+  prompt). Follow the convention.
+- **Original entry preserved below for context.**
 - **Context:** End-of-session cross-provider verification where the
   prompt includes a large generated JSON or other multi-kilobyte
   artifact (sample form, schema, config file, exported audit log).
@@ -257,6 +264,13 @@ intentionally because the router configuration and behavior is shared.
 
 ## Gemini 2.5 Pro Rejects `thinking_budget: 0`; `summarization` Task Type Misconfigured
 
+- **Collapsed to reference.** Promoted to `project-guidance.md` →
+  Conventions → Workflow Expectations during the Step 9 reorganization
+  review at the end of the `repo-rework` set, after every narrative
+  prose call in the set passed `max_tier=1` to work around the bug.
+  Follow the convention. The router-config.yaml fix is still
+  outstanding; once it lands the convention can be retired.
+- **Original entry preserved below for context.**
 - **Context:** Generating narrative prose (change logs, release notes)
   via `route(task_type='summarization')` when the complexity estimate
   exceeds the tier-1 threshold and the router picks `gemini-pro`.

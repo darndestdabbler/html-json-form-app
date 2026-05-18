@@ -301,6 +301,23 @@ human before proceeding.
   them in an out-of-scope section of the prompt. Missing context
   produces false positives about "missing" code that actually lives in
   a sibling file; the verifier only sees what the prompt includes.
+- Pre-validate any large JSON or generated artifact in the
+  orchestrator (`json.load`, schema validate, structural sanity)
+  before sending it to the verifier. The verifier truncates large
+  files at the prompt-window boundary and cannot see defects in the
+  tail; a VERIFIED verdict on a truncated artifact says nothing
+  about content the verifier never read. Originated as the
+  `Verifier Truncation` lesson in `lessons-learned.md` (still
+  preserved there); promoted to convention after two contexts.
+- When routing narrative prose via `route(task_type="summarization")`,
+  pass `max_tier=1` to force `gemini-flash`. The current
+  `router-config.yaml` sets `thinking_budget: 0` for
+  `task_type_params.summarization.gemini-pro`, which Gemini 2.5 Pro
+  rejects with a hard `400 Bad Request`. Until the YAML fix lands
+  in a router-tuning session, the workaround is mandatory.
+  Originated as the `Gemini 2.5 Pro Rejects thinking_budget: 0`
+  lesson in `lessons-learned.md` (still preserved there); promoted
+  to convention after the rework set's repeated workaround.
 - Before physically deleting a file, function, or schema field whose
   consumers are referenced by a later session or session set, count
   the consumer files. If a scheduled future session already owns the
