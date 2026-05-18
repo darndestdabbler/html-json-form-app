@@ -3,10 +3,10 @@
   "sessionSetName": "accessibility",
   "currentSession": null,
   "totalSessions": null,
-  "status": "complete",
-  "lifecycleState": "superseded",
+  "status": "cancelled",
+  "lifecycleState": "cancelled",
   "startedAt": null,
   "completedAt": "2026-05-18T00:00:00+00:00",
-  "verificationVerdict": "superseded-by-rework",
+  "verificationVerdict": "cancelled-by-rework",
   "orchestrator": null
 }

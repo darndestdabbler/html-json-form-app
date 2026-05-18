@@ -65,40 +65,6 @@
 - **Final state at removal:** Spec authored; never executed. Closed
   by the prelude with a `change-log.md` recording the supersession.
 
-## `documentation`
-
-- **Closed (not deleted):** 2026-05-18 in Session 3 of `repo-rework`.
-- **Reason:** Spec authored 2026-04-14 (`docs/session-sets/documentation/spec.md`)
-  was never executed. Its scope — README rewrite for an audience that
-  included Microsoft Access form designers, and code comments across
-  the .NET extractor + renderer — is stale in two ways: the Access
-  extractor is removed (Session 2 of `repo-rework`), and the README
-  rewrite for the post-rework one-part architecture is delivered
-  directly by Session 3 of `repo-rework`.
-- **State:** `lifecycleState: superseded`, `status: complete`,
-  `change-log.md` written. Folder retained on disk; the spec is
-  preserved for historical reference.
-- **Restore as active (if ever revisited):** edit
-  `docs/session-sets/documentation/session-state.json` back to
-  `status: not-started`, rewrite the spec for the new direction.
-
-## `accessibility`
-
-- **Closed (not deleted):** 2026-05-18 in Session 3 of `repo-rework`.
-- **Reason:** Spec authored 2026-04-14
-  (`docs/session-sets/accessibility/spec.md`) was never executed. Its
-  WCAG 2.1 AA audit-and-remediate scope is carried forward into the
-  planned `a11y-hardening` session set (`docs/planning/rework-proposal.md`
-  v2 §5g, §6 set 3), which sequences axe-core integration, region- and
-  workflow-level focus/tab-order assertions, and print-mode a11y. The
-  commitment to AA stays; the path to it is reshaped.
-- **State:** `lifecycleState: superseded`, `status: complete`,
-  `change-log.md` written. Folder retained on disk; the spec is
-  preserved for historical reference.
-- **Restore as active (if ever revisited):** edit
-  `docs/session-sets/accessibility/session-state.json` back to
-  `status: not-started`, rewrite the spec for the new direction.
-
 ---
 
 ## What is NOT in this manifest
@@ -106,5 +72,11 @@
 - Session sets that completed normally (`form-schema-renderer`,
   `solution-setup`). Those have their own `change-log.md` in
   `docs/session-sets/<name>/` and are not deleted.
+- Session sets that were cancelled (never executed, no equivalent
+  work moved elsewhere). Those live in
+  `docs/session-sets/_cancelled.md`. Cancelled sets are kept on disk
+  with their spec intact; superseded sets (in this manifest) had
+  their folders hard-deleted because their direction was actively
+  replaced and their artifacts would have created noise.
 
 End of manifest.

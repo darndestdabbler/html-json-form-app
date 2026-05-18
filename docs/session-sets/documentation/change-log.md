@@ -1,3 +1,16 @@
-# Documentation Session Set — Closed (Superseded)
+# Documentation Session Set — Cancelled
 
-The `documentation` session set, specified 2026-04-14 and never executed, is hereby closed. Its original scope, to enhance code comments and rewrite the project README for human users and AI agents generating `.form.json` files, has been superseded. The `.form.json` specific documentation effort is removed, and the general README rewrite is now addressed directly by `repo-rework` Session 3 (2026-05-18). This supersession aligns with the strategy outlined in `docs/planning/rework-proposal.md` v2. The set's specification is retained; should it ever be required, it can be restored via `git checkout <commit-before-deletion> -- docs/session-sets/documentation/spec.md`. Refer to `docs/session-sets/_superseded.md` for a complete list of superseded sets.
+The `documentation` session set was authored 2026-04-14 and never
+executed. It was cancelled on 2026-05-18 by Session 3 of the
+`repo-rework` set (per `docs/planning/rework-proposal.md` v2).
+
+The set's original scope — adding code comments across the .NET Access
+extractor and rewriting the README for a dual audience that included
+Microsoft Access form designers — is stale: the Access extractor was
+removed in Session 2 of `repo-rework`, and the README rewrite for the
+post-rework one-part architecture was delivered directly by Session 3.
+
+The spec file in this folder is preserved for historical reference.
+There is no replacement session set; the documentation work that
+remains relevant has been folded into the `repo-rework` change log.
+This entry is tracked in `docs/session-sets/_cancelled.md`.
