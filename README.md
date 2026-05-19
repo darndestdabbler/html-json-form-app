@@ -51,7 +51,7 @@ python -m venv .venv
 
 ## Contributing
 
-Work is planned and executed in session sets under `docs/session-sets/`, following `docs/ai-led-session-workflow.md`. Each session set includes orchestrator instruction files (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`). When set 6 lands inlined DOMPurify into the renderer, refresh it quarterly (or on any DOMPurify security advisory) by running `scripts/update-dompurify.ps1` (Windows) or `scripts/update-dompurify.sh` (POSIX), which downloads a pinned release, verifies SHA-256, and re-inlines between `<!-- BEGIN DOMPurify -->` / `<!-- END DOMPurify -->` sentinels in `renderer/index.html`.
+Work is planned and executed in session sets under `docs/session-sets/`, following `docs/ai-led-session-workflow.md`. Each session set includes orchestrator instruction files (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`). The inlined DOMPurify (currently version 3.4.5, SHA-256 `10d5177ae761d2095c7f5225e46803471a46e52a51b238299722791490911eb4`) is refreshed quarterly or on any DOMPurify security advisory by running `scripts/update-dompurify.ps1` (Windows) or `scripts/update-dompurify.sh` (POSIX), which downloads a pinned release, verifies its SHA-256, and re-inlines it between `<!-- BEGIN DOMPurify -->` / `<!-- END DOMPurify -->` sentinels in `renderer/index.html`. The maintenance scripts are the authority for the pinned DOMPurify version and SHA-256; if the README and scripts ever drift, the scripts govern.
 
 ## License
 

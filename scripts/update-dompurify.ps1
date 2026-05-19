@@ -46,8 +46,8 @@ $ErrorActionPreference = 'Stop'
 # below is intentionally a placeholder so an accidental run fails loud.
 # Session set 6 will pin both values when it first inlines DOMPurify.
 # ----------------------------------------------------------------------
-$DomPurifyVersion = '3.2.4'
-$ExpectedSha256   = 'PENDING-SET-6-PIN-BEFORE-FIRST-RUN'
+$DomPurifyVersion = '3.4.5'
+$ExpectedSha256   = '10d5177ae761d2095c7f5225e46803471a46e52a51b238299722791490911eb4'
 $DownloadUrl      = "https://github.com/cure53/DOMPurify/releases/download/$DomPurifyVersion/purify.min.js"
 $RendererPath     = (Join-Path $PSScriptRoot '..' 'renderer' 'index.html')
 

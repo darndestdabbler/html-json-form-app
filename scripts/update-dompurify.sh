@@ -31,8 +31,8 @@ set -euo pipefail
 # is intentionally a placeholder so an accidental run fails loud.
 # Session set 6 will pin both values when it first inlines DOMPurify.
 # ---------------------------------------------------------------------
-DOMPURIFY_VERSION='3.2.4'
-EXPECTED_SHA256='PENDING-SET-6-PIN-BEFORE-FIRST-RUN'
+DOMPURIFY_VERSION='3.4.5'
+EXPECTED_SHA256='10d5177ae761d2095c7f5225e46803471a46e52a51b238299722791490911eb4'
 DOWNLOAD_URL="https://github.com/cure53/DOMPurify/releases/download/${DOMPURIFY_VERSION}/purify.min.js"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

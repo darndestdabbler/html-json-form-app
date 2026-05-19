@@ -1,12 +1,13 @@
 {
   "schemaVersion": 2,
   "sessionSetName": "sanitized-html",
-  "currentSession": null,
+  "currentSession": 1,
   "totalSessions": 2,
-  "status": "not-started",
-  "lifecycleState": null,
-  "startedAt": null,
+  "completedSessions": [1],
+  "status": "in-progress",
+  "lifecycleState": "in-progress",
+  "startedAt": "2026-05-19T22:50:00Z",
   "completedAt": null,
-  "verificationVerdict": null,
-  "orchestrator": null
+  "verificationVerdict": "VERIFIED",
+  "orchestrator": "Claude (Opus 4.7)"
 }

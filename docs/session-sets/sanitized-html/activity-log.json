@@ -1,0 +1,130 @@
+{
+  "sessionSetName": "sanitized-html",
+  "createdDate": "2026-05-19T22:38:19.356351+00:00",
+  "totalSessions": 2,
+  "entries": [
+    {
+      "sessionNumber": 1,
+      "stepNumber": 1,
+      "stepKey": "session-1/proposal-reread",
+      "dateTime": "2026-05-19T22:54:28.901024+00:00",
+      "description": "Re-read rework-proposal.md \u00a75a; confirmed spec aligns with proposal authority",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 2,
+      "stepKey": "session-1/sha-pin",
+      "dateTime": "2026-05-19T22:54:28.901024+00:00",
+      "description": "Pinned DOMPurify 3.4.5 + SHA-256 10d5177ae761d2095c7f5225e46803471a46e52a51b238299722791490911eb4 in scripts/update-dompurify.{ps1,sh}",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 3,
+      "stepKey": "session-1/dompurify-inline-run",
+      "dateTime": "2026-05-19T22:54:28.901024+00:00",
+      "description": "Added BEGIN/END DOMPurify sentinels to renderer/index.html and ran update-dompurify.ps1 -DryRun:$false to inline 26 KB DOMPurify 3.4.5; SHA verified",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 4,
+      "stepKey": "session-1/readme-version-note",
+      "dateTime": "2026-05-19T22:54:28.902002+00:00",
+      "description": "Routed README contributor-section delta and applied; names version, SHA, refresh cadence; states scripts are the authority",
+      "status": "complete",
+      "routedApiCalls": [
+        {
+          "model": "gemini-flash",
+          "taskType": "summarization",
+          "inputTokens": 669,
+          "outputTokens": 267,
+          "costUsd": 0.00026055
+        }
+      ]
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 5,
+      "stepKey": "session-1/sanitize-and-append",
+      "dateTime": "2026-05-19T22:54:28.902002+00:00",
+      "description": "Implemented sanitizeAndAppend(targetEl, htmlString) in renderer/index.html using DOMPurify.sanitize({RETURN_DOM_FRAGMENT: true}) + appendChild; returns DOMPurify removed array",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 6,
+      "stepKey": "session-1/sanitizer-allowed-const",
+      "dateTime": "2026-05-19T22:54:28.902002+00:00",
+      "description": "Defined frozen SANITIZER_ALLOWED constant (23 tags, 6 attrs) per \u00a75a baseline; ALLOWED_TAGS/ALLOWED_ATTR consumed by sanitizeAndAppend",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 7,
+      "stepKey": "session-1/dev-log",
+      "dateTime": "2026-05-19T22:54:28.903002+00:00",
+      "description": "Dev-time removal log opt-in via ?dev=1 URL param; setDevLogEnabled() test toggle; off by default; emits console.warn with summarized removals only when enabled",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 8,
+      "stepKey": "session-1/unit-tests",
+      "dateTime": "2026-05-19T22:54:28.903002+00:00",
+      "description": "Routed test-generation draft (gemini-pro), reviewed and integrated into tests/sanitized-html.spec.js after fixing DOMPurify-removed serialization and locator issues",
+      "status": "complete",
+      "routedApiCalls": [
+        {
+          "model": "gemini-pro",
+          "taskType": "test-generation",
+          "inputTokens": 1300,
+          "outputTokens": 1854,
+          "costUsd": 0.020165000000000002
+        }
+      ]
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 9,
+      "stepKey": "session-1/playwright-structural",
+      "dateTime": "2026-05-19T22:54:28.903002+00:00",
+      "description": "Added two structural-assertion tests covering realistic questionHtml rendering and malicious payload neutralization; window.__sanitizedHtml hook used as harness",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 10,
+      "stepKey": "session-1/playwright",
+      "dateTime": "2026-05-19T22:54:28.904003+00:00",
+      "description": "Full Playwright suite green: 106 tests passed including 12 new sanitized-html tests",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 11,
+      "stepKey": "session-1/verification",
+      "dateTime": "2026-05-19T22:54:28.904003+00:00",
+      "description": "Cross-provider session-verification routed to opus; VERIFIED on round 1; no issues found; review saved to session-reviews/session-001.md",
+      "status": "complete",
+      "routedApiCalls": [
+        {
+          "model": "opus",
+          "taskType": "session-verification",
+          "inputTokens": 23892,
+          "outputTokens": 2925,
+          "costUsd": 0.577755
+        }
+      ]
+    }
+  ]
+}
