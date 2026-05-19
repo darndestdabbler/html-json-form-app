@@ -735,6 +735,116 @@
             font-size: 0.92rem;
         }
 
+        .prefill-issues {
+            display: grid;
+            gap: 14px;
+            padding: 18px 22px;
+            border: 1px solid rgba(185, 28, 28, 0.35);
+            border-radius: var(--radius-lg);
+            background: rgba(185, 28, 28, 0.06);
+        }
+
+        .prefill-issues-head {
+            display: grid;
+            gap: 4px;
+        }
+
+        .prefill-issues-title {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #7f1d1d;
+        }
+
+        .prefill-issues-count {
+            margin: 0;
+            color: var(--muted);
+            font-size: 0.95rem;
+        }
+
+        .prefill-issues-groups {
+            display: grid;
+            gap: 14px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .prefill-issues-group {
+            display: grid;
+            gap: 6px;
+        }
+
+        .prefill-issues-group-title {
+            margin: 0;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text);
+            letter-spacing: 0.01em;
+        }
+
+        .prefill-issues-list {
+            display: grid;
+            gap: 6px;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .prefill-issues-item {
+            margin: 0;
+            padding: 0;
+        }
+
+        .prefill-issues-button {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 4px 12px;
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid rgba(185, 28, 28, 0.35);
+            border-radius: var(--radius-md, 8px);
+            background: #ffffff;
+            color: #7f1d1d;
+            font: inherit;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .prefill-issues-button:hover {
+            background: rgba(185, 28, 28, 0.06);
+        }
+
+        .prefill-issues-button:focus-visible {
+            outline: 2px solid #b91c1c;
+            outline-offset: 2px;
+        }
+
+        .prefill-issues-label {
+            grid-column: 1 / 2;
+            font-weight: 700;
+        }
+
+        .prefill-issues-required {
+            grid-column: 2 / 3;
+            align-self: start;
+            padding: 1px 8px;
+            border-radius: 999px;
+            background: #b91c1c;
+            color: #ffffff;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        .prefill-issues-message {
+            grid-column: 1 / -1;
+            color: var(--muted);
+            font-size: 0.88rem;
+            font-weight: 400;
+        }
+
         .field-error {
             margin: 0;
             color: #b91c1c;
@@ -784,6 +894,7 @@
             .mobile-jump,
             .action-row,
             .validation-summary,
+            .prefill-issues,
             .empty-state,
             .canvas-form-meta,
             .unsupported-note {
@@ -953,6 +1064,14 @@
                 <button id="empty-open-button" class="button" type="button">Choose a Form File</button>
             </section>
 
+            <section id="prefill-issues" class="prefill-issues" aria-live="polite" aria-labelledby="prefill-issues-title" hidden>
+                <header class="prefill-issues-head">
+                    <h2 id="prefill-issues-title" class="prefill-issues-title">Pre-fill issues</h2>
+                    <p id="prefill-issues-count" class="prefill-issues-count"></p>
+                </header>
+                <ol id="prefill-issues-groups" class="prefill-issues-groups"></ol>
+            </section>
+
             <section id="form-sections" class="form-sections" hidden></section>
 
             <section id="validation-summary" class="validation-summary is-clean" role="status" aria-live="polite" hidden>
@@ -1036,6 +1155,9 @@
         const validationSummary = document.getElementById("validation-summary");
         const validationSummaryHeadline = document.getElementById("validation-summary-headline");
         const validationSummaryDetail = document.getElementById("validation-summary-detail");
+        const prefillIssues = document.getElementById("prefill-issues");
+        const prefillIssuesCount = document.getElementById("prefill-issues-count");
+        const prefillIssuesGroups = document.getElementById("prefill-issues-groups");
         const topbarEl = document.getElementById("topbar");
         const appNameEl = document.getElementById("app-name-heading");
         const brandLogoEl = document.getElementById("brand-logo");
@@ -2705,6 +2827,27 @@
                 }
             }
 
+            const notInError = evaluateNotIn(value, validation.notIn, validation.notInMessage);
+            if (notInError) {
+                return notInError;
+            }
+
+            if (Array.isArray(validation.oneOfFields) && validation.oneOfFields.length > 0) {
+                const otherValues = validation.oneOfFields.map((otherFieldId) => resolveReferencedValue(entry, otherFieldId));
+                const oneOfError = evaluateOneOfFields(value, otherValues, validation.oneOfFieldsMessage);
+                if (oneOfError) {
+                    return oneOfError;
+                }
+            }
+
+            if (typeof validation.crossFieldEquals === "string" && validation.crossFieldEquals.length > 0) {
+                const otherValue = resolveReferencedValue(entry, validation.crossFieldEquals);
+                const crossError = evaluateCrossFieldEquals(value, otherValue, validation.crossFieldEqualsMessage);
+                if (crossError) {
+                    return crossError;
+                }
+            }
+
             if (validation.customRule) {
                 const message = evaluateCustomRule(entry, validation.customRule, validation.customRuleMessage);
                 if (message) {
@@ -2763,6 +2906,70 @@
             return trimmed;
         }
 
+        function valuesAreEqualForValidation(left, right) {
+            if (Array.isArray(left) || Array.isArray(right)) {
+                return false;
+            }
+            if (left === null || left === undefined || right === null || right === undefined) {
+                return false;
+            }
+            return String(left) === String(right);
+        }
+
+        function evaluateNotIn(value, list, message) {
+            if (!Array.isArray(list) || list.length === 0) {
+                return null;
+            }
+            if (value === null || value === undefined || value === "") {
+                return null;
+            }
+            if (list.some((forbidden) => valuesAreEqualForValidation(value, forbidden))) {
+                return message || "This value is not allowed.";
+            }
+            return null;
+        }
+
+        function evaluateOneOfFields(value, otherValues, message) {
+            if (!Array.isArray(otherValues) || otherValues.length === 0) {
+                return null;
+            }
+            if (value === null || value === undefined || value === "") {
+                return null;
+            }
+            const anyMatch = otherValues.some((otherValue) => {
+                if (otherValue === undefined || otherValue === null || otherValue === "") {
+                    return false;
+                }
+                return valuesAreEqualForValidation(value, otherValue);
+            });
+            if (anyMatch) {
+                return null;
+            }
+            return message || "Value must match one of the related fields.";
+        }
+
+        function evaluateCrossFieldEquals(value, otherValue, message) {
+            if (value === null || value === undefined || value === "") {
+                return null;
+            }
+            if (otherValue === undefined || otherValue === null || otherValue === "") {
+                return null;
+            }
+            if (valuesAreEqualForValidation(value, otherValue)) {
+                return null;
+            }
+            return message || "Value must match the related field.";
+        }
+
+        if (typeof window !== "undefined") {
+            window.__validationOperators = {
+                valuesAreEqualForValidation,
+                evaluateNotIn,
+                evaluateOneOfFields,
+                evaluateCrossFieldEquals
+            };
+        }
+
         function compareCustomRuleValues(left, right, operator) {
             const leftNum = Number(left);
             const rightNum = Number(right);
@@ -2814,6 +3021,7 @@
         function updateValidationSummary() {
             if (!state.formData) {
                 validationSummary.hidden = true;
+                updatePrefillIssuesPanel();
                 return;
             }
 
@@ -2841,6 +3049,166 @@
 
             const canSubmit = !hasErrors && !hasMissing;
             footerSubmitButton.disabled = !canSubmit;
+
+            updatePrefillIssuesPanel();
+        }
+
+        function updatePrefillIssuesPanel() {
+            if (!state.formData) {
+                prefillIssues.hidden = true;
+                prefillIssuesGroups.replaceChildren();
+                return;
+            }
+
+            const groups = collectPrefillIssueGroups();
+            const totalIssues = groups.reduce((acc, group) => acc + group.issues.length, 0);
+
+            if (totalIssues === 0) {
+                prefillIssues.hidden = true;
+                prefillIssuesGroups.replaceChildren();
+                return;
+            }
+
+            const requiredCount = groups.reduce(
+                (acc, group) => acc + group.issues.filter((issue) => issue.isRequired).length,
+                0
+            );
+
+            prefillIssues.hidden = false;
+            prefillIssuesCount.textContent = buildPrefillCountLine(totalIssues, requiredCount);
+            prefillIssuesGroups.replaceChildren();
+
+            for (const group of groups) {
+                prefillIssuesGroups.appendChild(renderPrefillGroup(group));
+            }
+        }
+
+        function collectPrefillIssueGroups() {
+            const groupsBySection = new Map();
+            const sectionOrder = [];
+
+            for (const entry of state.registryEntries) {
+                if (entry.isConditionallyHidden) continue;
+                if (entry.field.fieldType === "label") continue;
+
+                const hasError = state.validationErrors.has(entry.entryKey);
+                const isRequiredMissing = entry.field.required && isValueEmpty(entry.field.fieldType, entry.valueRef.read());
+
+                if (!hasError && !isRequiredMissing) continue;
+
+                const message = hasError
+                    ? state.validationErrors.get(entry.entryKey)
+                    : "This field is required.";
+
+                const sectionKey = entry.sectionId || "_top";
+                if (!groupsBySection.has(sectionKey)) {
+                    const sectionObj = state.formData.sections
+                        ? state.formData.sections.find((section) => section.sectionId === entry.sectionId)
+                        : null;
+                    const sectionTitle = (sectionObj && sectionObj.sectionTitle) || "Untitled Section";
+                    groupsBySection.set(sectionKey, {
+                        sectionId: entry.sectionId || "",
+                        sectionTitle,
+                        issues: []
+                    });
+                    sectionOrder.push(sectionKey);
+                }
+
+                groupsBySection.get(sectionKey).issues.push({
+                    entry,
+                    entryKey: entry.entryKey,
+                    label: entry.field.fieldLabel || entry.field.fieldId || "Field",
+                    isRequired: Boolean(entry.field.required),
+                    rowIndex: entry.rowIndex,
+                    message
+                });
+            }
+
+            return sectionOrder.map((key) => groupsBySection.get(key));
+        }
+
+        function buildPrefillCountLine(totalIssues, requiredCount) {
+            const fieldsWord = totalIssues === 1 ? "field needs" : "fields need";
+            if (requiredCount > 0) {
+                return `${totalIssues} ${fieldsWord} review, ${requiredCount} of which ${requiredCount === 1 ? "is" : "are"} required.`;
+            }
+            return `${totalIssues} ${fieldsWord} review.`;
+        }
+
+        function renderPrefillGroup(group) {
+            const item = document.createElement("li");
+            item.className = "prefill-issues-group";
+
+            const title = document.createElement("h3");
+            title.className = "prefill-issues-group-title";
+            title.textContent = group.sectionTitle;
+            item.appendChild(title);
+
+            const list = document.createElement("ul");
+            list.className = "prefill-issues-list";
+
+            for (const issue of group.issues) {
+                list.appendChild(renderPrefillIssue(issue));
+            }
+
+            item.appendChild(list);
+            return item;
+        }
+
+        function renderPrefillIssue(issue) {
+            const item = document.createElement("li");
+            item.className = "prefill-issues-item";
+
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "prefill-issues-button";
+            button.dataset.entryKey = issue.entryKey;
+
+            const labelSpan = document.createElement("span");
+            labelSpan.className = "prefill-issues-label";
+            const rowSuffix = issue.rowIndex === null || issue.rowIndex === undefined
+                ? ""
+                : ` (row ${issue.rowIndex + 1})`;
+            labelSpan.textContent = `${issue.label}${rowSuffix}`;
+            button.appendChild(labelSpan);
+
+            if (issue.isRequired) {
+                const requiredTag = document.createElement("span");
+                requiredTag.className = "prefill-issues-required";
+                requiredTag.textContent = "Required";
+                button.appendChild(requiredTag);
+            }
+
+            const messageSpan = document.createElement("span");
+            messageSpan.className = "prefill-issues-message";
+            messageSpan.textContent = issue.message;
+            button.appendChild(messageSpan);
+
+            button.addEventListener("click", () => focusPrefillIssue(issue));
+
+            item.appendChild(button);
+            return item;
+        }
+
+        function focusPrefillIssue(issue) {
+            const entry = issue.entry;
+            if (!entry) {
+                return;
+            }
+
+            state.fieldsBlurred.add(entry.entryKey);
+
+            if (entry.context && entry.context.tabId) {
+                activateTab(entry.context.section.sectionId, entry.context.tabId, false);
+            }
+
+            updateFieldErrorDisplay(entry, state.validationErrors.get(entry.entryKey) || (entry.field.required && isValueEmpty(entry.field.fieldType, entry.valueRef.read()) ? "This field is required." : null));
+
+            if (entry.focusElement) {
+                focusElementAfterScroll(entry.focusElement);
+            } else if (entry.wrapper) {
+                entry.wrapper.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
         }
 
         function focusFirstValidationProblem() {

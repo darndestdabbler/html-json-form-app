@@ -56,8 +56,49 @@ logic and any external producer stay consistent.
 
 - `options[]`: `{ "value": "...", "label": "..." }`
 - `navigation.groups[]`: named jump targets with `groupId`, `groupLabel`, and a `target` object containing `sectionId`, `fieldId`, and optional `tabId`
-- `validation`: supports length, regex, numeric/date range, input-mask, `customRule` / `customRuleMessage` (single rule), and `customRules` (array of `{ "rule", "message" }` pairs for multiple rules on one field — used for repeating-row range checks where each row field is validated against top-level fields in other sections)
+- `validation`: supports length, regex, numeric/date range, input-mask, `customRule` / `customRuleMessage` (single rule), `customRules` (array of `{ "rule", "message" }` pairs for multiple rules on one field — used for repeating-row range checks where each row field is validated against top-level fields in other sections), and the prefilled-form operators `notIn`, `oneOfFields`, and `crossFieldEquals` described below
 - `visibleWhen`: supports `equals`, `notEquals`, `in`, `notEmpty`, and `empty`
+
+## Prefilled-form validation operators
+
+Forms arriving prefilled by an AI engine commonly violate three constraints
+that the renderer needs to surface immediately. These operators live alongside
+the existing `validation` keys and are surfaced through the pre-fill issues
+panel on every form load.
+
+| Operator | Shape | Fails when | Default message | Optional override |
+| --- | --- | --- | --- | --- |
+| `notIn` | array of literals (string, number, or boolean) | the field's value matches any element of the list (string-comparison) | `"This value is not allowed."` | `notInMessage` |
+| `oneOfFields` | array of sibling `fieldId` strings | the field's value does not match the current value of at least one named sibling field | `"Value must match one of the related fields."` | `oneOfFieldsMessage` |
+| `crossFieldEquals` | a single sibling `fieldId` string | the field's value does not equal the current value of the named sibling field | `"Value must match the related field."` | `crossFieldEqualsMessage` |
+
+Examples:
+
+```jsonc
+// notIn — reject placeholder values an AI engine might emit
+"validation": {
+  "notIn": ["unknown", "tbd", "n/a"],
+  "notInMessage": "Replace placeholder text with a real value."
+}
+
+// oneOfFields — the chosen approver must be one of the listed managers
+"validation": {
+  "oneOfFields": ["primary-manager", "backup-manager"],
+  "oneOfFieldsMessage": "Approver must be one of the named managers."
+}
+
+// crossFieldEquals — a confirmation field must match the original
+"validation": {
+  "crossFieldEquals": "primary-email",
+  "crossFieldEqualsMessage": "Confirmation email must match the address entered above."
+}
+```
+
+Comparison is string-based after coercion (`String(left) === String(right)`),
+matching the existing `customRule` equality semantics. Empty values on either
+side are treated as "no comparison" and the rule passes. The renderer
+revalidates every field on every input change, so cross-field constraints
+clear automatically the moment the referenced field is corrected.
 
 ## Branding
 

@@ -1,12 +1,12 @@
 {
   "schemaVersion": 2,
   "sessionSetName": "batch-validation",
-  "currentSession": null,
+  "currentSession": 1,
   "totalSessions": 3,
-  "status": "not-started",
+  "status": "in-progress",
   "lifecycleState": null,
-  "startedAt": null,
+  "startedAt": "2026-05-18T20:30:00Z",
   "completedAt": null,
-  "verificationVerdict": null,
-  "orchestrator": null
+  "verificationVerdict": "VERIFIED",
+  "orchestrator": "Claude (Opus 4.7)"
 }

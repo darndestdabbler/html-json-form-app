@@ -324,6 +324,41 @@
               }
             }
           }
+        },
+        "notIn": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "anyOf": [
+              { "type": "string" },
+              { "type": "number" },
+              { "type": "boolean" }
+            ]
+          }
+        },
+        "notInMessage": {
+          "type": "string",
+          "minLength": 1
+        },
+        "oneOfFields": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "oneOfFieldsMessage": {
+          "type": "string",
+          "minLength": 1
+        },
+        "crossFieldEquals": {
+          "type": "string",
+          "minLength": 1
+        },
+        "crossFieldEqualsMessage": {
+          "type": "string",
+          "minLength": 1
         }
       },
       "dependentRequired": {
