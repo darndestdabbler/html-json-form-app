@@ -20,6 +20,10 @@ const TEST_IDS = {
   panelLoadSurface: 'batch-validation:prefill-panel-load-surface',
   panelClickFocus: 'batch-validation:prefill-panel-click-focus',
   panelHiddenOnClean: 'batch-validation:prefill-panel-hidden-on-clean',
+  topbarBadgeSurface: 'batch-validation:prefill-topbar-badge-surface',
+  topbarBadgeClickFocus: 'batch-validation:prefill-topbar-badge-click-focus',
+  submittedRegression: 'batch-validation:submitted-form-empty-prefill-panel',
+  summarySubmittedState: 'batch-validation:summary-submitted-state',
   reviewInitial: 'batch-validation:review-initial-load-surface',
   reviewPerFieldAccept: 'batch-validation:review-per-field-accept',
   reviewEditClears: 'batch-validation:review-edit-clears-flag',
@@ -245,6 +249,36 @@ test.describe('Pre-fill issues panel — load-time surface', () => {
 
     await expect(page.locator('#file-name')).toHaveText('simple-contact.form.json');
     await expect(page.locator('#prefill-issues')).toBeHidden();
+    await expect(page.locator('#prefill-issues-badge')).toBeHidden();
+  });
+
+  test('Broken prefill surfaces the persistent topbar badge with the issue count', async ({ page }) => {
+    test.info().annotations.push({ type: 'test-id', description: TEST_IDS.topbarBadgeSurface });
+
+    await openFormWithFallback(page, BROKEN_SAMPLE_SOURCE_PATH);
+
+    const badge = page.locator('#prefill-issues-badge');
+    await expect(badge).toBeVisible();
+    await expect(page.locator('#prefill-issues-badge-count'))
+      .toHaveText('4 pre-fill issues (2 required)');
+    await expect(badge).toHaveAttribute('aria-controls', 'prefill-issues');
+    await expect(badge).toHaveAttribute(
+      'aria-label',
+      'Jump to pre-fill issues: 4 issues (2 required).'
+    );
+  });
+
+  test('Clicking the topbar pre-fill badge focuses the first issue button in the panel', async ({ page }) => {
+    test.info().annotations.push({ type: 'test-id', description: TEST_IDS.topbarBadgeClickFocus });
+
+    await openFormWithFallback(page, BROKEN_SAMPLE_SOURCE_PATH);
+
+    const badge = page.locator('#prefill-issues-badge');
+    await expect(badge).toBeVisible();
+    await badge.click();
+
+    const firstIssueButton = page.locator('#prefill-issues .prefill-issues-button').first();
+    await expect(firstIssueButton).toBeFocused();
   });
 });
 
@@ -598,5 +632,90 @@ test.describe('purgeRequiresHumanReviewFlags pure function', () => {
 
     expect(equal).toBe(true);
     expect(sameReference).toBe(false);
+  });
+});
+
+test.describe('Submitted-form regression guard', () => {
+  test.beforeEach(async ({ page }) => {
+    const consoleErrors = [];
+    consoleErrorsByPage.set(page, consoleErrors);
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') {
+        consoleErrors.push(msg.text());
+      }
+    });
+
+    await page.addInitScript(() => {
+      delete window.showOpenFilePicker;
+      delete window.showSaveFilePicker;
+      window.confirm = () => true;
+    });
+
+    await page.goto('/index.html');
+  });
+
+  test.afterEach(async ({ page }) => {
+    const consoleErrors = consoleErrorsByPage.get(page) || [];
+    expect(consoleErrors, consoleErrors.join('\n')).toEqual([]);
+  });
+
+  test('Re-loading a freshly-submitted form whose prefill carried requiresHumanReview flags shows an empty pre-fill issues panel', async ({ page }, testInfo) => {
+    test.info().annotations.push({ type: 'test-id', description: TEST_IDS.submittedRegression });
+
+    const fixturePath = await writeFixture(testInfo, 'ai-prefilled.form.json', buildAiPrefilledFixture());
+    await openFormWithFallback(page, fixturePath);
+
+    await expect(page.locator('#review-badge')).toBeVisible();
+
+    await page.locator('#confirm-all-button').click();
+    await expect(page.locator('#review-badge')).toBeHidden();
+    await expect(page.locator('#footer-submit-button')).toBeEnabled();
+
+    const downloadPromise = page.waitForEvent('download');
+    await page.locator('#footer-submit-button').click();
+    const download = await downloadPromise;
+    const submittedPath = testInfo.outputPath('submitted-' + download.suggestedFilename());
+    await download.saveAs(submittedPath);
+
+    const submittedText = await fs.readFile(submittedPath, 'utf8');
+    expect(submittedText).not.toContain('"requiresHumanReview"');
+    const submittedJson = JSON.parse(submittedText);
+    expect(submittedJson.status).toBe('submitted');
+
+    await page.goto('/index.html');
+    await openFormWithFallback(page, submittedPath);
+
+    await expect(page.locator('#file-name')).toContainText('ai-prefilled');
+    await expect(page.locator('#prefill-issues')).toBeHidden();
+    await expect(page.locator('#prefill-issues-groups')).toBeEmpty();
+    await expect(page.locator('#prefill-issues-badge')).toBeHidden();
+    await expect(page.locator('#review-badge')).toBeHidden();
+    await expect(page.locator('.field.is-ai-suggested')).toHaveCount(0);
+    await expect(page.locator('.field-review')).toHaveCount(0);
+    await expect(page.locator('#status-pill')).toHaveAttribute('data-status', 'submitted');
+  });
+
+  test('Validation summary adopts the submitted state when a clean submitted form re-opens', async ({ page }, testInfo) => {
+    test.info().annotations.push({ type: 'test-id', description: TEST_IDS.summarySubmittedState });
+
+    const fixturePath = await writeFixture(testInfo, 'ai-prefilled.form.json', buildAiPrefilledFixture());
+    await openFormWithFallback(page, fixturePath);
+
+    await page.locator('#confirm-all-button').click();
+    const downloadPromise = page.waitForEvent('download');
+    await page.locator('#footer-submit-button').click();
+    const download = await downloadPromise;
+    const submittedPath = testInfo.outputPath('submitted-' + download.suggestedFilename());
+    await download.saveAs(submittedPath);
+
+    await page.goto('/index.html');
+    await openFormWithFallback(page, submittedPath);
+
+    const summary = page.locator('#validation-summary');
+    await expect(summary).toBeVisible();
+    await expect(summary).toHaveClass(/is-submitted/);
+    await expect(summary).not.toHaveClass(/is-clean/);
+    await expect(summary).not.toHaveClass(/has-errors/);
+    await expect(page.locator('#validation-summary-headline')).toHaveText('Form submitted.');
   });
 });

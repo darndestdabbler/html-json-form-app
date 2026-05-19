@@ -723,6 +723,11 @@
             background: rgba(185, 28, 28, 0.08);
         }
 
+        .validation-summary.is-submitted {
+            border-color: rgba(37, 99, 235, 0.35);
+            background: rgba(37, 99, 235, 0.08);
+        }
+
         .validation-summary .summary-headline {
             margin: 0;
             font-weight: 700;
@@ -843,6 +848,32 @@
             color: var(--muted);
             font-size: 0.88rem;
             font-weight: 400;
+        }
+
+        .prefill-issues-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            min-height: 32px;
+            padding: 0 14px;
+            border: 1px solid rgba(185, 28, 28, 0.4);
+            border-radius: 999px;
+            background: rgba(185, 28, 28, 0.1);
+            color: #7f1d1d;
+            font: inherit;
+            font-size: 0.9rem;
+            font-weight: 700;
+            line-height: 1.2;
+            cursor: pointer;
+        }
+
+        .prefill-issues-badge:hover:enabled {
+            background: rgba(185, 28, 28, 0.18);
+        }
+
+        .prefill-issues-badge:focus-visible {
+            outline: 3px solid rgba(185, 28, 28, 0.4);
+            outline-offset: 2px;
         }
 
         .review-badge {
@@ -1119,6 +1150,14 @@
         <img id="brand-logo" class="brand-logo" src="" alt="" hidden>
         <h1 id="app-name-heading" class="app-name">Form Workspace</h1>
         <div class="topbar-controls">
+            <button id="prefill-issues-badge"
+                    class="prefill-issues-badge"
+                    type="button"
+                    aria-live="polite"
+                    aria-controls="prefill-issues"
+                    hidden>
+                <span id="prefill-issues-badge-count" class="prefill-issues-badge-count"></span>
+            </button>
             <div id="review-badge" class="review-badge" role="status" aria-live="polite" hidden>
                 <span id="review-badge-count" class="review-badge-count"></span>
                 <button id="confirm-all-button" class="review-badge-button" type="button">Confirm all reviewed</button>
@@ -1264,6 +1303,8 @@
         const prefillIssues = document.getElementById("prefill-issues");
         const prefillIssuesCount = document.getElementById("prefill-issues-count");
         const prefillIssuesGroups = document.getElementById("prefill-issues-groups");
+        const prefillIssuesBadge = document.getElementById("prefill-issues-badge");
+        const prefillIssuesBadgeCount = document.getElementById("prefill-issues-badge-count");
         const reviewBadge = document.getElementById("review-badge");
         const reviewBadgeCount = document.getElementById("review-badge-count");
         const confirmAllButton = document.getElementById("confirm-all-button");
@@ -1279,6 +1320,7 @@
         footerSaveButton.addEventListener("click", () => saveForm(false));
         footerSubmitButton.addEventListener("click", () => saveForm(true));
         confirmAllButton.addEventListener("click", confirmAllReviewed);
+        prefillIssuesBadge.addEventListener("click", focusPrefillIssuesPanel);
         formSections.addEventListener("input", handleFieldEditForReviewFlag);
         formSections.addEventListener("change", handleFieldEditForReviewFlag);
         fallbackFileInput.addEventListener("change", handleFallbackFileOpen);
@@ -3402,6 +3444,7 @@
         function updateValidationSummary() {
             if (!state.formData) {
                 validationSummary.hidden = true;
+                validationSummary.classList.remove("is-clean", "has-errors", "is-submitted");
                 updatePrefillIssuesPanel();
                 updateReviewBadge();
                 return;
@@ -3414,9 +3457,12 @@
             const hasErrors = errorCount > 0;
             const hasMissing = remaining > 0;
             const hasAiSuggested = aiSuggestedCount > 0;
+            const canSubmit = !hasErrors && !hasMissing && !hasAiSuggested;
+            const isSubmitted = state.formData.status === "submitted";
 
             validationSummary.classList.toggle("has-errors", hasErrors || hasAiSuggested);
-            validationSummary.classList.toggle("is-clean", !hasErrors && !hasMissing && !hasAiSuggested);
+            validationSummary.classList.toggle("is-clean", canSubmit && !isSubmitted);
+            validationSummary.classList.toggle("is-submitted", canSubmit && isSubmitted);
 
             const aiSuggestedClause = hasAiSuggested
                 ? ` ${aiSuggestedCount} AI-suggested field${aiSuggestedCount === 1 ? "" : "s"} still need${aiSuggestedCount === 1 ? "s" : ""} review.`
@@ -3433,12 +3479,14 @@
             } else if (hasAiSuggested) {
                 validationSummaryHeadline.textContent = `${aiSuggestedCount} AI-suggested field${aiSuggestedCount === 1 ? "" : "s"} still need${aiSuggestedCount === 1 ? "s" : ""} review.`;
                 validationSummaryDetail.textContent = "Save draft anytime. Confirm or edit each AI-suggested value before marking submitted.";
+            } else if (isSubmitted) {
+                validationSummaryHeadline.textContent = "Form submitted.";
+                validationSummaryDetail.textContent = "No validation issues remain. Save again if you need to write an updated copy.";
             } else {
                 validationSummaryHeadline.textContent = "All required fields complete.";
                 validationSummaryDetail.textContent = "No validation errors detected.";
             }
 
-            const canSubmit = !hasErrors && !hasMissing && !hasAiSuggested;
             footerSubmitButton.disabled = !canSubmit;
 
             updatePrefillIssuesPanel();
@@ -3449,6 +3497,7 @@
             if (!state.formData) {
                 prefillIssues.hidden = true;
                 prefillIssuesGroups.replaceChildren();
+                updatePrefillIssuesBadge(0, 0);
                 return;
             }
 
@@ -3458,6 +3507,7 @@
             if (totalIssues === 0) {
                 prefillIssues.hidden = true;
                 prefillIssuesGroups.replaceChildren();
+                updatePrefillIssuesBadge(0, 0);
                 return;
             }
 
@@ -3473,6 +3523,43 @@
             for (const group of groups) {
                 prefillIssuesGroups.appendChild(renderPrefillGroup(group));
             }
+
+            updatePrefillIssuesBadge(totalIssues, requiredCount);
+        }
+
+        function updatePrefillIssuesBadge(totalIssues, requiredCount) {
+            if (!prefillIssuesBadge || !prefillIssuesBadgeCount) {
+                return;
+            }
+            if (!totalIssues) {
+                prefillIssuesBadge.hidden = true;
+                prefillIssuesBadgeCount.textContent = "";
+                prefillIssuesBadge.removeAttribute("aria-label");
+                return;
+            }
+            prefillIssuesBadge.hidden = false;
+            const noun = totalIssues === 1 ? "issue" : "issues";
+            const requiredSuffix = requiredCount > 0
+                ? ` (${requiredCount} required)`
+                : "";
+            prefillIssuesBadgeCount.textContent = `${totalIssues} pre-fill ${noun}${requiredSuffix}`;
+            prefillIssuesBadge.setAttribute(
+                "aria-label",
+                `Jump to pre-fill issues: ${totalIssues} ${noun}${requiredSuffix}.`
+            );
+        }
+
+        function focusPrefillIssuesPanel() {
+            if (!prefillIssues || prefillIssues.hidden) {
+                return;
+            }
+            const firstIssueButton = prefillIssues.querySelector(".prefill-issues-button");
+            if (firstIssueButton) {
+                firstIssueButton.scrollIntoView({ behavior: "smooth", block: "center" });
+                firstIssueButton.focus({ preventScroll: true });
+                return;
+            }
+            prefillIssues.scrollIntoView({ behavior: "smooth", block: "start" });
         }
 
         function collectPrefillIssueGroups() {

@@ -259,6 +259,112 @@
           "costUsd": 0.027840000000000004
         }
       ]
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 9,
+      "stepKey": "session-2/commit-push-notify",
+      "dateTime": "2026-05-19T05:00:50.196459+00:00",
+      "description": "Committed (a34cce5) and pushed Session 2 to master. Next: send Pushover session-complete notification.",
+      "status": "in-progress",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 9,
+      "stepKey": "session-2/commit-push-notify",
+      "dateTime": "2026-05-19T05:00:50.423847+00:00",
+      "description": "Committed and pushed Session 2 (commit a34cce5). Pushover session-complete notification delivered.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 1,
+      "stepKey": "session-3/proposal-reread",
+      "dateTime": "2026-05-19T05:08:30.029868+00:00",
+      "description": "Re-read docs/planning/rework-proposal.md \u00a75b. Confirmed batch-validation Set scope is fully covered by sessions 1-2 (panel + operators + requiresHumanReview lifecycle + purge-on-submit). Session 3 narrow scope: UI polish (persistent topbar issues badge + .is-submitted summary state), regression guard test, set close.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 2,
+      "stepKey": "session-3/summary-polish",
+      "dateTime": "2026-05-19T05:08:30.030868+00:00",
+      "description": "Validation summary UI polish in renderer/index.html: (a) new persistent #prefill-issues-badge button in topbar with red palette and aria-controls=prefill-issues; click scrolls to and focuses the first issue button via focusPrefillIssuesPanel(). (b) updatePrefillIssuesBadge(totalIssues, requiredCount) wired into updatePrefillIssuesPanel(); badge text reads 'N pre-fill issues (R required)' or 'N pre-fill issues'. (c) New .validation-summary.is-submitted variant (blue token matching status-pill submitted dot). (d) updateValidationSummary() now toggles is-clean/has-errors/is-submitted mutually exclusively and writes a 'Form submitted.' headline when status==='submitted' and clean. Empty form clears all three state classes.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 3,
+      "stepKey": "session-3/regression-spec",
+      "dateTime": "2026-05-19T05:08:30.030868+00:00",
+      "description": "Added 'Submitted-form regression guard' describe in tests/batch-validation.spec.js with two tests: (a) submittedRegression - round-trips the AI-prefilled fixture through confirm-all + submit, downloads the JSON, re-opens it, and asserts #prefill-issues hidden, #prefill-issues-badge hidden, #review-badge hidden, no .field.is-ai-suggested, no .field-review, status-pill[data-status='submitted']. (b) summarySubmittedState - same round-trip but asserts #validation-summary has the .is-submitted class (not .is-clean / .has-errors) and headline 'Form submitted.' Two new TEST_IDs added.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 4,
+      "stepKey": "session-3/broken-sample",
+      "dateTime": "2026-05-19T05:08:30.031867+00:00",
+      "description": "Confirmed renderer/samples/broken-prefill.form.json is already in place from session 1. No further changes needed.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 5,
+      "stepKey": "session-3/json-prevalidate",
+      "dateTime": "2026-05-19T05:08:30.033867+00:00",
+      "description": "Per the Verifier Truncation convention, pre-validated artifacts the verifier may inspect: renderer/samples/broken-prefill.form.json (3447 bytes, parsed OK, 2 sections) and schemas/form-schema.json (25172 bytes, parsed OK). Verifier prompt will only include diff-relevant excerpts, but orchestrator-side structural check still performed to avoid a truncated-file blind spot.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 6,
+      "stepKey": "session-3/playwright",
+      "dateTime": "2026-05-19T05:08:30.033867+00:00",
+      "description": "npx playwright test: 28/28 passed across 5 spec files (smoke, navigation, simple-contact, open-and-save, batch-validation). Added 4 new tests in batch-validation.spec.js (2 topbar badge surface/click tests + 2 submitted-form regression tests). No regressions across earlier suites.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 7,
+      "stepKey": "session-3/verification",
+      "dateTime": "2026-05-19T05:12:26.417194+00:00",
+      "description": "Cross-provider session verification via route(task_type='session-verification', complexity_hint=70). Initial pick was gemini-pro; the router escalated to opus mid-call (response shape signaled insufficiency). Final verifier: opus. Verdict: VERIFIED with no issues across all six verification criteria. Raw review saved to session-reviews/session-003.md.",
+      "status": "complete",
+      "routedApiCalls": [
+        {
+          "model": "opus",
+          "taskType": "session-verification",
+          "inputTokens": 7676,
+          "outputTokens": 3648,
+          "costUsd": 0.38874
+        }
+      ]
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 8,
+      "stepKey": "session-3/change-log",
+      "dateTime": "2026-05-19T05:13:16.451039+00:00",
+      "description": "Generated docs/session-sets/batch-validation/change-log.md via route(task_type='summarization', max_tier=1) (per the 'Route narrative prose with max_tier=1' convention to avoid the gemini-pro thinking_budget=0 400 rejection). Model: gemini-flash. Change log covers all three sessions, lists deliverables and verifier outcomes, and explicitly notes which downstream concerns sets 4-7 own.",
+      "status": "complete",
+      "routedApiCalls": [
+        {
+          "model": "gemini-flash",
+          "taskType": "summarization",
+          "inputTokens": 874,
+          "outputTokens": 843,
+          "costUsd": 0.0006368999999999999
+        }
+      ]
     }
   ]
 }
