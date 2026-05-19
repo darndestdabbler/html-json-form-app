@@ -378,3 +378,52 @@ intentionally because the router configuration and behavior is shared.
     `thinking_budget: 0` for any Gemini model whose `model_id` begins
     with `gemini-2.5-pro` or newer Pro tiers. A bad config should
     fail at load time, not at call time three retries in.
+
+## Anthropic `output_config.effort: xhigh` Returns 400 On Opus; `architecture` Task Type Misconfigured
+
+- **Context:** Routing a design-opinion request via
+  `route(task_type='architecture')` during the `access-code-gate`
+  session 2 manual-review checkpoint. The router picked `opus`
+  (architecture is tier-3) and applied the `task_type_params.architecture`
+  override `effort: xhigh`.
+- **Failure or friction:** The Anthropic API returned `400 Bad Request`
+  on every retry. `providers.py` sends `output_config.effort` =
+  the configured value; the comment block above the model section
+  (`# low|medium|high|xhigh`) implies `xhigh` is legal, but Anthropic
+  rejects it for `claude-opus-4-6` (and likely Sonnet 4.6 too).
+  Session-verification on opus succeeded earlier in the same session
+  because its task-type override is `effort: high`, not `xhigh`.
+- **Lesson:** `router-config.yaml`'s
+  `task_type_params.architecture.opus.effort` value `xhigh` is not
+  legal on the current Anthropic model lineup. Same pattern as the
+  Gemini Pro `thinking_budget: 0` lesson: per-task-type generation
+  params can surface as a hard 400 at call time rather than a config-
+  load error. The router does not validate generation_params against
+  per-model constraints. This is the third instance of the pattern
+  (after the `documentation`-template wrapping and the Gemini Pro
+  `thinking_budget: 0` issue); the meta-failure mode — *router-config
+  tuning that the model API doesn't accept* — is now established
+  enough to call out explicitly.
+- **Action for future sessions:**
+  - **Immediate workaround:** When routing an architecture-class
+    design question and you hit a 400, retry as
+    `route(task_type='analysis', max_tier=2)` which uses tier-2
+    sonnet or gemini-pro with `effort: medium` /
+    `thinking_budget: -1`. Both accept the params and Gemini Pro
+    handles design opinions well at $0.003/call.
+  - **Config fix (schedule for a router-tuning session):** Either
+    (a) downgrade `task_type_params.architecture.opus.effort` from
+    `xhigh` to `high`, or (b) if Anthropic does support a higher
+    effort tier (e.g., via a new beta), update the value to the
+    legal token. Verify by direct API call before re-enabling.
+  - **Guard for the future:** Extend the validation pass envisioned
+    in the Gemini Pro lesson to also reject Anthropic `effort`
+    values outside the model's known accepted set (`low`, `medium`,
+    `high`) at load time. A bad config should fail at load, not
+    at call time three retries in.
+  - **Meta-pattern:** When the router fails with a 400 and the
+    direct provider API returns 200 for the same content, suspect
+    the per-task-type generation_params override first. The
+    `task_type_params` block in `router-config.yaml` is the
+    highest-precedence surface and the most common source of
+    these errors.
