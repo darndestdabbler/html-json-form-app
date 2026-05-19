@@ -21,6 +21,7 @@ template, a future extractor — should conform to this schema.
 | `configuration` | No | Renderer-owned UI state |
 | `branding` | No | Optional lightweight shell theming; see Branding below |
 | `navigation` | No | Optional left-navigation metadata for large or tabbed forms |
+| `accessCode` | No | Optional per-recipient access-code gate; see Access Code Gate below. The renderer also writes `accessCode.unlockedAt` (ISO 8601 UTC) into this block at the moment of successful unlock so a saved `.form.json` records when the gate was passed |
 | `sections` | Yes | Ordered collection of form sections |
 
 ## Section Types
@@ -166,6 +167,32 @@ The optional top-level `archivedAt` field carries an ISO 8601 UTC timestamp reco
 
 Existing samples without `archivedAt` continue to load unchanged; the field is additive. The design path to a future PDF/A-2b companion CLI that reuses the same `deterministicStringify`-driven SHA-256 checksum lives in `docs/planning/pdf-archival-upgrade.md`.
 
+## Access Code Gate
+
+The optional top-level `accessCode` object enables a per-recipient unlock gate. A form author generates a GUID (or any other shared secret), hashes it with SHA-256, and embeds the hex digest in `accessCode.hash`. The unhashed value travels to the recipient by email or another side channel; the recipient either clicks a `?code=<value>` link or pastes the value into the unlock prompt. The renderer hashes the supplied value via Web Crypto, compares it against `hash` with a constant-time helper, and reveals `lockedSections` on match.
+
+> This is an *access-code gate*, not an authentication
+> boundary. Because evaluation happens in the browser, the
+> entire `.form.json` payload (including any AI-prefilled data)
+> is downloaded to the user's machine before the gate is
+> checked — it is visible in the browser's developer-tools
+> Network panel regardless of whether the user knows the code.
+> Do not use this mechanism to protect highly sensitive PII,
+> and do not rely on it to attribute a submission to any
+> specific person. For either of those, a server-side
+> verification step is required and this single-file renderer
+> is the wrong tool.
+
+| Property | Type | Notes |
+| --- | --- | --- |
+| `hashAlgorithm` | `string` | Currently always `"SHA-256"`. Enumerated so future algorithm additions are explicit |
+| `hash` | `string` | Lowercase hex SHA-256 digest of the unhashed code (64 hex characters) |
+| `unlockMessage` | `string` | Human-readable prompt shown above the unlock input |
+| `lockedSections` | `string[]` | Section IDs to gate. The literal value `["all"]` gates the entire form; otherwise only the listed sections are gated and any section outside the list renders normally before unlock |
+| `unlockedAt` | `string` (ISO 8601 UTC) | Written by the renderer at the moment of successful unlock. Absent on a never-unlocked form. Carries only a timestamp — no token fingerprint, no hash echo, no claim that the timestamp can attribute a submission to any specific person |
+
+`accessCode` is additive: existing `.form.json` files without it load with no unlock prompt and no behavior change. All four schema-defined fields (`hashAlgorithm`, `hash`, `unlockMessage`, `lockedSections`) are required when the block is present; `unlockedAt` is optional and written by the renderer rather than the form author.
+
 ## Sample Forms
 
 Sample `.form.json` files live under `renderer/samples/`:
@@ -174,3 +201,4 @@ Sample `.form.json` files live under `renderer/samples/`:
 - `expense-report.form.json` — repeating rows, conditional visibility, and cross-field rules
 - `employee-onboarding.form.json` — tabbed sections and richer field variety
 - `branded-contact.form.json` — `simple-contact` plus a `branding` block demonstrating logo, appName, instructionalText, and all three color overrides
+- `access-coded-sample.form.json` — a small form with an `accessCode` block; the visible intro section stays in the open while a gated `private-details` section requires the access code

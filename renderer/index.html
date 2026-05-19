@@ -3395,12 +3395,57 @@
             accessCodeGateStatus.textContent = "";
             accessCodeGateStatus.classList.remove("is-mismatch");
 
+            if (state.formData && state.formData.accessCode && typeof state.formData.accessCode === "object") {
+                state.formData.accessCode.unlockedAt = new Date().toISOString();
+            }
+
             if (state.formData) {
                 renderForm();
                 updateValidationSummary();
+                focusFirstRevealedSection(gate);
             }
 
             return true;
+        }
+
+        function focusFirstRevealedSection(gate) {
+            // Move keyboard focus to the heading of the first newly-revealed
+            // section after a successful unlock. Gives keyboard-only users a
+            // landmark cue and announces the section title to screen readers
+            // instead of leaving focus on the now-hidden Unlock button.
+            if (!gate || !Array.isArray(gate.lockedSections) || gate.lockedSections.length === 0) {
+                return;
+            }
+            const sections = state.formData && Array.isArray(state.formData.sections)
+                ? state.formData.sections
+                : [];
+            const lockedAll = gate.lockedSections.length === 1 && gate.lockedSections[0] === "all";
+            let targetSectionId = null;
+            if (lockedAll) {
+                targetSectionId = sections.length > 0 ? sections[0].sectionId : null;
+            } else {
+                for (const section of sections) {
+                    if (gate.lockedSections.includes(section.sectionId)) {
+                        targetSectionId = section.sectionId;
+                        break;
+                    }
+                }
+            }
+            if (!targetSectionId) {
+                return;
+            }
+            const card = document.getElementById(`section-${targetSectionId}`);
+            if (!card) {
+                return;
+            }
+            const heading = card.querySelector(".section-head h2");
+            if (!heading) {
+                return;
+            }
+            if (!heading.hasAttribute("tabindex")) {
+                heading.setAttribute("tabindex", "-1");
+            }
+            heading.focus();
         }
 
         async function handleAccessCodeFormSubmit(event) {

@@ -1,12 +1,13 @@
 {
   "schemaVersion": 2,
   "sessionSetName": "access-code-gate",
-  "currentSession": 1,
+  "currentSession": 2,
   "totalSessions": 2,
-  "status": "in-progress",
-  "lifecycleState": "active",
+  "completedSessions": [1, 2],
+  "status": "complete",
+  "lifecycleState": "complete",
   "startedAt": "2026-05-19T00:00:00Z",
-  "completedAt": null,
-  "verificationVerdict": null,
+  "completedAt": "2026-05-19T22:31:30Z",
+  "verificationVerdict": "VERIFIED",
   "orchestrator": "claude"
 }

@@ -94,6 +94,11 @@
             "minLength": 1
           },
           "description": "Array of section IDs to gate. The literal value [\"all\"] gates the entire form."
+        },
+        "unlockedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO 8601 UTC timestamp stamped by the renderer at the moment of successful unlock. Absent on a never-unlocked form. Records only the timestamp; the renderer never writes a token fingerprint, hash echo, or other audit-correlation data."
         }
       }
     },

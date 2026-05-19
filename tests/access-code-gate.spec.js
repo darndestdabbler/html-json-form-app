@@ -29,6 +29,9 @@ const TEST_IDS = {
   emptyInputSubmissionMessage: 'access-code-gate:empty-input-submission-message',
   enterKeySubmits: 'access-code-gate:enter-key-submits',
   lockAllSectionsBranch: 'access-code-gate:locked-sections-all-branch',
+  unlockedAtAfterUnlockSave: 'access-code-gate:unlocked-at-after-unlock-save',
+  unlockedAtAbsentBeforeUnlock: 'access-code-gate:unlocked-at-absent-before-unlock',
+  focusMovesToRevealedSection: 'access-code-gate:focus-moves-to-revealed-section',
 };
 
 const consoleErrorsByPage = new WeakMap();
@@ -48,6 +51,19 @@ async function openFormWithFallback(page, filePath, triggerSelector = '#open-but
   await page.locator(triggerSelector).click();
   const chooser = await chooserPromise;
   await chooser.setFiles(filePath);
+}
+
+async function saveDownloadedForm(page, testInfo, triggerSelector = '#save-button') {
+  const downloadPromise = page.waitForEvent('download');
+  await page.locator(triggerSelector).click();
+  const download = await downloadPromise;
+  const savedPath = testInfo.outputPath(download.suggestedFilename());
+  await download.saveAs(savedPath);
+  return savedPath;
+}
+
+async function readSavedForm(savedPath) {
+  return JSON.parse(await fs.readFile(savedPath, 'utf8'));
 }
 
 test.describe('Access-code gate — pure helpers (unit-style via window.__accessCode)', () => {
@@ -347,5 +363,71 @@ test.describe('Access-code gate — structural unlock flow', () => {
     await expect(page.locator('#form-sections .section-card')).toHaveCount(2);
     await expect(page.locator('#section-intro')).toBeVisible();
     await expect(page.locator('#section-private-details')).toBeVisible();
+  });
+
+  test('After a successful unlock and Save, the saved JSON carries accessCode.unlockedAt as an ISO 8601 UTC timestamp', async ({ page }, testInfo) => {
+    test.info().annotations.push({ type: 'test-id', description: TEST_IDS.unlockedAtAfterUnlockSave });
+
+    await openFormWithFallback(page, SAMPLE_SOURCE_PATH);
+
+    const beforeUnlock = new Date();
+    await page.locator('#access-code-input').fill(SAMPLE_CODE);
+    await page.locator('#access-code-unlock-button').click();
+    await expect(page.locator('#access-code-gate')).toBeHidden();
+
+    const savedPath = await saveDownloadedForm(page, testInfo);
+    const saved = await readSavedForm(savedPath);
+    const afterSave = new Date();
+
+    expect(saved).toHaveProperty('accessCode');
+    expect(saved.accessCode).toHaveProperty('unlockedAt');
+    expect(typeof saved.accessCode.unlockedAt).toBe('string');
+    expect(saved.accessCode.unlockedAt).toMatch(
+      /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/
+    );
+    const stamped = new Date(saved.accessCode.unlockedAt);
+    expect(Number.isNaN(stamped.getTime())).toBe(false);
+    // Allow a small skew on either side for test scheduling jitter.
+    expect(stamped.getTime()).toBeGreaterThanOrEqual(beforeUnlock.getTime() - 1000);
+    expect(stamped.getTime()).toBeLessThanOrEqual(afterSave.getTime() + 1000);
+
+    // The saved JSON must never leak the unhashed code or echo the hash in
+    // any field outside the original schema-defined accessCode block.
+    const serialized = JSON.stringify(saved);
+    expect(serialized).not.toContain(SAMPLE_CODE);
+    expect(saved.accessCode.hashAlgorithm).toBe('SHA-256');
+    expect(saved.accessCode.hash).toBe(SAMPLE_HASH);
+  });
+
+  test('After unlock, keyboard focus moves to the first revealed section heading', async ({ page }) => {
+    test.info().annotations.push({ type: 'test-id', description: TEST_IDS.focusMovesToRevealedSection });
+
+    await openFormWithFallback(page, SAMPLE_SOURCE_PATH);
+
+    await page.locator('#access-code-input').fill(SAMPLE_CODE);
+    await page.locator('#access-code-unlock-button').click();
+    await expect(page.locator('#access-code-gate')).toBeHidden();
+
+    // The first revealed section is the previously-locked private-details.
+    const revealedHeading = page.locator('#section-private-details .section-head h2');
+    await expect(revealedHeading).toBeFocused();
+    // The heading is made programmatically focusable via tabindex="-1" but
+    // not added to the tab order.
+    await expect(revealedHeading).toHaveAttribute('tabindex', '-1');
+  });
+
+  test('Saving an access-coded form before unlock leaves accessCode.unlockedAt absent', async ({ page }, testInfo) => {
+    test.info().annotations.push({ type: 'test-id', description: TEST_IDS.unlockedAtAbsentBeforeUnlock });
+
+    await openFormWithFallback(page, SAMPLE_SOURCE_PATH);
+
+    // Confirm gate is still up — never unlocked.
+    await expect(page.locator('#access-code-gate')).toBeVisible();
+
+    const savedPath = await saveDownloadedForm(page, testInfo);
+    const saved = await readSavedForm(savedPath);
+
+    expect(saved).toHaveProperty('accessCode');
+    expect(saved.accessCode).not.toHaveProperty('unlockedAt');
   });
 });
