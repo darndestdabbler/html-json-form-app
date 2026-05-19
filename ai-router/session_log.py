@@ -2,30 +2,106 @@
 
 import json
 import os
+import re
 from datetime import datetime, timezone
 from typing import Optional
 
 
-def find_active_session_set(base_dir: str = "docs/session-sets") -> str:
+# Matches a Markdown sequencing-table row of the form:
+#   | 6 | `sanitized-html` | ... | 2 |
+#   | (deferred) | `binary-controls` | ... |
+# Captures (order_token, set_name). The order token is either a positive
+# integer or the literal "(deferred)" — deferred rows are excluded so
+# they never get auto-picked.
+_SEQUENCING_ROW = re.compile(r"^\|\s*(\(deferred\)|\d+)\s*\|\s*`([^`]+)`\s*\|")
+
+
+def _load_sequencing(path: str) -> dict[str, int]:
+    """Parse a Markdown sequencing table into ``{set_name: order}``.
+
+    Deferred rows are intentionally excluded so they cannot be auto-picked.
+    Returns an empty dict if the file is missing or no rows parse — callers
+    fall back to the legacy ambiguity error in that case.
+    """
+    try:
+        with open(path, encoding="utf-8") as f:
+            text = f.read()
+    except OSError:
+        return {}
+    sequencing: dict[str, int] = {}
+    for line in text.splitlines():
+        m = _SEQUENCING_ROW.match(line)
+        if not m:
+            continue
+        order_token, name = m.group(1), m.group(2).strip()
+        if order_token == "(deferred)":
+            continue
+        try:
+            order = int(order_token)
+        except ValueError:
+            continue
+        # First occurrence wins so an older table earlier in the doc
+        # isn't shadowed by a re-mention later (e.g., in changelog).
+        sequencing.setdefault(name, order)
+    return sequencing
+
+
+def _pick_by_sequencing(candidates: list[str], sequencing_doc: str) -> Optional[str]:
+    """Return the lowest-ordered candidate present in the sequencing table.
+
+    Candidates whose folder name is absent from the table are skipped (we
+    don't know where they fit). Returns ``None`` if no candidate is known
+    to the table — caller should fall back to the ambiguity error so the
+    human is asked rather than guessed at.
+    """
+    sequencing = _load_sequencing(sequencing_doc)
+    if not sequencing:
+        return None
+    ordered: list[tuple[int, str]] = []
+    for path in candidates:
+        name = os.path.basename(path.rstrip(os.sep))
+        if name in sequencing:
+            ordered.append((sequencing[name], path))
+    if not ordered:
+        return None
+    ordered.sort()
+    return ordered[0][1]
+
+
+def find_active_session_set(
+    base_dir: str = "docs/session-sets",
+    sequencing_doc: str = "docs/planning/rework-proposal.md",
+) -> str:
     """
     Auto-detect the active session set directory under *base_dir*.
 
     Detection rules (in priority order):
 
     1. **In-progress** — has ``spec.md`` + ``activity-log.json`` but **no** ``change-log.md``.
-       If exactly one exists, return it.
+       If exactly one exists, return it. If multiple exist, disambiguate via
+       *sequencing_doc* (rule 3); fall back to the ambiguity error if the
+       sequencing table cannot decide.
 
     2. **Not-started** — has ``spec.md`` but **no** ``activity-log.json`` and **no** ``change-log.md``.
        If exactly one in-progress candidate was found (rule 1), ignore not-started ones.
-       If zero in-progress, and exactly one not-started, return it.
+       If zero in-progress and exactly one not-started, return it. If multiple
+       not-started exist, disambiguate via *sequencing_doc* (rule 3).
 
-    Raises ``SystemExit`` with a descriptive message if the result is ambiguous
-    (multiple in-progress, or multiple not-started with no in-progress) or if no
-    candidate is found.
+    3. **Sequencing-table fallback** — when rule 1 or rule 2 leaves multiple
+       candidates, parse *sequencing_doc* for a Markdown table whose first
+       column is an order number and whose second column is a backtick-quoted
+       session-set name (the §6 layout used by ``rework-proposal.md``).
+       Return the candidate with the lowest order number that appears in the
+       table. ``(deferred)`` rows are excluded so they cannot be auto-picked.
+       If the doc is missing or no candidate appears in the table, raise the
+       legacy ambiguity error so the human can decide.
 
     Args:
         base_dir: Path to the directory that contains session set subfolders.
                   Defaults to ``docs/session-sets``.
+        sequencing_doc: Path to the Markdown doc whose §6 sequencing table
+                  authoritatively orders the session sets. Defaults to
+                  ``docs/planning/rework-proposal.md``.
 
     Returns:
         The path of the single active session set directory.
@@ -63,9 +139,13 @@ def find_active_session_set(base_dir: str = "docs/session-sets") -> str:
         return in_progress[0]
 
     if len(in_progress) > 1:
+        picked = _pick_by_sequencing(in_progress, sequencing_doc)
+        if picked is not None:
+            return picked
         listing = "\n".join(f"  - {p}" for p in in_progress)
         raise SystemExit(
-            f"Multiple in-progress session sets found:\n{listing}\n\n"
+            f"Multiple in-progress session sets found and the sequencing\n"
+            f"table at {sequencing_doc!r} could not disambiguate:\n{listing}\n\n"
             "Set the 'Active Session Set Override' in CLAUDE.md to specify which one."
         )
 
@@ -74,9 +154,13 @@ def find_active_session_set(base_dir: str = "docs/session-sets") -> str:
         return not_started[0]
 
     if len(not_started) > 1:
+        picked = _pick_by_sequencing(not_started, sequencing_doc)
+        if picked is not None:
+            return picked
         listing = "\n".join(f"  - {p}" for p in not_started)
         raise SystemExit(
-            f"Multiple unstarted session sets found:\n{listing}\n\n"
+            f"Multiple unstarted session sets found and the sequencing\n"
+            f"table at {sequencing_doc!r} could not disambiguate:\n{listing}\n\n"
             "Set the 'Active Session Set Override' in CLAUDE.md to specify which one to start."
         )
 
