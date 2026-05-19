@@ -88,6 +88,34 @@ See `docs/ai-led-session-workflow.md` → **Delegation Discipline** for the
 full criteria, the human-tunable thresholds (in `ai-router/router-config.yaml`
 under `delegation:`), and the rationale.
 
+### Session-state file maintenance
+
+Every session set has a `session-state.json` alongside `spec.md` and
+`activity-log.json` (e.g.
+`docs/session-sets/<set-name>/session-state.json`). It is read by the
+external **Session Set Explorer** tool, so the orchestrator must keep
+it accurate. The orchestrator is under active development and the
+authoritative procedure may move into `docs/ai-led-session-workflow.md`
+later; until then, follow these rules:
+
+- **When starting a session** (after identifying the active set in
+  workflow Step 1): set `currentSession` to the session number you are
+  about to execute. Stage and commit the change with the rest of the
+  session's work.
+- **When ending every session** (before workflow Step 8's commit):
+  append the completed session number to `completedSessions` (which is
+  a JSON array of integers, e.g. `[1, 2]`).
+- **When ending the LAST session of the set** (in the same commit as
+  the change-log):
+  - Set `status` to `"complete"`.
+  - Set `lifecycleState` to `"complete"`.
+  - Set `completedAt` to the current UTC timestamp in ISO-8601 form
+    (e.g. `"2026-05-19T05:30:00Z"`).
+
+Do not change `schemaVersion`, `sessionSetName`, `totalSessions`,
+`startedAt`, `verificationVerdict`, or `orchestrator` unless the human
+explicitly directs it.
+
 ## Building & Testing
 
 No compilation step. The renderer is a single `index.html` file served
