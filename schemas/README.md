@@ -16,6 +16,7 @@ template, a future extractor — should conform to this schema.
 | `formVersion` | No | Schema/content version for the form definition |
 | `createdBy` / `createdDate` | No | Who created the form definition and when |
 | `submittedBy` / `submittedDate` | No | Filled in by the renderer/user |
+| `archivedAt` | No | ISO 8601 UTC timestamp. Written **only** by the renderer's Export-for-archive flow (see Archival below); plain Save and Print / Save as PDF never set or alter it |
 | `status` | No | `blank`, `in-progress`, or `submitted` |
 | `configuration` | No | Renderer-owned UI state |
 | `branding` | No | Optional lightweight shell theming; see Branding below |
@@ -158,6 +159,12 @@ The optional top-level `branding` object lets a form definition lightly customiz
 | `colors.onSurface` | `string` (CSS color) | Overrides the topbar application-name text color |
 
 All branding fields are optional. The renderer applies sensible defaults for any field that is omitted and clears applied branding automatically when a new form without branding is opened.
+
+## Archival
+
+The optional top-level `archivedAt` field carries an ISO 8601 UTC timestamp recording when a saved `.form.json` was paired with a printed PDF through the renderer's **Export for archive** flow. The field is mutated **only** by that flow — plain `Save`, `Save & Mark Submitted`, and `Print / Save as PDF` never set, clear, or rewrite it. The honesty contract behind that separation is documented in `docs/planning/rework-proposal.md` §5f: the renderer cannot verify that a browser print dialog actually produced a saved PDF, so it does not stamp metadata on print *request*; only the explicit two-step archival opt-in records a timestamp.
+
+Existing samples without `archivedAt` continue to load unchanged; the field is additive. The design path to a future PDF/A-2b companion CLI that reuses the same `deterministicStringify`-driven SHA-256 checksum lives in `docs/planning/pdf-archival-upgrade.md`.
 
 ## Sample Forms
 

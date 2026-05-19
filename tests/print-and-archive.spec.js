@@ -1,5 +1,9 @@
 // @ts-check
+const fs = require('fs/promises');
+const path = require('path');
 const { test, expect } = require('@playwright/test');
+
+const SAMPLE_SOURCE_PATH = path.resolve(__dirname, '..', 'renderer', 'samples', 'simple-contact.form.json');
 
 const consoleErrorsByPage = new WeakMap();
 
@@ -425,6 +429,248 @@ test.describe('Print & Archive — print button + rendered footer structural ass
     await expect(page.locator('#print-footer-checksum')).toHaveText(/^[a-f0-9]{64}$/);
     const checksumAfter = await page.locator('#print-footer-checksum').textContent();
     expect(checksumAfter).toBe(checksumBefore);
+  });
+});
+
+const ARCHIVE_IDS = {
+  buttonStartsDisabled: 'print-and-archive:export-button-starts-disabled',
+  buttonEnabledOnLoad: 'print-and-archive:export-button-enabled-after-load',
+  buttonHasDialogRelationship: 'print-and-archive:export-button-aria-relationship',
+  dialogOpensAndCloses: 'print-and-archive:export-dialog-opens-and-closes',
+  cancelDoesNotSaveOrPrint: 'print-and-archive:export-cancel-does-not-save-or-print',
+  confirmWritesArchivedAt: 'print-and-archive:export-confirm-writes-archived-at',
+  confirmTriggersPrint: 'print-and-archive:export-confirm-triggers-print',
+  plainPrintDoesNotWriteArchivedAt: 'print-and-archive:plain-print-does-not-write-archived-at',
+  plainSaveDoesNotWriteArchivedAt: 'print-and-archive:plain-save-does-not-write-archived-at',
+};
+
+async function openExportArchiveDialog(page) {
+  await page.evaluate(() => {
+    window.print = () => undefined;
+  });
+  await page.locator('#export-archive-button').click();
+  await expect(page.locator('#export-archive-dialog')).toHaveAttribute('open', '');
+}
+
+async function confirmAndCaptureArchivedDownload(page, testInfo) {
+  const downloadPromise = page.waitForEvent('download');
+  await page.locator('#export-archive-confirm-button').click();
+  const download = await downloadPromise;
+  const savedPath = testInfo.outputPath(download.suggestedFilename());
+  await download.saveAs(savedPath);
+  return JSON.parse(await fs.readFile(savedPath, 'utf8'));
+}
+
+test.describe('Print & Archive — Export-for-archive flow structural assertions', () => {
+  test.beforeEach(async ({ page }) => {
+    const consoleErrors = [];
+    consoleErrorsByPage.set(page, consoleErrors);
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') {
+        consoleErrors.push(msg.text());
+      }
+    });
+
+    await page.addInitScript(() => {
+      delete window.showOpenFilePicker;
+      delete window.showSaveFilePicker;
+    });
+  });
+
+  test.afterEach(async ({ page }) => {
+    const consoleErrors = consoleErrorsByPage.get(page) || [];
+    expect(consoleErrors, consoleErrors.join('\n')).toEqual([]);
+  });
+
+  test('export-for-archive button starts disabled when no form is loaded', async ({ page }) => {
+    test.info().annotations.push({ type: 'test-id', description: ARCHIVE_IDS.buttonStartsDisabled });
+
+    await page.goto('/index.html');
+
+    await expect(page.locator('#export-archive-button')).toBeVisible();
+    await expect(page.locator('#export-archive-button')).toBeDisabled();
+    await expect(page.locator('#export-archive-button')).toHaveText(/Export for archive/);
+  });
+
+  test('export-for-archive button is enabled after a form loads', async ({ page }) => {
+    test.info().annotations.push({ type: 'test-id', description: ARCHIVE_IDS.buttonEnabledOnLoad });
+
+    await page.goto('/index.html?sample=samples/simple-contact.form.json');
+
+    await expect(page.locator('#export-archive-button')).toBeEnabled();
+  });
+
+  test('export-for-archive button declares its dialog relationship via ARIA', async ({ page }) => {
+    test.info().annotations.push({ type: 'test-id', description: ARCHIVE_IDS.buttonHasDialogRelationship });
+
+    await page.goto('/index.html?sample=samples/simple-contact.form.json');
+
+    await expect(page.locator('#export-archive-button')).toHaveAttribute('aria-haspopup', 'dialog');
+    await expect(page.locator('#export-archive-button')).toHaveAttribute('aria-controls', 'export-archive-dialog');
+    await expect(page.locator('#export-archive-dialog')).toHaveAttribute('aria-labelledby', 'export-archive-dialog-title');
+    await expect(page.locator('#export-archive-dialog')).toHaveAttribute('aria-describedby', 'export-archive-dialog-description');
+  });
+
+  test('clicking export-for-archive opens the dialog and Cancel closes it', async ({ page }) => {
+    test.info().annotations.push({ type: 'test-id', description: ARCHIVE_IDS.dialogOpensAndCloses });
+
+    await page.goto('/index.html?sample=samples/simple-contact.form.json');
+    await openExportArchiveDialog(page);
+
+    // The dialog explains the two-step flow.
+    await expect(page.locator('#export-archive-dialog-title')).toHaveText('Export for archive');
+    await expect(page.locator('#export-archive-dialog-description')).toContainText('archivedAt');
+
+    // Cancel closes the dialog without opening any download or print.
+    let downloadFired = false;
+    page.once('download', () => { downloadFired = true; });
+
+    await page.locator('#export-archive-cancel-button').click();
+    await expect(page.locator('#export-archive-dialog')).not.toHaveAttribute('open', '');
+    expect(downloadFired).toBe(false);
+  });
+
+  test('Cancel does not write archivedAt and does not invoke window.print', async ({ page }, testInfo) => {
+    test.info().annotations.push({ type: 'test-id', description: ARCHIVE_IDS.cancelDoesNotSaveOrPrint });
+
+    await page.goto('/index.html');
+
+    const chooserPromise = page.waitForEvent('filechooser');
+    await page.locator('#open-button').click();
+    const chooser = await chooserPromise;
+    await chooser.setFiles(SAMPLE_SOURCE_PATH);
+
+    await expect(page.locator('#print-footer-checksum')).toHaveText(/^[a-f0-9]{64}$/);
+
+    await page.evaluate(() => {
+      window.__printAndArchiveCalls = 0;
+      window.print = () => { window.__printAndArchiveCalls = (window.__printAndArchiveCalls || 0) + 1; };
+    });
+
+    await page.locator('#export-archive-button').click();
+    await expect(page.locator('#export-archive-dialog')).toHaveAttribute('open', '');
+    await page.locator('#export-archive-cancel-button').click();
+    await expect(page.locator('#export-archive-dialog')).not.toHaveAttribute('open', '');
+
+    const printCalls = await page.evaluate(() => window.__printAndArchiveCalls || 0);
+    expect(printCalls).toBe(0);
+
+    // Persisted JSON must not gain an archivedAt key because Cancel was clicked.
+    const downloadPromise = page.waitForEvent('download');
+    await page.locator('#save-button').click();
+    const download = await downloadPromise;
+    const savedPath = testInfo.outputPath(download.suggestedFilename());
+    await download.saveAs(savedPath);
+    const savedForm = JSON.parse(await fs.readFile(savedPath, 'utf8'));
+    expect(savedForm).not.toHaveProperty('archivedAt');
+  });
+
+  test('Confirm writes a top-level archivedAt timestamp into the saved JSON', async ({ page }, testInfo) => {
+    test.info().annotations.push({ type: 'test-id', description: ARCHIVE_IDS.confirmWritesArchivedAt });
+
+    await page.goto('/index.html');
+
+    // Load the sample through the user-facing open path so the file-handle
+    // state matches a real session (the renderer falls back to download mode
+    // when showSaveFilePicker is absent).
+    const chooserPromise = page.waitForEvent('filechooser');
+    await page.locator('#open-button').click();
+    const chooser = await chooserPromise;
+    await chooser.setFiles(SAMPLE_SOURCE_PATH);
+
+    await expect(page.locator('#export-archive-button')).toBeEnabled();
+    await openExportArchiveDialog(page);
+
+    const beforeIso = new Date().toISOString();
+    const savedForm = await confirmAndCaptureArchivedDownload(page, testInfo);
+    const afterIso = new Date().toISOString();
+
+    expect(typeof savedForm.archivedAt).toBe('string');
+    // ISO 8601 UTC shape (Date.toISOString format)
+    expect(savedForm.archivedAt).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/);
+    // Stamped within the click window
+    expect(savedForm.archivedAt >= beforeIso).toBe(true);
+    expect(savedForm.archivedAt <= afterIso).toBe(true);
+
+    // Original sample structure preserved.
+    expect(savedForm.formTitle).toBeTruthy();
+    expect(Array.isArray(savedForm.sections)).toBe(true);
+  });
+
+  test('Confirm invokes window.print after the save resolves', async ({ page }, testInfo) => {
+    test.info().annotations.push({ type: 'test-id', description: ARCHIVE_IDS.confirmTriggersPrint });
+
+    await page.goto('/index.html');
+
+    const chooserPromise = page.waitForEvent('filechooser');
+    await page.locator('#open-button').click();
+    const chooser = await chooserPromise;
+    await chooser.setFiles(SAMPLE_SOURCE_PATH);
+
+    await expect(page.locator('#export-archive-button')).toBeEnabled();
+
+    await page.evaluate(() => {
+      window.__printAndArchiveCalls = 0;
+      window.print = () => { window.__printAndArchiveCalls = (window.__printAndArchiveCalls || 0) + 1; };
+    });
+
+    await page.locator('#export-archive-button').click();
+    await expect(page.locator('#export-archive-dialog')).toHaveAttribute('open', '');
+
+    await confirmAndCaptureArchivedDownload(page, testInfo);
+
+    await expect.poll(
+      async () => page.evaluate(() => window.__printAndArchiveCalls || 0),
+      { timeout: 5000 }
+    ).toBeGreaterThanOrEqual(1);
+  });
+
+  test('Plain Print / Save as PDF does not write archivedAt into a subsequent save', async ({ page }, testInfo) => {
+    test.info().annotations.push({ type: 'test-id', description: ARCHIVE_IDS.plainPrintDoesNotWriteArchivedAt });
+
+    await page.goto('/index.html');
+
+    const chooserPromise = page.waitForEvent('filechooser');
+    await page.locator('#open-button').click();
+    const chooser = await chooserPromise;
+    await chooser.setFiles(SAMPLE_SOURCE_PATH);
+
+    await expect(page.locator('#print-button')).toBeEnabled();
+
+    await page.evaluate(() => { window.print = () => undefined; });
+    await page.locator('#print-button').click();
+
+    // Now save via the existing Save button and confirm no archivedAt appears.
+    const downloadPromise = page.waitForEvent('download');
+    await page.locator('#save-button').click();
+    const download = await downloadPromise;
+    const savedPath = testInfo.outputPath(download.suggestedFilename());
+    await download.saveAs(savedPath);
+    const savedForm = JSON.parse(await fs.readFile(savedPath, 'utf8'));
+
+    expect(savedForm).not.toHaveProperty('archivedAt');
+  });
+
+  test('Plain Save does not write archivedAt into the saved JSON', async ({ page }, testInfo) => {
+    test.info().annotations.push({ type: 'test-id', description: ARCHIVE_IDS.plainSaveDoesNotWriteArchivedAt });
+
+    await page.goto('/index.html');
+
+    const chooserPromise = page.waitForEvent('filechooser');
+    await page.locator('#open-button').click();
+    const chooser = await chooserPromise;
+    await chooser.setFiles(SAMPLE_SOURCE_PATH);
+
+    await expect(page.locator('#save-button')).toBeEnabled();
+
+    const downloadPromise = page.waitForEvent('download');
+    await page.locator('#save-button').click();
+    const download = await downloadPromise;
+    const savedPath = testInfo.outputPath(download.suggestedFilename());
+    await download.saveAs(savedPath);
+    const savedForm = JSON.parse(await fs.readFile(savedPath, 'utf8'));
+
+    expect(savedForm).not.toHaveProperty('archivedAt');
   });
 });
 

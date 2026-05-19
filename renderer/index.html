@@ -136,6 +136,79 @@
             cursor: not-allowed;
         }
 
+        .topbar-button.is-secondary {
+            background: rgba(0, 0, 0, 0.16);
+            border-color: rgba(255, 255, 255, 0.3);
+            font-weight: 500;
+        }
+
+        .topbar-button.is-secondary:hover:enabled,
+        .topbar-button.is-secondary:focus-visible {
+            background: rgba(0, 0, 0, 0.32);
+        }
+
+        .topbar-spacer {
+            flex: 1 1 8px;
+            min-width: 8px;
+        }
+
+        .export-archive-dialog {
+            max-width: 520px;
+            padding: 24px 28px;
+            border: 1px solid var(--border, rgba(23, 50, 61, 0.18));
+            border-radius: 10px;
+            color: var(--text, #17323d);
+            background: #ffffff;
+            box-shadow: 0 24px 48px rgba(23, 50, 61, 0.24);
+        }
+
+        .export-archive-dialog::backdrop {
+            background: rgba(23, 50, 61, 0.5);
+        }
+
+        .export-archive-dialog-title {
+            margin: 0 0 12px 0;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .export-archive-dialog-description {
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .export-archive-dialog-description p {
+            margin: 0 0 12px 0;
+        }
+
+        .export-archive-dialog-description ol {
+            margin: 0 0 12px 0;
+            padding-inline-start: 20px;
+        }
+
+        .export-archive-dialog-description li {
+            margin-bottom: 8px;
+        }
+
+        .export-archive-dialog-description code {
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 13px;
+            padding: 1px 4px;
+            background: rgba(23, 50, 61, 0.08);
+            border-radius: 3px;
+        }
+
+        .export-archive-dialog-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        @media print {
+            .export-archive-dialog { display: none !important; }
+        }
+
         .toolbar-actions {
             display: flex;
             flex-wrap: wrap;
@@ -1226,6 +1299,13 @@
             <button id="open-button" class="topbar-button" type="button">Open Form</button>
             <button id="save-button" class="topbar-button" type="button" disabled>Save</button>
             <button id="print-button" class="topbar-button" type="button" disabled>Print / Save as PDF</button>
+            <span class="topbar-spacer" aria-hidden="true"></span>
+            <button id="export-archive-button"
+                    class="topbar-button is-secondary"
+                    type="button"
+                    aria-haspopup="dialog"
+                    aria-controls="export-archive-dialog"
+                    disabled>Export for archive</button>
         </div>
     </header>
 
@@ -1315,6 +1395,25 @@
         </p>
     </footer>
 
+    <dialog id="export-archive-dialog"
+            class="export-archive-dialog"
+            aria-labelledby="export-archive-dialog-title"
+            aria-describedby="export-archive-dialog-description">
+        <h2 id="export-archive-dialog-title" class="export-archive-dialog-title">Export for archive</h2>
+        <div id="export-archive-dialog-description" class="export-archive-dialog-description">
+            <p>This is the renderer's two-step archival flow:</p>
+            <ol>
+                <li><strong>Save the <code>.form.json</code></strong> with an <code>archivedAt</code> timestamp recording this moment in UTC.</li>
+                <li><strong>Open the browser print dialog</strong> so you can save the printed PDF as the matching archival pair.</li>
+            </ol>
+            <p>Unlike <strong>Print / Save as PDF</strong>, this action writes a timestamp into the JSON. Use it only when you intend to keep the saved JSON and the printed PDF together.</p>
+        </div>
+        <div class="export-archive-dialog-actions">
+            <button id="export-archive-cancel-button" class="button secondary" type="button">Cancel</button>
+            <button id="export-archive-confirm-button" class="button accent" type="button">Save and print</button>
+        </div>
+    </dialog>
+
     <input id="fallback-file-input" class="sr-only" type="file" accept=".json,.form.json,application/json" aria-label="Open form file" tabindex="-1">
 
     <script>
@@ -1366,6 +1465,10 @@
         const emptyOpenButton = document.getElementById("empty-open-button");
         const saveButton = document.getElementById("save-button");
         const printButton = document.getElementById("print-button");
+        const exportArchiveButton = document.getElementById("export-archive-button");
+        const exportArchiveDialog = document.getElementById("export-archive-dialog");
+        const exportArchiveCancelButton = document.getElementById("export-archive-cancel-button");
+        const exportArchiveConfirmButton = document.getElementById("export-archive-confirm-button");
         const printFooterTitleEl = document.getElementById("print-footer-title");
         const printFooterChecksumEl = document.getElementById("print-footer-checksum");
         const printFooterTimestampEl = document.getElementById("print-footer-timestamp");
@@ -1403,6 +1506,9 @@
         emptyOpenButton.addEventListener("click", openFormFile);
         saveButton.addEventListener("click", () => saveForm(false));
         printButton.addEventListener("click", handlePrintClick);
+        exportArchiveButton.addEventListener("click", openExportArchiveDialog);
+        exportArchiveCancelButton.addEventListener("click", () => exportArchiveDialog.close("cancel"));
+        exportArchiveConfirmButton.addEventListener("click", confirmExportForArchive);
         window.addEventListener("beforeprint", handleBeforePrint);
         footerSaveButton.addEventListener("click", () => saveForm(false));
         footerSubmitButton.addEventListener("click", () => saveForm(true));
@@ -3107,25 +3213,7 @@
             const serialized = `${JSON.stringify(outboundData, null, 2)}\n`;
 
             try {
-                if (supportsFileSystemAccess) {
-                    if (!state.fileHandle) {
-                        state.fileHandle = await window.showSaveFilePicker({
-                            suggestedName: buildSuggestedFileName(),
-                            types: [{
-                                description: "JSON form files",
-                                accept: {
-                                    "application/json": [".json", ".form.json"]
-                                }
-                            }]
-                        });
-                    }
-
-                    const writable = await state.fileHandle.createWritable();
-                    await writable.write(serialized);
-                    await writable.close();
-                } else {
-                    downloadJson(serialized, buildSuggestedFileName());
-                }
+                await persistFormJson(serialized);
 
                 if (markSubmitted) {
                     stripRequiresHumanReviewInPlace(state.formData);
@@ -3143,6 +3231,76 @@
 
                 console.error(error);
                 window.alert("The form could not be saved.");
+            }
+        }
+
+        async function persistFormJson(serialized) {
+            if (supportsFileSystemAccess) {
+                if (!state.fileHandle) {
+                    state.fileHandle = await window.showSaveFilePicker({
+                        suggestedName: buildSuggestedFileName(),
+                        types: [{
+                            description: "JSON form files",
+                            accept: {
+                                "application/json": [".json", ".form.json"]
+                            }
+                        }]
+                    });
+                }
+
+                const writable = await state.fileHandle.createWritable();
+                await writable.write(serialized);
+                await writable.close();
+            } else {
+                downloadJson(serialized, buildSuggestedFileName());
+            }
+        }
+
+        function openExportArchiveDialog() {
+            if (!state.formData) {
+                return;
+            }
+            if (typeof exportArchiveDialog.showModal === "function") {
+                exportArchiveDialog.showModal();
+            } else {
+                exportArchiveDialog.setAttribute("open", "");
+            }
+        }
+
+        async function confirmExportForArchive() {
+            exportArchiveDialog.close("confirm");
+            await exportForArchive();
+        }
+
+        async function exportForArchive() {
+            if (!state.formData) {
+                return;
+            }
+
+            // Single archive timestamp captured at click time, written to disk
+            // and only committed to in-memory state after a successful save.
+            const archivedAt = new Date().toISOString();
+            state.formData.submittedBy = submittedByInput.value;
+            const outboundData = { ...state.formData, archivedAt };
+            const serialized = `${JSON.stringify(outboundData, null, 2)}\n`;
+
+            try {
+                await persistFormJson(serialized);
+
+                state.formData.archivedAt = archivedAt;
+                state.hasUnsavedChanges = false;
+                updateStatusPresentation();
+                updateDirtyPresentation();
+                showSaveToast("Archived. Opening print dialog…");
+                await refreshPrintFooter();
+                window.print();
+            } catch (error) {
+                if (error && error.name === "AbortError") {
+                    return;
+                }
+
+                console.error(error);
+                window.alert("The form could not be archived.");
             }
         }
 
@@ -3852,6 +4010,7 @@
         function setButtonsEnabled(isEnabled) {
             saveButton.disabled = !isEnabled;
             printButton.disabled = !isEnabled;
+            exportArchiveButton.disabled = !isEnabled;
             footerSaveButton.disabled = !isEnabled;
             footerSubmitButton.disabled = !isEnabled;
         }
@@ -3995,10 +4154,39 @@
                 .replaceAll("'", "&#39;");
         }
 
-        // Pure: produces a byte-stable JSON serialization matching the Python
-        // `json.dumps(d, sort_keys=True, separators=(',', ':'), ensure_ascii=False)`
-        // contract documented in docs/planning/pdf-archival-upgrade.md, so the
-        // future PDF/A-2b companion CLI's SHA-256 matches the renderer's.
+        /**
+         * Produce a byte-stable JSON serialization of `value` so that the same
+         * input always yields the same UTF-8 bytes and therefore the same
+         * SHA-256 digest, regardless of property insertion order.
+         *
+         * This is shared design between the renderer (this function) and the
+         * future PDF/A-2b companion CLI sketched in
+         * `docs/planning/pdf-archival-upgrade.md`. The CLI must replicate
+         * this output byte-for-byte so that an archivist holding the saved
+         * `.form.json` and the printed PDF can independently recompute the
+         * footer checksum and confirm the two halves match.
+         *
+         * Determinism contract (see the design stub for the full rationale):
+         *  - Object keys sorted ASCII-ascending (`Array.prototype.sort()`).
+         *  - Compact JSON: no indentation, no inter-token whitespace.
+         *  - Strings NFC-normalized before serialization.
+         *  - `undefined` at object values is dropped; `undefined` at array
+         *    elements becomes `null`; top-level `undefined` throws.
+         *  - Non-finite numbers (`Infinity`, `-Infinity`, `NaN`) throw.
+         *
+         * The Python equivalent the CLI uses is
+         * `json.dumps(value, sort_keys=True, separators=(',', ':'),
+         *  ensure_ascii=False)` over NFC-normalized strings.
+         *
+         * Pure function: no DOM access, no side effects — safe to strict-
+         * unit-test without a DOM harness.
+         *
+         * @param {*} value JSON-shaped data (object, array, string, number,
+         *   boolean, or null).
+         * @returns {string} The canonical JSON string.
+         * @throws {TypeError} If `value` (or any nested value) is `undefined`
+         *   at top level, non-finite, or otherwise not JSON-representable.
+         */
         function deterministicStringify(value) {
             return JSON.stringify(canonicalizeForStringify(value, "$"));
         }

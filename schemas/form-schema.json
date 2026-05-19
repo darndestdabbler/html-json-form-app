@@ -32,6 +32,10 @@
     "submittedDate": {
       "$ref": "#/$defs/dateTimeOrEmpty"
     },
+    "archivedAt": {
+      "$ref": "#/$defs/dateTimeOrEmpty",
+      "description": "ISO 8601 UTC timestamp written exclusively by the renderer's Export-for-archive flow. Plain Save and Print / Save as PDF never set this field. Used to pair a printed PDF with the JSON state that produced it."
+    },
     "status": {
       "$ref": "#/$defs/formStatus"
     },

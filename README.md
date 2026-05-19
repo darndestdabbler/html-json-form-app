@@ -22,6 +22,10 @@ This project provides a renderer and an associated schema for a flexible, human-
 
 This project is committed to WCAG 2.1 Level AA accessibility. This commitment is actively enforced through automated tests, not merely aspirational. The `tests/a11y.spec.js` suite leverages `@axe-core/playwright` to automatically check for common accessibility violations across all sample forms, asserting zero critical or serious issues. This aligns with the durable principle documented in `docs/planning/project-guidance.md` (UI Philosophy / Accessibility baseline). Supplementary checks in `tests/utils/focus-contrast.js` ensure robust focus-ring visibility and contrast, catching issues not covered by axe-core. Additionally, print-mode accessibility is verified to ensure content readability and contrast when rendered for print.
 
+## Archival and PDF/A
+
+True PDF/A archival is not implemented today. The renderer ships with browser print-to-PDF functionality and adds a deterministic SHA-256 footer checksum. The optional "Export for archive" two-step flow also writes an `archivedAt` timestamp into the saved JSON. For the planned path to a full PDF/A-2b companion CLI, including its design stub (Python + WeasyPrint candidate), refer to [`docs/planning/pdf-archival-upgrade.md`](docs/planning/pdf-archival-upgrade.md). This future CLI would reuse the same `deterministicStringify` checksum to ensure footer consistency, but its development is intentionally deferred until a real consumer surfaces a regulated-archival requirement.
+
 ## Quick start
 
 To serve the renderer:
