@@ -216,6 +216,47 @@ intentionally because the router configuration and behavior is shared.
 
 ## Repo-specific lessons
 
+## Verifier Disagreements About "Inconsistency" Across Two Representations Are Usually Parse-Or-Canonicalize Context Gaps
+
+- **Context:** End-of-session cross-provider verification where the
+  feature involves two representations of the same data — for example,
+  a pretty-printed `.form.json` on disk and the compact canonical bytes
+  the renderer hashes for a state checksum. Surfaced in
+  `print-and-archive` session 2 when the verifier returned a Major
+  finding asserting the on-disk JSON must use `deterministicStringify`
+  output for the file's checksum to be verifiable.
+- **Failure or friction:** The verifier reasoned about the two
+  representations as though they had to be byte-identical. They do
+  not — the consumer (the future PDF/A CLI) reads the file, *parses*
+  it, *re-canonicalizes* the parsed value via the same algorithm the
+  renderer ran, and then hashes that canonical form. Pretty-printed
+  and compact JSON parse to identical values, which canonicalize to
+  identical bytes, which hash to identical digests. The verifier did
+  not have the parse→canonicalize→hash sequence stated explicitly in
+  the prompt — the design stub described the determinism contract but
+  did not bluntly say "the on-disk format is irrelevant to the digest."
+- **Lesson:** When a verifier flags an inconsistency between two
+  representations of the same data, the most likely cause is a
+  missing semantic step in the prompt — typically a "parse" or
+  "re-canonicalize" boundary that the verifier could have inferred but
+  did not. Reshape the prompt with the boundary stated explicitly,
+  ideally with a concrete byte-level walk-through and an example of
+  the existing convention (a real file from the repo). Almost always
+  this resolves the disagreement on the same model; escalating to a
+  different provider is rarely necessary.
+- **Action for future sessions:** When the orchestrator disagrees with
+  a verifier finding that turns on whether two representations "must
+  match," and the spec relies on a parse-or-canonicalize step to
+  bridge them, choose `reverify-reshaped` (option c) before
+  considering `second-opinion` (option d). The reshape should:
+  1. Name the parse and canonicalize steps explicitly.
+  2. Walk through the byte-level sequence on a concrete example.
+  3. Cite an existing file in the repo that follows the convention,
+     to show the verifier the authorial pattern.
+  Record the adjudication with `cause="context-gap"` and
+  `resolution="reverify-reshaped"` so the metrics surface how often
+  this specific failure mode recurs.
+
 ## Chromium `:focus-visible` Does Not Engage On Programmatic `.focus()` Without Prior Keyboard Input
 
 - **Context:** Playwright tests that target `:focus-visible`-only styles
