@@ -923,6 +923,66 @@
             font-weight: 400;
         }
 
+        .access-code-gate {
+            display: grid;
+            gap: 14px;
+            padding: 22px 24px;
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-lg);
+            background: var(--panel-strong);
+        }
+
+        .access-code-gate-head {
+            display: grid;
+            gap: 6px;
+        }
+
+        .access-code-gate-title {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .access-code-gate-message {
+            margin: 0;
+            color: var(--muted);
+            font-size: 0.95rem;
+        }
+
+        .access-code-gate-form {
+            display: grid;
+            gap: 10px;
+            max-width: 420px;
+        }
+
+        .access-code-gate-label {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text);
+        }
+
+        .access-code-gate-input {
+            width: 100%;
+        }
+
+        .access-code-gate-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .access-code-gate-status {
+            margin: 0;
+            min-height: 1.2em;
+            color: var(--muted);
+            font-size: 0.88rem;
+        }
+
+        .access-code-gate-status.is-mismatch {
+            color: #7f1d1d;
+            font-weight: 600;
+        }
+
         .prefill-issues-badge {
             display: inline-flex;
             align-items: center;
@@ -1114,6 +1174,7 @@
             .prefill-issues,
             .prefill-issues-badge,
             .review-badge,
+            .access-code-gate,
             .empty-state,
             .canvas-form-meta,
             .unsupported-note,
@@ -1358,6 +1419,32 @@
                 <ol id="prefill-issues-groups" class="prefill-issues-groups"></ol>
             </section>
 
+            <section id="access-code-gate"
+                     class="access-code-gate"
+                     aria-labelledby="access-code-gate-title"
+                     hidden>
+                <header class="access-code-gate-head">
+                    <h2 id="access-code-gate-title" class="access-code-gate-title">Form locked</h2>
+                    <p id="access-code-gate-message" class="access-code-gate-message"></p>
+                </header>
+                <form id="access-code-gate-form" class="access-code-gate-form" novalidate>
+                    <label for="access-code-input" class="access-code-gate-label">Access code</label>
+                    <input id="access-code-input"
+                           class="text-input access-code-gate-input"
+                           type="password"
+                           autocomplete="off"
+                           autocapitalize="off"
+                           spellcheck="false">
+                    <div class="access-code-gate-actions">
+                        <button id="access-code-unlock-button" class="button accent" type="submit">Unlock</button>
+                    </div>
+                    <p id="access-code-gate-status"
+                       class="access-code-gate-status"
+                       role="status"
+                       aria-live="polite"></p>
+                </form>
+            </section>
+
             <section id="form-sections" class="form-sections" hidden></section>
 
             <section id="validation-summary" class="validation-summary is-clean" role="status" aria-live="polite" hidden>
@@ -1432,7 +1519,8 @@
             validationErrors: new Map(),
             fieldsBlurred: new Set(),
             visibilitySubscribers: new Map(),
-            customRuleSubscribers: new Map()
+            customRuleSubscribers: new Map(),
+            accessGate: null
         };
 
         let saveToastTimer = null;
@@ -1499,6 +1587,11 @@
         const topbarEl = document.getElementById("topbar");
         const appNameEl = document.getElementById("app-name-heading");
         const brandLogoEl = document.getElementById("brand-logo");
+        const accessCodeGate = document.getElementById("access-code-gate");
+        const accessCodeGateMessage = document.getElementById("access-code-gate-message");
+        const accessCodeGateStatus = document.getElementById("access-code-gate-status");
+        const accessCodeGateForm = document.getElementById("access-code-gate-form");
+        const accessCodeInput = document.getElementById("access-code-input");
 
         const supportsFileSystemAccess = "showOpenFilePicker" in window && "showSaveFilePicker" in window;
 
@@ -1517,6 +1610,8 @@
         formSections.addEventListener("input", handleFieldEditForReviewFlag);
         formSections.addEventListener("change", handleFieldEditForReviewFlag);
         fallbackFileInput.addEventListener("change", handleFallbackFileOpen);
+        accessCodeGateForm.addEventListener("submit", handleAccessCodeFormSubmit);
+        accessCodeInput.addEventListener("keydown", handleAccessCodeKeydown);
         jumpSelect.addEventListener("change", () => {
             if (jumpSelect.value) {
                 activateNavigationTarget(jumpSelect.value);
@@ -1626,12 +1721,14 @@
             submittedByInput.disabled = false;
             submittedByInput.value = state.formData.submittedBy || "";
 
+            setupAccessGate(state.formData);
             renderForm();
             updateStatusPresentation();
             setButtonsEnabled(true);
             updateDirtyPresentation();
             updateValidationSummary();
             void refreshPrintFooter();
+            void tryUrlParamUnlock();
         }
 
         function normalizeFormData(formData) {
@@ -1824,6 +1921,9 @@
             );
 
             for (const section of formData.sections) {
+                if (isSectionLocked(section.sectionId)) {
+                    continue;
+                }
                 formSections.appendChild(renderSection(section));
             }
 
@@ -2650,6 +2750,10 @@
                     continue;
                 }
 
+                if (isSectionLocked(entry.target.sectionId)) {
+                    continue;
+                }
+
                 const button = document.createElement("button");
                 button.type = "button";
                 button.className = "nav-button";
@@ -3178,6 +3282,190 @@
             }
 
             return collection;
+        }
+
+        function constantTimeEquals(hexA, hexB) {
+            // Compare two hex strings without short-circuiting on the first
+            // differing character. Length mismatches always return false but
+            // still iterate to the longer length so timing does not betray
+            // which side was longer.
+            const a = typeof hexA === "string" ? hexA : "";
+            const b = typeof hexB === "string" ? hexB : "";
+            const length = Math.max(a.length, b.length);
+            let diff = a.length ^ b.length;
+            for (let i = 0; i < length; i += 1) {
+                const charA = i < a.length ? a.charCodeAt(i) : 0;
+                const charB = i < b.length ? b.charCodeAt(i) : 0;
+                diff |= charA ^ charB;
+            }
+            return diff === 0;
+        }
+
+        async function computeAccessCodeHash(plainCode, algorithm = "SHA-256") {
+            if (typeof plainCode !== "string" || plainCode.length === 0) {
+                return "";
+            }
+            const encoded = new TextEncoder().encode(plainCode);
+            const buffer = await crypto.subtle.digest(algorithm, encoded);
+            const bytes = new Uint8Array(buffer);
+            let hex = "";
+            for (let i = 0; i < bytes.length; i += 1) {
+                hex += bytes[i].toString(16).padStart(2, "0");
+            }
+            return hex;
+        }
+
+        async function verifyAccessCode(plainCode, expectedHash, algorithm = "SHA-256") {
+            if (typeof expectedHash !== "string" || expectedHash.length === 0) {
+                return false;
+            }
+            const candidate = await computeAccessCodeHash(plainCode, algorithm);
+            if (candidate.length === 0) {
+                return false;
+            }
+            return constantTimeEquals(candidate, expectedHash.toLowerCase());
+        }
+
+        function setupAccessGate(formData) {
+            const accessCode = formData && typeof formData === "object" ? formData.accessCode : null;
+            const hasGate = accessCode
+                && typeof accessCode === "object"
+                && typeof accessCode.hash === "string"
+                && accessCode.hash.length > 0;
+
+            accessCodeGateStatus.textContent = "";
+            accessCodeGateStatus.classList.remove("is-mismatch");
+            accessCodeInput.value = "";
+
+            if (!hasGate) {
+                state.accessGate = null;
+                accessCodeGate.hidden = true;
+                return false;
+            }
+
+            const lockedSections = Array.isArray(accessCode.lockedSections) && accessCode.lockedSections.length > 0
+                ? accessCode.lockedSections.slice()
+                : ["all"];
+
+            state.accessGate = {
+                enabled: true,
+                unlocked: false,
+                hashAlgorithm: typeof accessCode.hashAlgorithm === "string" ? accessCode.hashAlgorithm : "SHA-256",
+                expectedHash: accessCode.hash.toLowerCase(),
+                lockedSections,
+                unlockMessage: typeof accessCode.unlockMessage === "string" && accessCode.unlockMessage.length > 0
+                    ? accessCode.unlockMessage
+                    : "Please enter the access code from the email."
+            };
+
+            accessCodeGateMessage.textContent = state.accessGate.unlockMessage;
+            accessCodeGate.hidden = false;
+            return true;
+        }
+
+        function isSectionLocked(sectionId) {
+            const gate = state.accessGate;
+            if (!gate || !gate.enabled || gate.unlocked) {
+                return false;
+            }
+            if (gate.lockedSections.length === 1 && gate.lockedSections[0] === "all") {
+                return true;
+            }
+            return gate.lockedSections.includes(sectionId);
+        }
+
+        async function attemptUnlock(plainCode, options = {}) {
+            const gate = state.accessGate;
+            if (!gate || !gate.enabled || gate.unlocked) {
+                return false;
+            }
+
+            const match = await verifyAccessCode(plainCode, gate.expectedHash, gate.hashAlgorithm);
+            if (!match) {
+                if (!options.silent) {
+                    accessCodeGateStatus.textContent = "That code did not match.";
+                    accessCodeGateStatus.classList.add("is-mismatch");
+                }
+                return false;
+            }
+
+            state.accessGate.unlocked = true;
+            accessCodeGate.hidden = true;
+            accessCodeInput.value = "";
+            accessCodeGateStatus.textContent = "";
+            accessCodeGateStatus.classList.remove("is-mismatch");
+
+            if (state.formData) {
+                renderForm();
+                updateValidationSummary();
+            }
+
+            return true;
+        }
+
+        async function handleAccessCodeFormSubmit(event) {
+            event.preventDefault();
+            const value = accessCodeInput.value;
+            if (typeof value !== "string" || value.length === 0) {
+                accessCodeGateStatus.textContent = "Please enter the access code.";
+                accessCodeGateStatus.classList.add("is-mismatch");
+                return;
+            }
+            await attemptUnlock(value, { silent: false });
+        }
+
+        function handleAccessCodeKeydown(event) {
+            if (event.key === "Escape") {
+                accessCodeInput.value = "";
+                accessCodeGateStatus.textContent = "";
+                accessCodeGateStatus.classList.remove("is-mismatch");
+            }
+        }
+
+        async function tryUrlParamUnlock() {
+            const gate = state.accessGate;
+            if (!gate || !gate.enabled || gate.unlocked) {
+                return false;
+            }
+
+            let url;
+            try {
+                url = new URL(window.location.href);
+            } catch (_err) {
+                return false;
+            }
+
+            const code = url.searchParams.get("code");
+            if (!code) {
+                return false;
+            }
+
+            const ok = await attemptUnlock(code, { silent: true });
+            url.searchParams.delete("code");
+            try {
+                window.history.replaceState(null, "", url.toString());
+            } catch (_err) {
+                // history.replaceState is restricted in some sandboxed contexts; ignore.
+            }
+            return ok;
+        }
+
+        if (typeof window !== "undefined") {
+            window.__accessCode = Object.assign(window.__accessCode || {}, {
+                constantTimeEquals,
+                computeAccessCodeHash,
+                verifyAccessCode,
+                attemptUnlock,
+                tryUrlParamUnlock,
+                getGateState: () => state.accessGate
+                    ? {
+                        enabled: state.accessGate.enabled,
+                        unlocked: state.accessGate.unlocked,
+                        hashAlgorithm: state.accessGate.hashAlgorithm,
+                        lockedSections: state.accessGate.lockedSections.slice()
+                    }
+                    : null
+            });
         }
 
         async function saveForm(markSubmitted) {
