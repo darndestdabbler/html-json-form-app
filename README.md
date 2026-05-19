@@ -18,6 +18,10 @@ This project provides a renderer and an associated schema for a flexible, human-
 - `docs/planning/` — Durable principles, lessons learned, the strategic proposal driving the current direction, and the PDF/A archival upgrade design stub
 - `docs/session-sets/` — Per-feature session plans, activity logs, and verifier reviews
 
+## Accessibility commitment
+
+This project is committed to WCAG 2.1 Level AA accessibility. This commitment is actively enforced through automated tests, not merely aspirational. The `tests/a11y.spec.js` suite leverages `@axe-core/playwright` to automatically check for common accessibility violations across all sample forms, asserting zero critical or serious issues. This aligns with the durable principle documented in `docs/planning/project-guidance.md` (UI Philosophy / Accessibility baseline). Supplementary checks in `tests/utils/focus-contrast.js` ensure robust focus-ring visibility and contrast, catching issues not covered by axe-core. Additionally, print-mode accessibility is verified to ensure content readability and contrast when rendered for print.
+
 ## Quick start
 
 To serve the renderer:

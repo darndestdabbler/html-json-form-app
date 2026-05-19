@@ -81,6 +81,120 @@
           "costUsd": 0.520395
         }
       ]
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 8,
+      "stepKey": "session-1/commit-push-notify",
+      "dateTime": "2026-05-19T10:22:30.778936+00:00",
+      "description": "Logged the final commit/push/notify step. Renderer a11y fixes (file-input label, contrast adjustments) and tests/a11y.spec.js are bundled in the same commit as session-state.json's currentSession=1 and completedSessions=[1] update. Polish from verifier minor suggestions applied: extracted footer button IDs to a constant and added Remove Row tab-order reachability assertion (parity with Add Row per spec language).",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 1,
+      "stepKey": "session-2/proposal-reread",
+      "dateTime": "2026-05-19T11:05:12.340301+00:00",
+      "description": "Re-read rework-proposal.md \u00a75g for session 2 reconciliation. Three drifts disclosed for the verifier: (a) \u00a75g says 'colors.primary, colors.surface, colors.onSurface clear AA contrast in the print stylesheet' but in this renderer's current applyBranding(), colors.surface only paints the topbar background (display:none in print) and colors.onSurface only paints the .app-name color (also in the hidden topbar). Only colors.primary actually renders in print (via --accent / --accent-strong on section headers and accent text). Print-mode contrast assertion therefore covers colors.primary against the print background (#ffffff); surface/onSurface combinations are documented as not displayed in print at the current renderer's surface area. (b) \u00a75g 'secondary/danger additions introduced in set 7' are not in scope this session \u2014 set 7 has not landed. (c) \u00a75g mentions 9pt minimum text in print; expressed as ~12px in CSS (1pt \u2248 1.333px at 96dpi, so 9pt \u2248 12px). Assertion uses 12px as the canonical pixel equivalent.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 2,
+      "stepKey": "session-2/focus-visibility-helper",
+      "dateTime": "2026-05-19T11:07:12.191101+00:00",
+      "description": "Authored tests/utils/focus-contrast.js. Public API: measureFocusIndicatorContrast(page, locator) and expectFocusIndicatorContrast(page, locator, {minContrast=3}). The helper focuses the element, reads computed outlineColor/outlineWidth/outlineStyle (and falls back to first box-shadow color when outline is none/zero), walks ancestor backgrounds for the first opaque (alpha>=0.95) backgroundColor, composites the focus indicator's rgba onto that background using standard alpha compositing, and computes the WCAG 2.x relative-luminance contrast ratio. Default min 3:1 per SC 1.4.11 (Non-text Contrast). Mechanical helper, no router call needed.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 3,
+      "stepKey": "session-2/print-mode-a11y",
+      "dateTime": "2026-05-19T11:13:53.198502+00:00",
+      "description": "Added Print-mode a11y describe block to tests/a11y.spec.js (5 per-sample font-size tests + 1 brand-color contrast test + 1 structural-readability test). For each sample, page.emulateMedia({media:'print'}) is followed by a TreeWalker pass over every visible text node under #form-sections; any text under 12px (~9pt) is reported as a failure. For branded-contact, .required-badge (carrying var(--accent-strong) = colors.primary = #d97706) is asserted to clear 3:1 against its computed background (it measures ~3.4:1, passing). A second test asserts section-head h2 (>= 3:1) and .field label[for] (>= 4.5:1) remain AA-readable in print under branded colors. Renderer CSS fix to make focus-visibility tests pass: .button/.text-input/.field-control/.nav-button/.jump-select :focus-visible outlines changed from rgba(15,118,110,0.22) (composited 1.37:1) to var(--accent-strong) (~10:1 default theme, ~3.4:1 branded \u2014 both clear 3:1 per WCAG 2.1 SC 1.4.11). .currency-wrap:focus-within updated to match. No schema or behavior changes.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 4,
+      "stepKey": "session-2/print-fixture",
+      "dateTime": "2026-05-19T11:13:53.199494+00:00",
+      "description": "Reused existing renderer/samples/branded-contact.form.json (colors.primary=#d97706, colors.surface=#92400e, colors.onSurface=#fef3c7) \u2014 already exercises the full colors.* surface \u00a75g calls out for set 3 (set 7 adds secondary/danger later). No new fixture authored per spec's 'otherwise reuse' clause.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 5,
+      "stepKey": "session-2/readme-commitment",
+      "dateTime": "2026-05-19T11:14:37.334526+00:00",
+      "description": "Routed README 'Accessibility commitment' section via route(task_type='summarization', max_tier=1) per the Workflow Expectations convention. Inputs: current README, Section 5g excerpt, project-guidance UI Philosophy paragraph. Output saved to /tmp/readme_a11y_section.md for splicing into README between 'Repository layout' and 'Quick start'.",
+      "status": "complete",
+      "routedApiCalls": [
+        {
+          "model": "gemini-flash",
+          "taskType": "summarization",
+          "inputTokens": 1802,
+          "outputTokens": 158,
+          "costUsd": 0.0003651
+        }
+      ]
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 6,
+      "stepKey": "session-2/json-prevalidate",
+      "dateTime": "2026-05-19T11:15:46.484771+00:00",
+      "description": "Pre-validated every JSON artifact bundled into the upcoming verifier prompt per the 'Verifier Truncation' Workflow Expectations convention. json.load OK for all 5 form samples (branded-contact, broken-prefill, employee-onboarding, expense-report, simple-contact), session-state.json, activity-log.json, package.json, and package-lock.json. Sizes all under the 80 KB truncation budget for the verifier prompt window; nothing requires chunked-tail handling.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 7,
+      "stepKey": "session-2/playwright",
+      "dateTime": "2026-05-19T11:15:46.485773+00:00",
+      "description": "Full Playwright suite green: 46 passed (28 existing + 18 a11y including 7 new session-2 tests \u2014 1 focus-visibility custom assertion, 5 per-sample print-mode 9pt font-size checks, 1 print brand-color contrast check, 1 print structural-text AA readability check). Renderer CSS change required for focus-visibility tests to pass (outline color now var(--accent-strong) instead of low-alpha rgba) caused zero regressions in the existing 28 specs (region/workflow focus, axe-core scans, batch-validation, navigation, open-and-save, simple-contact, smoke).",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 8,
+      "stepKey": "session-2/verification",
+      "dateTime": "2026-05-19T11:18:05.798232+00:00",
+      "description": "Cross-provider session-2 verification via route(task_type='session-verification', complexity_hint=70). Verifier model: gemini-pro. Inputs: section 5g extract, session-001 review (already VERIFIED), spec.md, tests/utils/focus-contrast.js, tests/a11y.spec.js, README.md, renderer CSS focus-ring diff. Raw review saved to session-reviews/session-002.md.",
+      "status": "complete",
+      "routedApiCalls": [
+        {
+          "model": "gemini-pro",
+          "taskType": "session-verification",
+          "inputTokens": 15741,
+          "outputTokens": 378,
+          "costUsd": 0.023456250000000005
+        }
+      ]
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 9,
+      "stepKey": "session-2/change-log",
+      "dateTime": "2026-05-19T11:18:39.719134+00:00",
+      "description": "Generated docs/session-sets/a11y-hardening/change-log.md via route(task_type='summarization', max_tier=1). Marks the set complete per workflow Step 8 (last-session change-log lands in the same commit).",
+      "status": "complete",
+      "routedApiCalls": [
+        {
+          "model": "gemini-flash",
+          "taskType": "summarization",
+          "inputTokens": 9574,
+          "outputTokens": 803,
+          "costUsd": 0.0019178999999999997
+        }
+      ]
     }
   ]
 }

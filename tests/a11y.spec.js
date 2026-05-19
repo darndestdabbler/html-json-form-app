@@ -2,6 +2,10 @@
 const path = require('path');
 const { test, expect } = require('@playwright/test');
 const { AxeBuilder } = require('@axe-core/playwright');
+const {
+  expectFocusIndicatorContrast,
+  _internal: { relativeLuminance, contrastRatio, parseCssColor, composite },
+} = require('./utils/focus-contrast');
 
 const SAMPLES = [
   'branded-contact.form.json',
@@ -287,5 +291,220 @@ test.describe('Workflow-level focus', () => {
     // location of those controls. The action row's #footer-save-button and
     // #footer-submit-button are the natural post-form sequence in this
     // renderer; the topbar Save sits before the form in document order.
+  });
+});
+
+// Custom focus-ring contrast assertion. Supplements axe-core, which does not
+// score the contrast of the focus indicator itself in the rule-set version
+// pinned by this suite (per rework-proposal.md §5g and the session-2 spec).
+test.describe('Focus-visibility custom contrast assertion', () => {
+  test.beforeEach(async ({ page }) => {
+    await trackConsoleErrors(page);
+  });
+
+  test.afterEach(async ({ page }) => {
+    await assertNoConsoleErrors(page);
+  });
+
+  test('focus indicator >= 3:1 contrast for representative interactive controls (simple-contact)', async ({ page }) => {
+    await openFormWithFallback(page, samplePath('simple-contact.form.json'));
+    await expect(page.locator('#form-sections')).toBeVisible();
+
+    // Representative interactive surfaces: topbar control, text input,
+    // textarea, and footer action buttons.
+    const targets = [
+      { name: 'topbar Open button', locator: page.locator('#open-button') },
+      {
+        name: 'text input (full-name)',
+        locator: page
+          .locator('#section-contact-details .field[data-field-id="full-name"]')
+          .locator('input, select, textarea')
+          .first(),
+      },
+      {
+        name: 'textarea (message)',
+        locator: page
+          .locator('#section-contact-details .field[data-field-id="message"]')
+          .locator('textarea')
+          .first(),
+      },
+      { name: 'footer Save button', locator: page.locator('#footer-save-button') },
+      { name: 'footer Save & Mark Submitted button', locator: page.locator('#footer-submit-button') },
+    ];
+
+    for (const target of targets) {
+      await expectFocusIndicatorContrast(page, target.locator, { minContrast: 3 });
+    }
+  });
+});
+
+test.describe('Print-mode a11y', () => {
+  test.beforeEach(async ({ page }) => {
+    await trackConsoleErrors(page);
+  });
+
+  test.afterEach(async ({ page }) => {
+    await assertNoConsoleErrors(page);
+  });
+
+  // 9pt ≈ 12px at 96 DPI (1pt = 1.333...px). The minimum print body text
+  // size in §5g maps to 12px in CSS computed styles, which is what
+  // getComputedStyle returns when emulateMedia({ media: 'print' }) is active.
+  const PRINT_MIN_FONT_SIZE_PX = 12;
+
+  for (const sampleName of SAMPLES) {
+    test(`print: all visible #form-sections text >= 9pt (12px) — ${sampleName}`, async ({ page }) => {
+      await openFormWithFallback(page, samplePath(sampleName));
+      await expect(page.locator('#form-sections')).toBeVisible();
+      await page.emulateMedia({ media: 'print' });
+
+      const offenders = await page.evaluate((minFontSizePx) => {
+        const formSections = document.getElementById('form-sections');
+        if (!formSections) return [];
+        const found = [];
+        // Walk text nodes; skip whitespace-only nodes and any text whose
+        // ancestor chain has display:none / visibility:hidden in print mode.
+        const walker = document.createTreeWalker(formSections, NodeFilter.SHOW_TEXT, {
+          acceptNode(node) {
+            const text = (node.textContent || '').trim();
+            if (!text) return NodeFilter.FILTER_REJECT;
+            let el = node.parentElement;
+            while (el && el !== document.documentElement) {
+              const cs = window.getComputedStyle(el);
+              if (cs.display === 'none' || cs.visibility === 'hidden') {
+                return NodeFilter.FILTER_REJECT;
+              }
+              el = el.parentElement;
+            }
+            return NodeFilter.FILTER_ACCEPT;
+          },
+        });
+        let node;
+        while ((node = walker.nextNode())) {
+          const parent = node.parentElement;
+          if (!parent) continue;
+          const fontSizePx = parseFloat(window.getComputedStyle(parent).fontSize);
+          if (Number.isFinite(fontSizePx) && fontSizePx < minFontSizePx) {
+            found.push({
+              text: (node.textContent || '').trim().slice(0, 80),
+              fontSizePx,
+              tagName: parent.tagName,
+              className: typeof parent.className === 'string' ? parent.className : null,
+            });
+          }
+        }
+        return found;
+      }, PRINT_MIN_FONT_SIZE_PX);
+
+      expect(
+        offenders,
+        offenders.length
+          ? `Found ${offenders.length} text node(s) under 12px in print mode:\n${JSON.stringify(offenders, null, 2)}`
+          : '',
+      ).toEqual([]);
+    });
+  }
+
+  test('print: branded primary color (required-badge marker) clears 3:1 against print background — branded-contact', async ({ page }) => {
+    // colors.primary is the only brand color that renders in print on the
+    // current renderer. colors.surface paints only the topbar background
+    // and colors.onSurface only the .app-name color — both topbar children
+    // are display:none in the @media print stylesheet, so they are not
+    // visible on the printed page and cannot meaningfully be contrast-tested.
+    // The required-badge marker is the canonical surface for primary-on-
+    // print-background, and is treated as a non-text indicator per WCAG 2.1
+    // SC 1.4.11 (3:1 minimum) because its glyph is aria-hidden="true".
+    await openFormWithFallback(page, samplePath('branded-contact.form.json'));
+    await expect(page.locator('#form-sections')).toBeVisible();
+    await page.emulateMedia({ media: 'print' });
+
+    const badge = page.locator('.required-badge').first();
+    await expect(badge).toBeVisible();
+
+    const measurement = await badge.evaluate((el) => {
+      const cs = window.getComputedStyle(el);
+      let bg = 'rgb(255, 255, 255)';
+      let cur = el.parentElement;
+      while (cur) {
+        const c = window.getComputedStyle(cur).backgroundColor;
+        const m = c.match(/rgba?\(([^)]+)\)/i);
+        if (m) {
+          const parts = m[1].split(/[\s,/]+/).filter(Boolean).map(Number);
+          const alpha = parts.length === 4 ? parts[3] : 1;
+          if (alpha >= 0.95) {
+            bg = c;
+            break;
+          }
+        }
+        cur = cur.parentElement;
+      }
+      return { color: cs.color, backgroundColor: bg };
+    });
+
+    const fgRgba = parseCssColor(measurement.color);
+    const bgRgba = parseCssColor(measurement.backgroundColor);
+    expect(fgRgba, `parseable foreground color from ${measurement.color}`).toBeTruthy();
+    expect(bgRgba, `parseable background color from ${measurement.backgroundColor}`).toBeTruthy();
+    const bgRgb = [bgRgba[0], bgRgba[1], bgRgba[2]];
+    const fgRgb = fgRgba[3] < 1 ? composite(fgRgba, bgRgb) : [fgRgba[0], fgRgba[1], fgRgba[2]];
+    const ratio = contrastRatio(fgRgb, bgRgb);
+
+    expect(
+      ratio,
+      `Brand primary required-badge in print: ${measurement.color} on ${measurement.backgroundColor} measured ${ratio.toFixed(2)}:1; WCAG 2.1 SC 1.4.11 requires >= 3:1.`,
+    ).toBeGreaterThanOrEqual(3);
+  });
+
+  test('print: section headers and field labels remain readable against print background — branded-contact', async ({ page }) => {
+    // §5g requires that section headers, field labels, and field values
+    // remain readable when brand colors are extreme. The print stylesheet
+    // hard-codes body color #111111 on white background for non-brand text
+    // (section heads, labels, values) — verify that here so a future tweak
+    // that lets brand color bleed into structural text fails this check.
+    await openFormWithFallback(page, samplePath('branded-contact.form.json'));
+    await expect(page.locator('#form-sections')).toBeVisible();
+    await page.emulateMedia({ media: 'print' });
+
+    const probes = [
+      { selector: '.section-head h2', kind: 'section header', minContrast: 3 },
+      // The renderer's text/email/textarea labels are bare <label for> elements
+      // without a .field-label class (that class is reserved for group labels
+      // and unsupported-field placeholders). Target the canonical <label>
+      // markup so this probe applies to the common case in branded-contact.
+      { selector: '.field label[for]', kind: 'field label', minContrast: 4.5 },
+    ];
+
+    for (const probe of probes) {
+      const el = page.locator(probe.selector).first();
+      await expect(el, `${probe.kind} present`).toBeVisible();
+      const m = await el.evaluate((node) => {
+        const cs = window.getComputedStyle(node);
+        let bg = 'rgb(255, 255, 255)';
+        let cur = node.parentElement;
+        while (cur) {
+          const c = window.getComputedStyle(cur).backgroundColor;
+          const mm = c.match(/rgba?\(([^)]+)\)/i);
+          if (mm) {
+            const parts = mm[1].split(/[\s,/]+/).filter(Boolean).map(Number);
+            const alpha = parts.length === 4 ? parts[3] : 1;
+            if (alpha >= 0.95) {
+              bg = c;
+              break;
+            }
+          }
+          cur = cur.parentElement;
+        }
+        return { color: cs.color, backgroundColor: bg, fontSize: cs.fontSize };
+      });
+      const fgRgba = parseCssColor(m.color);
+      const bgRgba = parseCssColor(m.backgroundColor);
+      const bgRgb = [bgRgba[0], bgRgba[1], bgRgba[2]];
+      const fgRgb = fgRgba[3] < 1 ? composite(fgRgba, bgRgb) : [fgRgba[0], fgRgba[1], fgRgba[2]];
+      const ratio = contrastRatio(fgRgb, bgRgb);
+      expect(
+        ratio,
+        `${probe.kind} (${probe.selector}) in print: ${m.color} on ${m.backgroundColor} at ${m.fontSize} measured ${ratio.toFixed(2)}:1; required >= ${probe.minContrast}:1.`,
+      ).toBeGreaterThanOrEqual(probe.minContrast);
+    }
   });
 });
