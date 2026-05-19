@@ -216,6 +216,36 @@ intentionally because the router configuration and behavior is shared.
 
 ## Repo-specific lessons
 
+## Chromium `:focus-visible` Does Not Engage On Programmatic `.focus()` Without Prior Keyboard Input
+
+- **Context:** Playwright tests that target `:focus-visible`-only styles
+  (e.g., focus-ring contrast assertions). Surfaced during
+  `a11y-hardening` session 2 while building
+  `tests/utils/focus-contrast.js`.
+- **Failure or friction:** Calling `await locator.focus()` from a freshly
+  loaded page set `:focus` but not `:focus-visible`. The custom
+  focus-contrast helper read `outline-width: 0` and reported "Focus
+  indicator missing on #open-button" even though the renderer's CSS
+  defines a `:focus-visible` outline. Cause: Chromium only matches
+  `:focus-visible` when the agent's most-recent input modality is
+  keyboard-like; the very first programmatic focus on a page has no
+  prior modality and is treated as pointer/script-initiated.
+- **Lesson:** To exercise `:focus-visible`-only styles via Playwright,
+  the agent must be put in keyboard-input mode before the programmatic
+  focus call. The simplest reliable workaround is
+  `await page.keyboard.press('Tab')` once at the start of the focus
+  measurement; from then on, `locator.focus()` engages
+  `:focus-visible` for the rest of the page session. This applies to
+  any browser-test session in this repo that wants to assert
+  `:focus-visible` styling (focus rings, focus-only color changes,
+  focus-driven adjacency rules).
+- **Action for future sessions:** Any helper that measures a
+  `:focus-visible`-only style should call `await page.keyboard.press('Tab')`
+  internally before its first `locator.focus()`. Do not rely on
+  `locator.focus()` alone. If a test fails with "Focus indicator
+  missing" on an element whose CSS clearly defines a `:focus-visible`
+  ring, suspect this gotcha first.
+
 ## Verifier Truncation Blinds The Verifier To Defects Inside Large Included Files
 
 - **Collapsed to reference.** Promoted to `project-guidance.md` →
