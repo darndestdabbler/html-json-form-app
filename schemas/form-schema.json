@@ -494,6 +494,10 @@
         "required": {
           "type": "boolean"
         },
+        "requiresHumanReview": {
+          "type": "boolean",
+          "description": "When true on a populated field, the renderer treats the value as AI-suggested until the human either edits the field or explicitly confirms it. Preserved in drafts on plain Save; purged on Save & Mark Submitted because submission is the human certification."
+        },
         "defaultValue": {},
         "placeholder": {
           "type": "string"

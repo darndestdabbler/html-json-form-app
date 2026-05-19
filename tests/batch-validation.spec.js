@@ -1,4 +1,5 @@
 // @ts-check
+const fs = require('fs/promises');
 const path = require('path');
 const { test, expect } = require('@playwright/test');
 
@@ -19,6 +20,15 @@ const TEST_IDS = {
   panelLoadSurface: 'batch-validation:prefill-panel-load-surface',
   panelClickFocus: 'batch-validation:prefill-panel-click-focus',
   panelHiddenOnClean: 'batch-validation:prefill-panel-hidden-on-clean',
+  reviewInitial: 'batch-validation:review-initial-load-surface',
+  reviewPerFieldAccept: 'batch-validation:review-per-field-accept',
+  reviewEditClears: 'batch-validation:review-edit-clears-flag',
+  reviewConfirmAll: 'batch-validation:review-confirm-all-reviewed',
+  reviewDraftPreserves: 'batch-validation:review-draft-save-preserves-flags',
+  reviewSubmitPurges: 'batch-validation:review-submit-save-purges-flags',
+  reviewSubmitBlocked: 'batch-validation:review-submit-blocked-while-flagged',
+  purgePure: 'batch-validation:purge-pure-function',
+  purgeIdempotent: 'batch-validation:purge-idempotent-on-clean-form',
 };
 
 const TEST_DATA = {
@@ -235,5 +245,358 @@ test.describe('Pre-fill issues panel — load-time surface', () => {
 
     await expect(page.locator('#file-name')).toHaveText('simple-contact.form.json');
     await expect(page.locator('#prefill-issues')).toBeHidden();
+  });
+});
+
+function buildAiPrefilledFixture() {
+  return {
+    formTitle: 'AI Prefilled Sample',
+    formDescription: 'Fixture exercising requiresHumanReview lifecycle.',
+    status: 'in-progress',
+    sections: [
+      {
+        sectionId: 'applicant',
+        sectionTitle: 'Applicant',
+        sectionType: 'standard',
+        fields: [
+          {
+            fieldId: 'clean-field',
+            fieldLabel: 'Clean Field',
+            fieldType: 'text',
+            value: 'already-good',
+          },
+          {
+            fieldId: 'flagged-text',
+            fieldLabel: 'Flagged Text',
+            fieldType: 'text',
+            requiresHumanReview: true,
+            value: 'ai-text-value',
+          },
+          {
+            fieldId: 'flagged-textarea',
+            fieldLabel: 'Flagged Textarea',
+            fieldType: 'textarea',
+            requiresHumanReview: true,
+            value: 'ai-textarea-value',
+          },
+        ],
+      },
+      {
+        sectionId: 'approvers',
+        sectionTitle: 'Approvers',
+        sectionType: 'repeating',
+        minRows: 1,
+        maxRows: 3,
+        fields: [
+          {
+            fieldId: 'approver-name',
+            fieldLabel: 'Approver Name',
+            fieldType: 'text',
+            requiresHumanReview: true,
+          },
+        ],
+        rows: [
+          { 'approver-name': 'ai-approver-1' },
+        ],
+      },
+      {
+        sectionId: 'preferences',
+        sectionTitle: 'Preferences',
+        sectionType: 'tabbed',
+        tabs: [
+          {
+            tabId: 'communication',
+            tabTitle: 'Communication',
+            fields: [
+              {
+                fieldId: 'preferred-channel',
+                fieldLabel: 'Preferred Channel',
+                fieldType: 'text',
+                requiresHumanReview: true,
+                value: 'ai-channel',
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  };
+}
+
+async function writeFixture(testInfo, fileBaseName, formData) {
+  const filePath = testInfo.outputPath(fileBaseName);
+  await fs.writeFile(filePath, `${JSON.stringify(formData, null, 2)}\n`, 'utf8');
+  return filePath;
+}
+
+test.describe('requiresHumanReview lifecycle', () => {
+  test.beforeEach(async ({ page }) => {
+    const consoleErrors = [];
+    consoleErrorsByPage.set(page, consoleErrors);
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') {
+        consoleErrors.push(msg.text());
+      }
+    });
+
+    await page.addInitScript(() => {
+      delete window.showOpenFilePicker;
+      delete window.showSaveFilePicker;
+      window.confirm = () => true;
+    });
+
+    await page.goto('/index.html');
+  });
+
+  test.afterEach(async ({ page }) => {
+    const consoleErrors = consoleErrorsByPage.get(page) || [];
+    expect(consoleErrors, consoleErrors.join('\n')).toEqual([]);
+  });
+
+  test('Load surfaces the review badge, flagged fields, and disables submit', async ({ page }, testInfo) => {
+    test.info().annotations.push({ type: 'test-id', description: TEST_IDS.reviewInitial });
+
+    const fixturePath = await writeFixture(testInfo, 'ai-prefilled.form.json', buildAiPrefilledFixture());
+    await openFormWithFallback(page, fixturePath);
+
+    await expect(page.locator('#review-badge')).toBeVisible();
+    await expect(page.locator('#review-badge-count')).toHaveText('4 fields still need review');
+    await expect(page.locator('#confirm-all-button')).toBeVisible();
+    await expect(page.locator('#footer-submit-button')).toBeDisabled();
+    await expect(page.locator('#footer-save-button')).toBeEnabled();
+    await expect(page.locator('#save-button')).toBeEnabled();
+
+    const cleanField = page.locator('.field[data-field-id="clean-field"]');
+    await expect(cleanField).not.toHaveClass(/is-ai-suggested/);
+    await expect(cleanField.locator('.field-review')).toHaveCount(0);
+
+    const flaggedText = page.locator('.field[data-field-id="flagged-text"]');
+    await expect(flaggedText).toHaveClass(/is-ai-suggested/);
+    await expect(flaggedText.locator('.field-review-text')).toHaveText('AI-suggested — please confirm or edit.');
+    await expect(flaggedText.locator('.field-review-accept')).toHaveText('Accept');
+
+    const flaggedTextarea = page.locator('.field[data-field-id="flagged-textarea"]');
+    await expect(flaggedTextarea).toHaveClass(/is-ai-suggested/);
+
+    const flaggedRepeating = page.locator('.field[data-field-id="approver-name"][data-row-index="0"]');
+    await expect(flaggedRepeating).toHaveClass(/is-ai-suggested/);
+
+    const flaggedTab = page.locator('.field[data-field-id="preferred-channel"]');
+    await expect(flaggedTab).toHaveClass(/is-ai-suggested/);
+
+    await expect(page.locator('.field.is-ai-suggested')).toHaveCount(4);
+  });
+
+  test('Per-field Accept clears that single flag and decrements the badge', async ({ page }, testInfo) => {
+    test.info().annotations.push({ type: 'test-id', description: TEST_IDS.reviewPerFieldAccept });
+
+    const fixturePath = await writeFixture(testInfo, 'ai-prefilled.form.json', buildAiPrefilledFixture());
+    await openFormWithFallback(page, fixturePath);
+
+    await page.locator('.field[data-field-id="flagged-text"] .field-review-accept').click();
+
+    const flaggedText = page.locator('.field[data-field-id="flagged-text"]');
+    await expect(flaggedText).not.toHaveClass(/is-ai-suggested/);
+    await expect(flaggedText.locator('.field-review')).toHaveCount(0);
+    await expect(page.locator('input[name="flagged-text"]')).toHaveValue('ai-text-value');
+
+    await expect(page.locator('#review-badge-count')).toHaveText('3 fields still need review');
+    await expect(page.locator('.field.is-ai-suggested')).toHaveCount(3);
+    await expect(page.locator('#footer-submit-button')).toBeDisabled();
+  });
+
+  test('Typing into a flagged field clears its flag', async ({ page }, testInfo) => {
+    test.info().annotations.push({ type: 'test-id', description: TEST_IDS.reviewEditClears });
+
+    const fixturePath = await writeFixture(testInfo, 'ai-prefilled.form.json', buildAiPrefilledFixture());
+    await openFormWithFallback(page, fixturePath);
+
+    const textarea = page.locator('textarea[name="flagged-textarea"]');
+    await textarea.fill('human-rewritten value');
+
+    const flaggedTextarea = page.locator('.field[data-field-id="flagged-textarea"]');
+    await expect(flaggedTextarea).not.toHaveClass(/is-ai-suggested/);
+    await expect(flaggedTextarea.locator('.field-review')).toHaveCount(0);
+
+    await expect(page.locator('#review-badge-count')).toHaveText('3 fields still need review');
+    await expect(page.locator('.field.is-ai-suggested')).toHaveCount(3);
+
+    const flaggedText = page.locator('.field[data-field-id="flagged-text"]');
+    await expect(flaggedText).toHaveClass(/is-ai-suggested/);
+  });
+
+  test('Confirm all reviewed clears every flag and unblocks submit', async ({ page }, testInfo) => {
+    test.info().annotations.push({ type: 'test-id', description: TEST_IDS.reviewConfirmAll });
+
+    const fixturePath = await writeFixture(testInfo, 'ai-prefilled.form.json', buildAiPrefilledFixture());
+    await openFormWithFallback(page, fixturePath);
+
+    await page.locator('#confirm-all-button').click();
+
+    await expect(page.locator('.field.is-ai-suggested')).toHaveCount(0);
+    await expect(page.locator('.field-review')).toHaveCount(0);
+    await expect(page.locator('#review-badge')).toBeHidden();
+    await expect(page.locator('#footer-submit-button')).toBeEnabled();
+  });
+
+  test('Save & Mark Submitted is blocked while any flag remains, after partial accept', async ({ page }, testInfo) => {
+    test.info().annotations.push({ type: 'test-id', description: TEST_IDS.reviewSubmitBlocked });
+
+    const fixturePath = await writeFixture(testInfo, 'ai-prefilled.form.json', buildAiPrefilledFixture());
+    await openFormWithFallback(page, fixturePath);
+
+    await expect(page.locator('#footer-submit-button')).toBeDisabled();
+
+    await page.locator('.field[data-field-id="flagged-text"] .field-review-accept').click();
+    await page.locator('.field[data-field-id="flagged-textarea"] .field-review-accept').click();
+    await page.locator('.field[data-field-id="approver-name"][data-row-index="0"] .field-review-accept').click();
+
+    await expect(page.locator('#footer-submit-button')).toBeDisabled();
+    await expect(page.locator('#review-badge-count')).toHaveText('1 field still needs review');
+
+    await page.locator('.field[data-field-id="preferred-channel"] .field-review-accept').click();
+
+    await expect(page.locator('#review-badge')).toBeHidden();
+    await expect(page.locator('#footer-submit-button')).toBeEnabled();
+  });
+
+  test('Plain Save preserves requiresHumanReview flags in the written JSON', async ({ page }, testInfo) => {
+    test.info().annotations.push({ type: 'test-id', description: TEST_IDS.reviewDraftPreserves });
+
+    const fixturePath = await writeFixture(testInfo, 'ai-prefilled.form.json', buildAiPrefilledFixture());
+    await openFormWithFallback(page, fixturePath);
+
+    const downloadPromise = page.waitForEvent('download');
+    await page.locator('#footer-save-button').click();
+    const download = await downloadPromise;
+    const savedPath = testInfo.outputPath('draft-' + download.suggestedFilename());
+    await download.saveAs(savedPath);
+
+    const savedForm = JSON.parse(await fs.readFile(savedPath, 'utf8'));
+    const applicantFields = savedForm.sections.find((s) => s.sectionId === 'applicant').fields;
+    expect(applicantFields.find((f) => f.fieldId === 'flagged-text').requiresHumanReview).toBe(true);
+    expect(applicantFields.find((f) => f.fieldId === 'flagged-textarea').requiresHumanReview).toBe(true);
+
+    const approverField = savedForm.sections.find((s) => s.sectionId === 'approvers').fields[0];
+    expect(approverField.requiresHumanReview).toBe(true);
+
+    const tabFields = savedForm.sections.find((s) => s.sectionId === 'preferences').tabs[0].fields;
+    expect(tabFields.find((f) => f.fieldId === 'preferred-channel').requiresHumanReview).toBe(true);
+  });
+
+  test('Save & Mark Submitted purges every requiresHumanReview flag from the written JSON', async ({ page }, testInfo) => {
+    test.info().annotations.push({ type: 'test-id', description: TEST_IDS.reviewSubmitPurges });
+
+    const fixturePath = await writeFixture(testInfo, 'ai-prefilled.form.json', buildAiPrefilledFixture());
+    await openFormWithFallback(page, fixturePath);
+
+    await page.locator('#confirm-all-button').click();
+
+    const downloadPromise = page.waitForEvent('download');
+    await page.locator('#footer-submit-button').click();
+    const download = await downloadPromise;
+    const savedPath = testInfo.outputPath('submitted-' + download.suggestedFilename());
+    await download.saveAs(savedPath);
+
+    const savedText = await fs.readFile(savedPath, 'utf8');
+    expect(savedText).not.toContain('"requiresHumanReview"');
+
+    const savedForm = JSON.parse(savedText);
+    expect(savedForm.status).toBe('submitted');
+
+    const allFieldDefs = [];
+    for (const section of savedForm.sections) {
+      if (Array.isArray(section.fields)) allFieldDefs.push(...section.fields);
+      if (Array.isArray(section.tabs)) {
+        for (const tab of section.tabs) {
+          if (Array.isArray(tab.fields)) allFieldDefs.push(...tab.fields);
+        }
+      }
+    }
+    for (const field of allFieldDefs) {
+      expect(field).not.toHaveProperty('requiresHumanReview');
+    }
+  });
+});
+
+test.describe('purgeRequiresHumanReviewFlags pure function', () => {
+  test.beforeEach(async ({ page }) => {
+    const consoleErrors = [];
+    consoleErrorsByPage.set(page, consoleErrors);
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') {
+        consoleErrors.push(msg.text());
+      }
+    });
+
+    await page.goto('/index.html');
+  });
+
+  test.afterEach(async ({ page }) => {
+    const consoleErrors = consoleErrorsByPage.get(page) || [];
+    expect(consoleErrors, consoleErrors.join('\n')).toEqual([]);
+  });
+
+  test('Strips requiresHumanReview from every field across all section types without mutating input', async ({ page }) => {
+    test.info().annotations.push({ type: 'test-id', description: TEST_IDS.purgePure });
+
+    const inputData = buildAiPrefilledFixture();
+
+    const { resultSerialized, inputSerialized, resultIsSameReference } = await page.evaluate((data) => {
+      const before = JSON.stringify(data);
+      const result = window.__batchValidation.purgeRequiresHumanReviewFlags(data);
+      return {
+        resultSerialized: JSON.stringify(result),
+        inputSerialized: JSON.stringify(data),
+        resultIsSameReference: result === data,
+      };
+    }, inputData);
+
+    expect(resultIsSameReference).toBe(false);
+    expect(resultSerialized).not.toContain('"requiresHumanReview"');
+    expect(inputSerialized).toContain('"requiresHumanReview":true');
+
+    const parsedResult = JSON.parse(resultSerialized);
+    const applicantFields = parsedResult.sections.find((s) => s.sectionId === 'applicant').fields;
+    expect(applicantFields.find((f) => f.fieldId === 'clean-field').value).toBe('already-good');
+    expect(applicantFields.find((f) => f.fieldId === 'flagged-text').value).toBe('ai-text-value');
+    expect(applicantFields.find((f) => f.fieldId === 'flagged-text')).not.toHaveProperty('requiresHumanReview');
+
+    const approverSection = parsedResult.sections.find((s) => s.sectionId === 'approvers');
+    expect(approverSection.fields[0]).not.toHaveProperty('requiresHumanReview');
+    expect(approverSection.rows[0]['approver-name']).toBe('ai-approver-1');
+
+    const tabFields = parsedResult.sections.find((s) => s.sectionId === 'preferences').tabs[0].fields;
+    expect(tabFields[0]).not.toHaveProperty('requiresHumanReview');
+    expect(tabFields[0].value).toBe('ai-channel');
+  });
+
+  test('Returns a deep clone when the form has no flagged fields', async ({ page }) => {
+    test.info().annotations.push({ type: 'test-id', description: TEST_IDS.purgeIdempotent });
+
+    const cleanForm = {
+      formTitle: 'Already Clean',
+      sections: [
+        {
+          sectionId: 'only-section',
+          sectionTitle: 'Only Section',
+          sectionType: 'standard',
+          fields: [
+            { fieldId: 'field-a', fieldLabel: 'Field A', fieldType: 'text', value: 'a' },
+          ],
+        },
+      ],
+    };
+
+    const { equal, sameReference } = await page.evaluate((data) => {
+      const result = window.__batchValidation.purgeRequiresHumanReviewFlags(data);
+      return {
+        equal: JSON.stringify(result) === JSON.stringify(data),
+        sameReference: result === data,
+      };
+    }, cleanForm);
+
+    expect(equal).toBe(true);
+    expect(sameReference).toBe(false);
   });
 });

@@ -845,6 +845,108 @@
             font-weight: 400;
         }
 
+        .review-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 4px 4px 4px 14px;
+            border: 1px solid rgba(180, 83, 9, 0.4);
+            border-radius: 999px;
+            background: rgba(180, 83, 9, 0.12);
+            color: #7c2d12;
+            font-size: 0.9rem;
+            font-weight: 600;
+            line-height: 1.2;
+        }
+
+        .review-badge-count {
+            white-space: nowrap;
+        }
+
+        .review-badge-button {
+            min-height: 32px;
+            padding: 0 14px;
+            border: 1px solid rgba(124, 45, 18, 0.45);
+            border-radius: 999px;
+            background: #ffffff;
+            color: #7c2d12;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .review-badge-button:hover:enabled,
+        .review-badge-button:focus-visible {
+            background: rgba(180, 83, 9, 0.08);
+        }
+
+        .review-badge-button:focus-visible {
+            outline: 3px solid rgba(180, 83, 9, 0.4);
+            outline-offset: 2px;
+        }
+
+        .field.is-ai-suggested .field-control,
+        .field.is-ai-suggested .currency-wrap,
+        .field.is-ai-suggested .checkbox-row,
+        .field.is-ai-suggested .choice-option {
+            border-color: var(--warning);
+            box-shadow: 0 0 0 1px rgba(180, 83, 9, 0.22);
+        }
+
+        .field.is-ai-suggested > label,
+        .field.is-ai-suggested .field-label,
+        .field.is-ai-suggested .checkbox-label {
+            color: #7c2d12;
+        }
+
+        .field-review {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px 12px;
+            margin: 4px 0 0 0;
+            color: #7c2d12;
+            font-size: 0.86rem;
+            font-weight: 600;
+        }
+
+        .field-review-text {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .field-review-text::before {
+            content: "";
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--warning);
+        }
+
+        .field-review-accept {
+            min-height: 32px;
+            padding: 0 12px;
+            border: 1px solid rgba(124, 45, 18, 0.4);
+            border-radius: 999px;
+            background: #ffffff;
+            color: #7c2d12;
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .field-review-accept:hover:enabled,
+        .field-review-accept:focus-visible {
+            background: rgba(180, 83, 9, 0.08);
+        }
+
+        .field-review-accept:focus-visible {
+            outline: 2px solid rgba(180, 83, 9, 0.45);
+            outline-offset: 2px;
+        }
+
         .field-error {
             margin: 0;
             color: #b91c1c;
@@ -1017,6 +1119,10 @@
         <img id="brand-logo" class="brand-logo" src="" alt="" hidden>
         <h1 id="app-name-heading" class="app-name">Form Workspace</h1>
         <div class="topbar-controls">
+            <div id="review-badge" class="review-badge" role="status" aria-live="polite" hidden>
+                <span id="review-badge-count" class="review-badge-count"></span>
+                <button id="confirm-all-button" class="review-badge-button" type="button">Confirm all reviewed</button>
+            </div>
             <span id="topbar-filename" class="topbar-filename"></span>
             <button id="open-button" class="topbar-button" type="button">Open Form</button>
             <button id="save-button" class="topbar-button" type="button" disabled>Save</button>
@@ -1158,6 +1264,9 @@
         const prefillIssues = document.getElementById("prefill-issues");
         const prefillIssuesCount = document.getElementById("prefill-issues-count");
         const prefillIssuesGroups = document.getElementById("prefill-issues-groups");
+        const reviewBadge = document.getElementById("review-badge");
+        const reviewBadgeCount = document.getElementById("review-badge-count");
+        const confirmAllButton = document.getElementById("confirm-all-button");
         const topbarEl = document.getElementById("topbar");
         const appNameEl = document.getElementById("app-name-heading");
         const brandLogoEl = document.getElementById("brand-logo");
@@ -1169,6 +1278,9 @@
         saveButton.addEventListener("click", () => saveForm(false));
         footerSaveButton.addEventListener("click", () => saveForm(false));
         footerSubmitButton.addEventListener("click", () => saveForm(true));
+        confirmAllButton.addEventListener("click", confirmAllReviewed);
+        formSections.addEventListener("input", handleFieldEditForReviewFlag);
+        formSections.addEventListener("change", handleFieldEditForReviewFlag);
         fallbackFileInput.addEventListener("change", handleFallbackFileOpen);
         jumpSelect.addEventListener("change", () => {
             if (jumpSelect.value) {
@@ -1788,7 +1900,7 @@
                 }
             }
 
-            registerField({
+            const entry = {
                 fieldId: field.fieldId,
                 sectionId: context.section.sectionId,
                 tabId: context.tabId || "",
@@ -1800,8 +1912,12 @@
                 context,
                 valueRef,
                 entryKey: buildEntryKey(context, field),
-                isConditionallyHidden: false
-            });
+                isConditionallyHidden: false,
+                reviewElement: null
+            };
+
+            registerField(entry);
+            applyReviewFlagPresentation(entry);
 
             return fieldWrapper;
         }
@@ -2554,6 +2670,263 @@
             return entries[0] || null;
         }
 
+        function applyReviewFlagPresentation(entry) {
+            if (!entry || !entry.field) {
+                return;
+            }
+
+            const isFlagged = entry.field.requiresHumanReview === true;
+            entry.wrapper.classList.toggle("is-ai-suggested", isFlagged);
+
+            if (entry.focusElement && entry.focusElement.setAttribute && entry.focusElement.removeAttribute) {
+                if (isFlagged) {
+                    entry.focusElement.setAttribute("data-ai-suggested", "true");
+                } else {
+                    entry.focusElement.removeAttribute("data-ai-suggested");
+                }
+            }
+
+            if (!isFlagged) {
+                if (entry.reviewElement && entry.reviewElement.parentNode) {
+                    entry.reviewElement.parentNode.removeChild(entry.reviewElement);
+                }
+                entry.reviewElement = null;
+                return;
+            }
+
+            if (entry.reviewElement) {
+                return;
+            }
+
+            const review = document.createElement("div");
+            review.className = "field-review";
+            review.dataset.entryKey = entry.entryKey;
+
+            const text = document.createElement("span");
+            text.className = "field-review-text";
+            text.textContent = "AI-suggested — please confirm or edit.";
+            review.appendChild(text);
+
+            const acceptButton = document.createElement("button");
+            acceptButton.type = "button";
+            acceptButton.className = "field-review-accept";
+            acceptButton.textContent = "Accept";
+            acceptButton.addEventListener("click", () => clearReviewFlagForEntry(entry, { focusField: true }));
+            review.appendChild(acceptButton);
+
+            if (entry.errorElement && entry.errorElement.parentNode === entry.wrapper) {
+                entry.wrapper.insertBefore(review, entry.errorElement);
+            } else {
+                entry.wrapper.appendChild(review);
+            }
+
+            entry.reviewElement = review;
+        }
+
+        function clearReviewFlagForEntry(entry, options = {}) {
+            if (!entry || !entry.field || entry.field.requiresHumanReview !== true) {
+                return;
+            }
+
+            entry.field.requiresHumanReview = false;
+            applyReviewFlagPresentation(entry);
+            markFormDirty();
+
+            if (options.focusField && entry.focusElement) {
+                focusElementAfterScroll(entry.focusElement);
+            }
+        }
+
+        function handleFieldEditForReviewFlag(event) {
+            if (!state.formData) {
+                return;
+            }
+
+            const target = event.target;
+            if (!target || !target.closest) {
+                return;
+            }
+
+            const fieldWrapper = target.closest(".field");
+            if (!fieldWrapper || !fieldWrapper.classList.contains("is-ai-suggested")) {
+                return;
+            }
+
+            if (target.classList && target.classList.contains("field-review-accept")) {
+                return;
+            }
+
+            const fieldId = fieldWrapper.dataset.fieldId || "";
+            const sectionId = fieldWrapper.dataset.sectionId || "";
+            const tabId = fieldWrapper.dataset.tabId || "";
+            const rowIndex = fieldWrapper.dataset.rowIndex !== undefined
+                ? Number(fieldWrapper.dataset.rowIndex)
+                : null;
+
+            const entry = findRegistryEntry(sectionId, fieldId, tabId, rowIndex);
+            if (!entry) {
+                return;
+            }
+
+            clearReviewFlagForEntry(entry);
+        }
+
+        function countAiSuggestedFields() {
+            let count = 0;
+            const seenFieldIdentities = new Set();
+            for (const entry of state.registryEntries) {
+                if (entry.isConditionallyHidden) continue;
+                if (!entry.field || entry.field.requiresHumanReview !== true) continue;
+
+                const identity = `${entry.sectionId}|${entry.tabId || ""}|${entry.fieldId}`;
+                if (seenFieldIdentities.has(identity)) continue;
+                seenFieldIdentities.add(identity);
+
+                count += 1;
+            }
+            return count;
+        }
+
+        function confirmAllReviewed() {
+            const count = countAiSuggestedFields();
+            if (count === 0) {
+                return;
+            }
+
+            const message = count === 1
+                ? "Confirm the 1 AI-suggested field as reviewed?"
+                : `Confirm all ${count} AI-suggested fields as reviewed?`;
+
+            const accepted = typeof window.confirm === "function"
+                ? window.confirm(message)
+                : true;
+
+            if (!accepted) {
+                return;
+            }
+
+            const seenFieldIdentities = new Set();
+            let cleared = 0;
+            for (const entry of state.registryEntries) {
+                if (!entry.field || entry.field.requiresHumanReview !== true) continue;
+
+                const identity = `${entry.sectionId}|${entry.tabId || ""}|${entry.fieldId}`;
+                if (seenFieldIdentities.has(identity)) {
+                    applyReviewFlagPresentation(entry);
+                    continue;
+                }
+                seenFieldIdentities.add(identity);
+
+                entry.field.requiresHumanReview = false;
+                applyReviewFlagPresentation(entry);
+                cleared += 1;
+            }
+
+            if (cleared > 0) {
+                markFormDirty();
+            }
+
+            updateReviewBadge();
+        }
+
+        function updateReviewBadge() {
+            if (!state.formData) {
+                reviewBadge.hidden = true;
+                reviewBadgeCount.textContent = "";
+                return;
+            }
+
+            const count = countAiSuggestedFields();
+            if (count === 0) {
+                reviewBadge.hidden = true;
+                reviewBadgeCount.textContent = "";
+                return;
+            }
+
+            reviewBadge.hidden = false;
+            reviewBadgeCount.textContent = count === 1
+                ? "1 field still needs review"
+                : `${count} fields still need review`;
+        }
+
+        function purgeRequiresHumanReviewFlags(formData) {
+            if (!formData || typeof formData !== "object") {
+                return formData;
+            }
+
+            const cloned = cloneValue(formData);
+            if (!Array.isArray(cloned.sections)) {
+                return cloned;
+            }
+
+            const stripField = (field) => {
+                if (!field || typeof field !== "object") return;
+                if (Object.prototype.hasOwnProperty.call(field, "requiresHumanReview")) {
+                    delete field.requiresHumanReview;
+                }
+            };
+
+            for (const section of cloned.sections) {
+                if (!section || typeof section !== "object") continue;
+
+                if (Array.isArray(section.fields)) {
+                    for (const field of section.fields) {
+                        stripField(field);
+                    }
+                }
+
+                if (Array.isArray(section.tabs)) {
+                    for (const tab of section.tabs) {
+                        if (!tab || !Array.isArray(tab.fields)) continue;
+                        for (const field of tab.fields) {
+                            stripField(field);
+                        }
+                    }
+                }
+            }
+
+            return cloned;
+        }
+
+        function stripRequiresHumanReviewInPlace(formData) {
+            if (!formData || typeof formData !== "object" || !Array.isArray(formData.sections)) {
+                return;
+            }
+
+            const stripField = (field) => {
+                if (!field || typeof field !== "object") return;
+                if (Object.prototype.hasOwnProperty.call(field, "requiresHumanReview")) {
+                    delete field.requiresHumanReview;
+                }
+            };
+
+            for (const section of formData.sections) {
+                if (!section || typeof section !== "object") continue;
+
+                if (Array.isArray(section.fields)) {
+                    for (const field of section.fields) {
+                        stripField(field);
+                    }
+                }
+
+                if (Array.isArray(section.tabs)) {
+                    for (const tab of section.tabs) {
+                        if (!tab || !Array.isArray(tab.fields)) continue;
+                        for (const field of tab.fields) {
+                            stripField(field);
+                        }
+                    }
+                }
+            }
+        }
+
+        if (typeof window !== "undefined") {
+            window.__batchValidation = Object.assign(window.__batchValidation || {}, {
+                purgeRequiresHumanReviewFlags,
+                countAiSuggestedFields: () => countAiSuggestedFields()
+            });
+        }
+
         function flattenNavigationGroups(groups, depth = 0, collection = []) {
             for (const group of groups) {
                 collection.push({
@@ -2582,8 +2955,9 @@
 
                 const remaining = countRequiredRemaining();
                 const hasErrors = state.validationErrors.size > 0;
+                const aiSuggestedCount = countAiSuggestedFields();
 
-                if (hasErrors || remaining > 0) {
+                if (hasErrors || remaining > 0 || aiSuggestedCount > 0) {
                     focusFirstValidationProblem();
                     updateValidationSummary();
                     return;
@@ -2597,7 +2971,10 @@
             state.formData.submittedBy = submittedByInput.value;
             state.formData.submittedDate = new Date().toISOString();
 
-            const serialized = `${JSON.stringify(state.formData, null, 2)}\n`;
+            const outboundData = markSubmitted
+                ? purgeRequiresHumanReviewFlags(state.formData)
+                : state.formData;
+            const serialized = `${JSON.stringify(outboundData, null, 2)}\n`;
 
             try {
                 if (supportsFileSystemAccess) {
@@ -2618,6 +2995,10 @@
                     await writable.close();
                 } else {
                     downloadJson(serialized, buildSuggestedFileName());
+                }
+
+                if (markSubmitted) {
+                    stripRequiresHumanReviewInPlace(state.formData);
                 }
 
                 state.hasUnsavedChanges = false;
@@ -3022,35 +3403,46 @@
             if (!state.formData) {
                 validationSummary.hidden = true;
                 updatePrefillIssuesPanel();
+                updateReviewBadge();
                 return;
             }
 
             validationSummary.hidden = false;
             const remaining = countRequiredRemaining();
             const errorCount = state.validationErrors.size;
+            const aiSuggestedCount = countAiSuggestedFields();
             const hasErrors = errorCount > 0;
             const hasMissing = remaining > 0;
+            const hasAiSuggested = aiSuggestedCount > 0;
 
-            validationSummary.classList.toggle("has-errors", hasErrors);
-            validationSummary.classList.toggle("is-clean", !hasErrors && !hasMissing);
+            validationSummary.classList.toggle("has-errors", hasErrors || hasAiSuggested);
+            validationSummary.classList.toggle("is-clean", !hasErrors && !hasMissing && !hasAiSuggested);
+
+            const aiSuggestedClause = hasAiSuggested
+                ? ` ${aiSuggestedCount} AI-suggested field${aiSuggestedCount === 1 ? "" : "s"} still need${aiSuggestedCount === 1 ? "s" : ""} review.`
+                : "";
 
             if (hasErrors) {
                 validationSummaryHeadline.textContent = `${errorCount} validation ${errorCount === 1 ? "issue" : "issues"} to resolve.`;
                 validationSummaryDetail.textContent = hasMissing
-                    ? `Save draft anytime. Resolve these errors and complete the ${remaining} required field${remaining === 1 ? "" : "s"} before marking submitted.`
-                    : "Save draft anytime. Fix validation errors before marking submitted.";
+                    ? `Save draft anytime. Resolve these errors and complete the ${remaining} required field${remaining === 1 ? "" : "s"} before marking submitted.${aiSuggestedClause}`
+                    : `Save draft anytime. Fix validation errors before marking submitted.${aiSuggestedClause}`;
             } else if (hasMissing) {
                 validationSummaryHeadline.textContent = `${remaining} required field${remaining === 1 ? "" : "s"} remaining.`;
-                validationSummaryDetail.textContent = "Save draft anytime — complete required fields before marking submitted.";
+                validationSummaryDetail.textContent = `Save draft anytime — complete required fields before marking submitted.${aiSuggestedClause}`;
+            } else if (hasAiSuggested) {
+                validationSummaryHeadline.textContent = `${aiSuggestedCount} AI-suggested field${aiSuggestedCount === 1 ? "" : "s"} still need${aiSuggestedCount === 1 ? "s" : ""} review.`;
+                validationSummaryDetail.textContent = "Save draft anytime. Confirm or edit each AI-suggested value before marking submitted.";
             } else {
                 validationSummaryHeadline.textContent = "All required fields complete.";
                 validationSummaryDetail.textContent = "No validation errors detected.";
             }
 
-            const canSubmit = !hasErrors && !hasMissing;
+            const canSubmit = !hasErrors && !hasMissing && !hasAiSuggested;
             footerSubmitButton.disabled = !canSubmit;
 
             updatePrefillIssuesPanel();
+            updateReviewBadge();
         }
 
         function updatePrefillIssuesPanel() {
@@ -3217,8 +3609,9 @@
 
                 const hasError = state.validationErrors.has(entry.entryKey);
                 const requiredEmpty = entry.field.required && isValueEmpty(entry.field.fieldType, entry.valueRef.read());
+                const isAiSuggested = entry.field.requiresHumanReview === true;
 
-                if (!hasError && !requiredEmpty) continue;
+                if (!hasError && !requiredEmpty && !isAiSuggested) continue;
 
                 if (entry.context.tabId) {
                     activateTab(entry.context.section.sectionId, entry.context.tabId, false);

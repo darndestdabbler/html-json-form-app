@@ -100,6 +100,49 @@ side are treated as "no comparison" and the rule passes. The renderer
 revalidates every field on every input change, so cross-field constraints
 clear automatically the moment the referenced field is corrected.
 
+## AI-suggested values — `requiresHumanReview`
+
+Forms arriving prefilled by an AI engine often need a deliberate human
+confirmation pass before the data can be trusted downstream. Any field
+in the schema may carry an optional `requiresHumanReview` boolean
+(default `false`) on the field definition. When set on a populated
+field, the renderer surfaces it as *AI-suggested, please confirm* and
+blocks `Save & Mark Submitted` until the human resolves every flag.
+
+The flag has the following lifecycle:
+
+| Action | Effect on the flag |
+| --- | --- |
+| Field receives an edit (input/change event) | Cleared on the affected field |
+| Per-field "Accept" control clicked | Cleared on that field |
+| Topbar "Confirm all reviewed" clicked (after the "Are you sure?" guard) | Cleared on every flagged field |
+| Plain `Save` (draft) | Preserved in the saved JSON so the next open can continue the review |
+| `Save & Mark Submitted` | **Purged from every field in the saved JSON.** Submission is the human certification — a downstream consumer reading a submitted form must never see leftover review flags |
+
+The submit-block is the UX guard: `Save & Mark Submitted` is disabled
+while any flag remains, and the topbar review badge reports the
+remaining count as the block reason. The purge transformation is the
+defensive data-integrity backup that runs on the submit code path
+regardless — in a well-behaved flow it strips nothing because the
+block already required every flag to be cleared first, but the purge
+is the contract enforcement.
+
+```jsonc
+{
+  "fieldId": "applicant-email",
+  "fieldLabel": "Applicant Email",
+  "fieldType": "email",
+  "required": true,
+  "requiresHumanReview": true,
+  "value": "alex@example.com"
+}
+```
+
+The flag lives on field definitions only; it does not apply per row in
+repeating sections. A repeating-section field with
+`requiresHumanReview: true` flags the column as a whole, and clearing
+it confirms every existing row value for that column at once.
+
 ## Branding
 
 The optional top-level `branding` object lets a form definition lightly customize the renderer shell without requiring a build step or custom CSS. It is intentionally limited to avoid committing the renderer to a full theming system.

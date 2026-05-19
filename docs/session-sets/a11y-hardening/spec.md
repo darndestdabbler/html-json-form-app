@@ -6,6 +6,11 @@
 > focus/tab-order assertions, a print-mode a11y check, and an explicit
 > README call-out so the commitment is visible to anyone reading the
 > repo.
+> **Compliance target:** WCAG 2.1 Level AA. Every assertion in this
+> set is calibrated against the Level AA success criteria — Level A
+> passes alone do not meet this set's bar, and Level AAA is not
+> claimed. Axe-core runs are configured to flag Level AA violations
+> as failures.
 > **Created:** 2026-05-18
 > **Session Set:** `docs/session-sets/a11y-hardening/`
 > **Prerequisite:** `repo-rework` session set complete
