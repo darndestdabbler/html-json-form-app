@@ -84,14 +84,29 @@ The most important rule: the renderer (in-browser) and the CLI
 `deterministicStringify(obj)` in set 4; the CLI must produce
 byte-identical output. The serialization rules:
 
-1. Object keys sorted ASCII-ascending.
-2. No insignificant whitespace (no indenting, single-space after
-   `:` and `,` — or no spaces at all; pick one and commit).
+1. Object keys sorted ASCII-ascending. The renderer uses JavaScript's
+   default `Array.prototype.sort()`, which compares strings by UTF-16
+   code-unit order. For keys composed entirely of Basic-Multilingual-
+   Plane characters (U+0000 – U+FFFF) this is identical to Unicode
+   code-point order. Keys containing supplementary-plane characters
+   (U+10000+) would sort by UTF-16 surrogate pairs in JavaScript and by
+   code point in Python; the CLI must replicate the JavaScript order
+   (or both ends must reject astral-plane keys) to preserve byte
+   equality. Form keys are not expected to contain such characters.
+2. No insignificant whitespace. Both ends emit JSON with no indenting
+   and no inter-token spaces: the JavaScript renderer calls
+   `JSON.stringify(value)` with no spacer argument; the Python CLI must
+   call `json.dumps(d, separators=(',', ':'))` for the byte-identical
+   output.
 3. Numbers serialized as JSON (no `Infinity`, no `NaN`; reject the
    input if either appears).
 4. Strings UTF-8, NFC-normalized.
-5. `null` is preserved; `undefined` cannot appear in JSON and is
-   treated as a serialization error.
+5. `null` is preserved. `undefined` cannot appear in JSON; the renderer
+   handles it the same way `JSON.stringify` does: top-level `undefined`
+   is a serialization error; `undefined` at an object-value position is
+   omitted from the output; `undefined` at an array-element position is
+   serialized as `null`. The Python CLI never encounters `undefined`
+   (Python has no equivalent), so its serialization is unaffected.
 
 Set 4 ships unit tests for both ends; the CLI's test suite reuses
 the same fixtures.

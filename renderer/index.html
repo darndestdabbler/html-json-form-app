@@ -1016,10 +1016,21 @@
             }
         }
 
+        /* Base rule must precede the @media print block so the in-print
+           display: block wins by source order without needing !important. */
+        .print-footer {
+            display: none;
+        }
+
+        .print-footer-submitted-by-group[hidden] {
+            display: none;
+        }
+
         @media print {
             body {
                 background: #ffffff;
                 color: #111111;
+                padding-bottom: 96px;
             }
 
             .topbar,
@@ -1028,9 +1039,12 @@
             .action-row,
             .validation-summary,
             .prefill-issues,
+            .prefill-issues-badge,
+            .review-badge,
             .empty-state,
             .canvas-form-meta,
-            .unsupported-note {
+            .unsupported-note,
+            .save-toast {
                 display: none !important;
             }
 
@@ -1038,6 +1052,8 @@
                 box-shadow: none;
                 border-color: #cccccc;
                 background: #ffffff;
+                page-break-after: avoid;
+                break-after: avoid;
             }
 
             .field-control,
@@ -1061,7 +1077,51 @@
             }
 
             .section-card {
+                page-break-before: always;
+                break-before: page;
                 page-break-inside: avoid;
+                break-inside: avoid;
+            }
+
+            .section-card:first-of-type {
+                page-break-before: auto;
+                break-before: auto;
+            }
+
+            .section-head {
+                page-break-after: avoid;
+                break-after: avoid;
+            }
+
+            .field,
+            .checkbox-row,
+            .label-field {
+                page-break-inside: avoid;
+                break-inside: avoid;
+            }
+
+            .print-footer {
+                display: block;
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                padding: 6pt 12pt;
+                border-top: 1px solid #999999;
+                background: #ffffff;
+                color: #333333;
+                font-size: 8pt;
+                line-height: 1.4;
+            }
+
+            .print-footer-line {
+                margin: 0;
+                word-break: break-all;
+            }
+
+            .print-footer-checksum {
+                font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+                user-select: text;
             }
         }
 
@@ -1165,6 +1225,7 @@
             <span id="topbar-filename" class="topbar-filename"></span>
             <button id="open-button" class="topbar-button" type="button">Open Form</button>
             <button id="save-button" class="topbar-button" type="button" disabled>Save</button>
+            <button id="print-button" class="topbar-button" type="button" disabled>Print / Save as PDF</button>
         </div>
     </header>
 
@@ -1236,6 +1297,24 @@
 
     <div id="save-toast" class="save-toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
+    <footer id="print-footer" class="print-footer" aria-hidden="true">
+        <p class="print-footer-line">
+            <span class="print-footer-label">Form:</span>
+            <span id="print-footer-title" class="print-footer-title">—</span>
+            <span id="print-footer-submitted-by-group" class="print-footer-submitted-by-group" hidden>
+                <span aria-hidden="true">|</span>
+                <span class="print-footer-label">submitted by</span>
+                <span id="print-footer-submitted-by" class="print-footer-submitted-by"></span>
+            </span>
+            <span aria-hidden="true">|</span>
+            <span class="print-footer-label">Renderer state checksum sha256:</span>
+            <span id="print-footer-checksum" class="print-footer-checksum">—</span>
+            <span aria-hidden="true">|</span>
+            <span class="print-footer-label">Rendered</span>
+            <time id="print-footer-timestamp" class="print-footer-timestamp">—</time>
+        </p>
+    </footer>
+
     <input id="fallback-file-input" class="sr-only" type="file" accept=".json,.form.json,application/json" aria-label="Open form file" tabindex="-1">
 
     <script>
@@ -1286,6 +1365,12 @@
         const openButton = document.getElementById("open-button");
         const emptyOpenButton = document.getElementById("empty-open-button");
         const saveButton = document.getElementById("save-button");
+        const printButton = document.getElementById("print-button");
+        const printFooterTitleEl = document.getElementById("print-footer-title");
+        const printFooterChecksumEl = document.getElementById("print-footer-checksum");
+        const printFooterTimestampEl = document.getElementById("print-footer-timestamp");
+        const printFooterSubmittedByGroupEl = document.getElementById("print-footer-submitted-by-group");
+        const printFooterSubmittedByEl = document.getElementById("print-footer-submitted-by");
         const footerSaveButton = document.getElementById("footer-save-button");
         const footerSubmitButton = document.getElementById("footer-submit-button");
         const submittedByInput = document.getElementById("submitted-by-input");
@@ -1317,6 +1402,8 @@
         openButton.addEventListener("click", openFormFile);
         emptyOpenButton.addEventListener("click", openFormFile);
         saveButton.addEventListener("click", () => saveForm(false));
+        printButton.addEventListener("click", handlePrintClick);
+        window.addEventListener("beforeprint", handleBeforePrint);
         footerSaveButton.addEventListener("click", () => saveForm(false));
         footerSubmitButton.addEventListener("click", () => saveForm(true));
         confirmAllButton.addEventListener("click", confirmAllReviewed);
@@ -1438,6 +1525,7 @@
             setButtonsEnabled(true);
             updateDirtyPresentation();
             updateValidationSummary();
+            void refreshPrintFooter();
         }
 
         function normalizeFormData(formData) {
@@ -3047,6 +3135,7 @@
                 updateStatusPresentation();
                 updateDirtyPresentation();
                 showSaveToast(markSubmitted ? "Saved and marked submitted." : "Draft saved.");
+                void refreshPrintFooter();
             } catch (error) {
                 if (error && error.name === "AbortError") {
                     return;
@@ -3762,6 +3851,7 @@
 
         function setButtonsEnabled(isEnabled) {
             saveButton.disabled = !isEnabled;
+            printButton.disabled = !isEnabled;
             footerSaveButton.disabled = !isEnabled;
             footerSubmitButton.disabled = !isEnabled;
         }
@@ -3903,6 +3993,153 @@
                 .replaceAll(">", "&gt;")
                 .replaceAll('"', "&quot;")
                 .replaceAll("'", "&#39;");
+        }
+
+        // Pure: produces a byte-stable JSON serialization matching the Python
+        // `json.dumps(d, sort_keys=True, separators=(',', ':'), ensure_ascii=False)`
+        // contract documented in docs/planning/pdf-archival-upgrade.md, so the
+        // future PDF/A-2b companion CLI's SHA-256 matches the renderer's.
+        function deterministicStringify(value) {
+            return JSON.stringify(canonicalizeForStringify(value, "$"));
+        }
+
+        function canonicalizeForStringify(value, path) {
+            if (value === undefined) {
+                throw new TypeError(`deterministicStringify: undefined at ${path} is not JSON-representable`);
+            }
+            if (value === null) {
+                return null;
+            }
+            const type = typeof value;
+            if (type === "number") {
+                if (!Number.isFinite(value)) {
+                    throw new TypeError(`deterministicStringify: non-finite number at ${path} is not JSON-representable`);
+                }
+                return value;
+            }
+            if (type === "string") {
+                return value.normalize("NFC");
+            }
+            if (type === "boolean") {
+                return value;
+            }
+            if (Array.isArray(value)) {
+                const out = new Array(value.length);
+                for (let i = 0; i < value.length; i += 1) {
+                    const elementValue = value[i];
+                    out[i] = elementValue === undefined
+                        ? null
+                        : canonicalizeForStringify(elementValue, `${path}[${i}]`);
+                }
+                return out;
+            }
+            if (type === "object") {
+                const keys = Object.keys(value).sort();
+                const out = {};
+                for (const key of keys) {
+                    const entry = value[key];
+                    if (entry === undefined) {
+                        continue;
+                    }
+                    out[key.normalize("NFC")] = canonicalizeForStringify(entry, `${path}.${key}`);
+                }
+                return out;
+            }
+            throw new TypeError(`deterministicStringify: unsupported value type ${type} at ${path}`);
+        }
+
+        async function computeStateChecksum(value) {
+            const canonical = deterministicStringify(value);
+            const bytes = new TextEncoder().encode(canonical);
+            const digest = await crypto.subtle.digest("SHA-256", bytes);
+            return bufferToHex(digest);
+        }
+
+        function bufferToHex(buffer) {
+            const view = new Uint8Array(buffer);
+            let hex = "";
+            for (let i = 0; i < view.length; i += 1) {
+                hex += view[i].toString(16).padStart(2, "0");
+            }
+            return hex;
+        }
+
+        function formatRenderedTimestamp(date) {
+            const yyyy = date.getUTCFullYear();
+            const mm = String(date.getUTCMonth() + 1).padStart(2, "0");
+            const dd = String(date.getUTCDate()).padStart(2, "0");
+            const hh = String(date.getUTCHours()).padStart(2, "0");
+            const min = String(date.getUTCMinutes()).padStart(2, "0");
+            return `${yyyy}-${mm}-${dd} ${hh}:${min} UTC`;
+        }
+
+        function formatTimestampIsoForDateTime(date) {
+            const yyyy = date.getUTCFullYear();
+            const mm = String(date.getUTCMonth() + 1).padStart(2, "0");
+            const dd = String(date.getUTCDate()).padStart(2, "0");
+            const hh = String(date.getUTCHours()).padStart(2, "0");
+            const min = String(date.getUTCMinutes()).padStart(2, "0");
+            return `${yyyy}-${mm}-${dd}T${hh}:${min}Z`;
+        }
+
+        async function refreshPrintFooter() {
+            const formData = state.formData;
+            const titleText = (formData && typeof formData.formTitle === "string" && formData.formTitle)
+                ? formData.formTitle
+                : "—";
+            printFooterTitleEl.textContent = titleText;
+
+            const submittedBy = (formData && typeof formData.submittedBy === "string")
+                ? formData.submittedBy.trim()
+                : "";
+            if (submittedBy) {
+                printFooterSubmittedByEl.textContent = submittedBy;
+                printFooterSubmittedByGroupEl.hidden = false;
+            } else {
+                printFooterSubmittedByEl.textContent = "";
+                printFooterSubmittedByGroupEl.hidden = true;
+            }
+
+            const renderedAt = new Date();
+            printFooterTimestampEl.textContent = formatRenderedTimestamp(renderedAt);
+            printFooterTimestampEl.setAttribute("datetime", formatTimestampIsoForDateTime(renderedAt));
+
+            if (!formData) {
+                printFooterChecksumEl.textContent = "—";
+                return;
+            }
+
+            try {
+                const checksum = await computeStateChecksum(formData);
+                printFooterChecksumEl.textContent = checksum;
+            } catch (error) {
+                console.error(error);
+                printFooterChecksumEl.textContent = "—";
+            }
+        }
+
+        async function handlePrintClick() {
+            await refreshPrintFooter();
+            window.print();
+        }
+
+        function handleBeforePrint() {
+            // Synchronous timestamp refresh for the Ctrl+P / browser-menu path.
+            // The cached checksum (set by the most recent load / save / print
+            // click) is left in place; computing it here would require an
+            // async digest the beforeprint event cannot await.
+            const renderedAt = new Date();
+            printFooterTimestampEl.textContent = formatRenderedTimestamp(renderedAt);
+            printFooterTimestampEl.setAttribute("datetime", formatTimestampIsoForDateTime(renderedAt));
+        }
+
+        if (typeof window !== "undefined") {
+            window.__printAndArchive = Object.assign(window.__printAndArchive || {}, {
+                deterministicStringify,
+                computeStateChecksum,
+                formatRenderedTimestamp,
+                refreshPrintFooter
+            });
         }
     </script>
 </body>

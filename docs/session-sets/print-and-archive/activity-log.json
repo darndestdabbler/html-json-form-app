@@ -1,0 +1,139 @@
+{
+  "sessionSetName": "print-and-archive",
+  "createdDate": "2026-05-19T20:29:41.850756+00:00",
+  "totalSessions": 2,
+  "entries": [
+    {
+      "sessionNumber": 1,
+      "stepNumber": 1,
+      "stepKey": "session-1/proposal-reread",
+      "dateTime": "2026-05-19T20:29:41.851763+00:00",
+      "description": "Re-read docs/planning/rework-proposal.md section 5f (lines 504-595). Scope matches spec.md: print stylesheet hardening, Print/Save as PDF button, rendered footer with deterministicStringify-driven SHA-256 checksum + UTC timestamp. No divergence found.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 2,
+      "stepKey": "session-1/print-audit",
+      "dateTime": "2026-05-19T20:29:41.851763+00:00",
+      "description": "Audited the existing @media print block (renderer/index.html lines 1019-1066 pre-edit). Findings: topbar/nav/action-row/validation-summary/prefill-issues/empty-state/canvas-form-meta/unsupported-note already hidden; canvas-header de-styled for print; tab-panel hidden overridden so all tab content prints; section-card has page-break-inside: avoid but no page-break-before; no break-inside protection on .field or .label-field; no print footer element; save-toast and review-badge not explicitly hidden (badge lives in topbar so already hidden, toast added defensively). Section-header repetition (thead-style behavior) requires display:table-header-group on non-table content which is unreliable cross-browser; documented as a known limitation rather than implemented.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 3,
+      "stepKey": "session-1/print-hardening",
+      "dateTime": "2026-05-19T20:29:41.852826+00:00",
+      "description": "Hardened @media print block in renderer/index.html: added .save-toast, .review-badge, .prefill-issues-badge to display:none list; added page-break-before: always + break-before: page to .section-card with first-of-type override; added page-break-after: avoid + break-after: avoid to .canvas-header and .section-head; added page-break-inside: avoid + break-inside: avoid to .field, .checkbox-row, .label-field; added body { padding-bottom: 96px } so the fixed-position print footer does not overlap content. Header repetition deferred (cross-browser unreliable for non-table content).",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 4,
+      "stepKey": "session-1/deterministic-stringify",
+      "dateTime": "2026-05-19T20:29:41.852826+00:00",
+      "description": "Implemented deterministicStringify(value) as a pure function in renderer/index.html. Recursive canonicalization: object keys sorted ASCII-ascending, strings NFC-normalized via String.prototype.normalize, arrays preserve order, undefined object values dropped to match JSON.stringify semantics, undefined array elements converted to null. Throws TypeError for top-level undefined and for non-finite numbers (Infinity, -Infinity, NaN). Output passes through JSON.stringify with default separators so bytes match Python json.dumps(sort_keys=True, separators=(\",\", \":\")) -- required by docs/planning/pdf-archival-upgrade.md Determinism contract.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 5,
+      "stepKey": "session-1/state-checksum",
+      "dateTime": "2026-05-19T20:29:41.852826+00:00",
+      "description": "Implemented computeStateChecksum(value) -- async; encodes deterministicStringify(value) as UTF-8 bytes, calls crypto.subtle.digest(\"SHA-256\", bytes), converts result to lowercase hex via bufferToHex. Returns Promise<string> of 64 hex chars. Pure wrapper over the digest call.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 6,
+      "stepKey": "session-1/footer-render",
+      "dateTime": "2026-05-19T20:29:41.852826+00:00",
+      "description": "Added <footer id=\"print-footer\"> after the save-toast in renderer/index.html. Markup includes #print-footer-title, #print-footer-checksum, and a <time id=\"print-footer-timestamp\"> element. Outside @media print, .print-footer is display: none. Inside @media print, .print-footer is display: block !important; position: fixed; bottom: 0; so it repeats on every printed page in Chromium. Footer text format: \"Form: <title> | Renderer state checksum sha256:<64 hex> | Rendered <YYYY-MM-DD HH:mm UTC>\". Refresh paths: on loadFormData success, on saveForm success, on Print button click (async refresh, then window.print()), and on beforeprint event (synchronous timestamp refresh only; checksum stays from prior async compute).",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 7,
+      "stepKey": "session-1/print-button",
+      "dateTime": "2026-05-19T20:29:41.853829+00:00",
+      "description": "Added <button id=\"print-button\" class=\"topbar-button\" disabled>Print / Save as PDF</button> beside the existing Save button in .topbar-controls. setButtonsEnabled toggles its disabled state alongside saveButton. Click handler is handlePrintClick: awaits refreshPrintFooter then calls window.print() -- no metadata mutation.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 8,
+      "stepKey": "session-1/unit-tests",
+      "dateTime": "2026-05-19T20:29:41.853829+00:00",
+      "description": "Routed a test-skeleton draft via route(task_type=\"test-generation\"). Reviewed and integrated into tests/print-and-archive.spec.js. Fixes during integration: converted ESM imports to CommonJS require to match repo convention; replaced post-navigation evaluateHandle showOpenFilePicker stub with addInitScript that runs before navigation (matches existing tests/batch-validation.spec.js pattern); replaced hallucinated sha256 fixture for {\"a\":1,\"b\":2} (draft had 608de49a...) with verified 43258cff..., computed via Python hashlib.sha256(b'{\"a\":1,\"b\":2}'); inlined Infinity/NaN/undefined construction inside page.evaluate so they survive Playwright argument serialization (JSON has no Infinity/NaN); added a length sanity guard to the NFC test so a future edit that accidentally normalizes both literals does not silently degrade the test to a trivial tautology. Total: 13 stringify+checksum tests in the first describe block.",
+      "status": "complete",
+      "routedApiCalls": [
+        {
+          "model": "gemini-pro",
+          "taskType": "test-generation",
+          "inputTokens": 959,
+          "outputTokens": 2048,
+          "costUsd": 0.021678749999999997
+        }
+      ]
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 9,
+      "stepKey": "session-1/playwright-structural",
+      "dateTime": "2026-05-19T20:29:41.853829+00:00",
+      "description": "Added a second describe block in tests/print-and-archive.spec.js with 8 structural assertions: print button starts disabled, enables on form load, has the documented label; footer markup has all provenance slots (#print-footer-title, #print-footer-checksum, #print-footer-timestamp); footer is hidden under screen media and visible under page.emulateMedia({ media: \"print\" }); footer is populated after a sample loads (checksum matches /^[a-f0-9]{64}$/, timestamp matches the documented \"YYYY-MM-DD HH:mm UTC\" format and a parseable datetime attribute); print button is keyboard-operable (focus + Enter triggers a stubbed window.print); clicking the button does not mutate the footer checksum (i.e., does not mutate form state).",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 10,
+      "stepKey": "session-1/playwright",
+      "dateTime": "2026-05-19T20:29:41.854829+00:00",
+      "description": "Ran the full Playwright suite. Initial run: 66 of 67 passed; the print-media-emulation visibility assertion failed because the base \".print-footer { display: none }\" rule, placed after the @media print block, won the cascade over the in-print \"display: block\". Fixed by adding !important to the in-print rule (consistent with the existing print stylesheet which uses !important on the display: none rules for chrome). Re-ran the full suite: 67 of 67 passed.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 11,
+      "stepKey": "session-1/verification",
+      "dateTime": "2026-05-19T20:35:13.896374+00:00",
+      "description": "Cross-provider verification routed. Generator: opus. Verifier: n/a. Verdict: n/a.",
+      "status": "complete",
+      "routedApiCalls": [
+        {
+          "model": "opus",
+          "taskType": "session-verification",
+          "inputTokens": 13659,
+          "outputTokens": 9993,
+          "costUsd": 0.95436
+        }
+      ]
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 12,
+      "stepKey": "session-1/verification-round-2",
+      "dateTime": "2026-05-19T20:41:04.836893+00:00",
+      "description": "Round-2 verification routed after fixing all four round-1 issues. Generator: opus. See session-reviews/session-002-round-2.md / activity-log for verdict.",
+      "status": "complete",
+      "routedApiCalls": [
+        {
+          "model": "opus",
+          "taskType": "session-verification",
+          "inputTokens": 13618,
+          "outputTokens": 3791,
+          "costUsd": 0.488595
+        }
+      ]
+    }
+  ]
+}
