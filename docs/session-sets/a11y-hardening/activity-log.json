@@ -1,0 +1,86 @@
+{
+  "sessionSetName": "a11y-hardening",
+  "createdDate": "2026-05-19T09:52:42.845959+00:00",
+  "totalSessions": 2,
+  "entries": [
+    {
+      "sessionNumber": 1,
+      "stepNumber": 1,
+      "stepKey": "session-1/proposal-reread",
+      "dateTime": "2026-05-19T09:52:42.847959+00:00",
+      "description": "Re-read rework-proposal.md \u00a75g and confirmed spec scope alignment. Two language-only drifts disclosed for the verifier: (a) \u00a75g says 'first focusable after Open/Save is the first field' but #submitted-by-input and topbar badges sit in between \u2014 the workflow-level assertion uses 'first focusable inside #form-sections' so it remains robust regardless of header-chrome composition; (b) \u00a75g says 'Save / Save & Mark Submitted topbar controls' but Save & Mark Submitted is the action-row #footer-submit-button, not topbar. Tests assert the actual DOM order: footer-save then footer-submit after the last form field.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 2,
+      "stepKey": "session-1/axe-dependency",
+      "dateTime": "2026-05-19T09:52:42.847959+00:00",
+      "description": "Added @axe-core/playwright pinned to ~4.11.3 in package.json devDependencies via 'npm install --save-dev'. Locks to 4.11.x patch range so future minor axe-core rule-set changes do not retroactively fail the suite. No build step introduced.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 3,
+      "stepKey": "session-1/a11y-spec-skeleton",
+      "dateTime": "2026-05-19T09:53:38.892686+00:00",
+      "description": "Routed test-generation task for tests/a11y.spec.js axe-core scan skeleton. Per-sample axe-core describe block. Orchestrator will review, integrate, and append region/workflow focus assertions directly in steps 4-5.",
+      "status": "complete",
+      "routedApiCalls": [
+        {
+          "model": "gemini-pro",
+          "taskType": "test-generation",
+          "inputTokens": 916,
+          "outputTokens": 904,
+          "costUsd": 0.010185
+        }
+      ]
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 4,
+      "stepKey": "session-1/region-focus",
+      "dateTime": "2026-05-19T10:18:39.870811+00:00",
+      "description": "Implemented region-level focus/tab-order assertions in tests/a11y.spec.js for standard (simple-contact), repeating (expense-report row 0), and tabbed (employee-onboarding personal-info) sections. Each test focuses the first field's control, walks Tab presses, and asserts the visited fieldIds match the declared order from each section's spec. Add Row / Remove Row buttons are asserted reachable (tabIndex >= 0, not disabled) outside the section's primary sequence, matching \u00a75g.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 5,
+      "stepKey": "session-1/workflow-focus",
+      "dateTime": "2026-05-19T10:18:39.870811+00:00",
+      "description": "Implemented workflow-level focus assertions: (a) first-interaction lands on full-name (the first focusable inside #form-sections); (b) completed-form lands on #footer-save-button then #footer-submit-button after the last field. Both tests include inline comments documenting the \u00a75g language drift (spec says 'topbar Save / Mark Submitted' but #footer-* are the actual DOM controls, and #submitted-by-input sits in document order between the topbar and #form-sections).",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 6,
+      "stepKey": "session-1/playwright",
+      "dateTime": "2026-05-19T10:18:39.870811+00:00",
+      "description": "Full Playwright suite green: 38 passed (10 new a11y tests + 28 existing). Three renderer a11y fixes were required to land the suite: (1) #fallback-file-input gained aria-label='Open form file' and tabindex='-1' (was failing axe-core label rule); (2) .topbar-button switched from white-overlay rgba(255,255,255,0.12) to dark-overlay rgba(0,0,0,0.28) so white text contrast remains above 4.5:1 regardless of brand surface lightness; (3) .prefill-issues-badge text color changed from #7f1d1d to #fff (with background opacity raised to 0.7) \u2014 the badge was severely failing contrast (1.33) against the dark default topbar. Also bumped .topbar-filename opacity 0.65\u21920.85 to clear AA on brand surfaces. These are all 'edits required to make a passing assertion possible' per the set's Maintenance Rules. No schema or behavior changes.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 7,
+      "stepKey": "session-1/verification",
+      "dateTime": "2026-05-19T10:20:41.676481+00:00",
+      "description": "Cross-provider session verification via route(task_type='session-verification'). Verifier model: n/a (no verification). Initial response from opus. Saved to session-reviews/session-001.md.",
+      "status": "complete",
+      "routedApiCalls": [
+        {
+          "model": "opus",
+          "taskType": "session-verification",
+          "inputTokens": 10368,
+          "outputTokens": 4865,
+          "costUsd": 0.520395
+        }
+      ]
+    }
+  ]
+}

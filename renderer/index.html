@@ -95,7 +95,7 @@
 
         .topbar-filename {
             font-size: 13px;
-            color: rgba(255, 255, 255, 0.65);
+            color: rgba(255, 255, 255, 0.85);
             font-style: italic;
             white-space: nowrap;
             overflow: hidden;
@@ -109,9 +109,9 @@
             gap: 6px;
             min-height: 34px;
             padding: 0 14px;
-            border: 1px solid rgba(255, 255, 255, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.45);
             border-radius: 6px;
-            background: rgba(255, 255, 255, 0.12);
+            background: rgba(0, 0, 0, 0.28);
             color: #fff;
             font-size: 13px;
             font-weight: 600;
@@ -123,7 +123,7 @@
 
         .topbar-button:hover:enabled,
         .topbar-button:focus-visible {
-            background: rgba(255, 255, 255, 0.22);
+            background: rgba(0, 0, 0, 0.45);
         }
 
         .topbar-button:focus-visible {
@@ -856,10 +856,10 @@
             gap: 8px;
             min-height: 32px;
             padding: 0 14px;
-            border: 1px solid rgba(185, 28, 28, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.45);
             border-radius: 999px;
-            background: rgba(185, 28, 28, 0.1);
-            color: #7f1d1d;
+            background: rgba(185, 28, 28, 0.7);
+            color: #fff;
             font: inherit;
             font-size: 0.9rem;
             font-weight: 700;
@@ -868,7 +868,7 @@
         }
 
         .prefill-issues-badge:hover:enabled {
-            background: rgba(185, 28, 28, 0.18);
+            background: rgba(185, 28, 28, 0.85);
         }
 
         .prefill-issues-badge:focus-visible {
@@ -1236,7 +1236,7 @@
 
     <div id="save-toast" class="save-toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
-    <input id="fallback-file-input" class="sr-only" type="file" accept=".json,.form.json,application/json">
+    <input id="fallback-file-input" class="sr-only" type="file" accept=".json,.form.json,application/json" aria-label="Open form file" tabindex="-1">
 
     <script>
         const state = {
