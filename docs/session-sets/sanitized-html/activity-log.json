@@ -258,6 +258,15 @@
           "costUsd": 0.0021993
         }
       ]
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 14,
+      "stepKey": "session-2/reorganization-review",
+      "dateTime": "2026-05-20T00:31:47.023324+00:00",
+      "description": "Step 9 reorganization review (post-notify). Scanned project-guidance.md and lessons-learned.md. Conclusion: no reorganization changes recommended. Outstanding single-context lessons (verifier-disagreement parse/canonicalize, Chromium :focus-visible, Anthropic effort xhigh) were not exercised this session and have not accrued a second context. The sanitizeAndAppend pattern is one-context only (this set) and is the spec-anticipated gate (Step 14 explicitly notes promotion waits for set 7). The Manual Review Principle covered this surface as the third of its four named consumers; wording remains accurate. No follow-up commit needed.",
+      "status": "complete",
+      "routedApiCalls": []
     }
   ]
 }
