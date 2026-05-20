@@ -200,6 +200,14 @@ human before proceeding.
   and emit a new object on save.
 - Keep logic that could be unit-tested separate from logic that touches
   the DOM.
+- Any HTML surface populated from `.form.json` content (e.g.
+  `questionHtml`, the `html-block` field type, the `richtext` field
+  re-render, `footer.html`) is rendered via `sanitizeAndAppend` with
+  the inlined DOMPurify allowlist from the `sanitized-html` session set.
+  Never assign schema-sourced HTML via `innerHTML`. Promoted from the
+  `sanitized-html` and `controls-and-branding-polish` set Maintenance
+  Rules after four consumer surfaces across two session sets confirmed
+  the policy.
 
 ### JSON Schema Shape
 
