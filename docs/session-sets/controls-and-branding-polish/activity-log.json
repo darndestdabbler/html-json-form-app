@@ -8,7 +8,7 @@
       "stepNumber": 1,
       "stepKey": "session-1/proposal-reread",
       "dateTime": "2026-05-20T00:00:00+00:00",
-      "description": "Re-read rework-proposal.md §5a (controls remainder). Spec deviation surfaced: spec calls for new repeatingMin/repeatingMax schema properties, but minRows/maxRows already exist. Resolved per the spec's own 'no rename' Maintenance Rule and the proposal's silence on field names: kept minRows/maxRows and added the inline error / tooltips / summary participation that the proposal actually mandates. Disclosed in the verification prompt.",
+      "description": "Re-read rework-proposal.md \u00c2\u00a75a (controls remainder). Spec deviation surfaced: spec calls for new repeatingMin/repeatingMax schema properties, but minRows/maxRows already exist. Resolved per the spec's own 'no rename' Maintenance Rule and the proposal's silence on field names: kept minRows/maxRows and added the inline error / tooltips / summary participation that the proposal actually mandates. Disclosed in the verification prompt.",
       "status": "complete",
       "routedApiCalls": []
     },
@@ -107,6 +107,121 @@
           "inputTokens": 13713,
           "outputTokens": 7982,
           "costUsd": 0.804345
+        }
+      ]
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 1,
+      "stepKey": "session-2/proposal-reread",
+      "dateTime": "2026-05-20T07:43:26.473271+00:00",
+      "description": "Re-read rework-proposal.md \u00a75e. No deviation: matches spec on colors.secondary/danger, footer.text/html (sanitized), favicon, and the documented contrast-validation expectation. Runtime contrast check ships in session 3 as planned.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 2,
+      "stepKey": "session-2/schema-branding-additions",
+      "dateTime": "2026-05-20T07:43:26.474347+00:00",
+      "description": "Added colors.secondary, colors.danger under existing branding.colors block (additionalProperties: false respected). Added top-level 'footer' (with anyOf required text|html, additionalProperties: false) and top-level 'favicon' (string, minLength 1). New $defs/footer block placed adjacent to $defs/branding. Existing fields untouched.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 3,
+      "stepKey": "session-2/css-custom-properties",
+      "dateTime": "2026-05-20T07:43:26.475243+00:00",
+      "description": "Added --secondary (rgba(0,0,0,0.16)), --secondary-strong (rgba(0,0,0,0.32)), and --danger (#b91c1c) to :root. .topbar-button.is-secondary background/hover swapped to var(--secondary)/var(--secondary-strong). Print/Save as PDF button promoted to .is-secondary (joins Export-for-archive in topbar secondary-action group per spec). Solid #b91c1c references in .field-error/.field.is-invalid borders/.prefill-issues-button/.prefill-issues-required/.repeat-bounds-error/.richtext-editor[aria-invalid] swapped to var(--danger). Intentional deviation: .required-badge color changed from var(--accent-strong) to var(--danger) so the required-asterisk takes the danger color per spec Feature 2 wording; default value is the existing #b91c1c (used elsewhere already). Disclosed in verification prompt.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 4,
+      "stepKey": "session-2/footer-render",
+      "dateTime": "2026-05-20T07:43:26.475243+00:00",
+      "description": "Added applyBrandingFooter(footer) using resolveFooterDisplay (pure helper). When mode='html': sanitizeAndAppend renders html + aria-label gets footer.text as SR fallback if present. When mode='text': text node only. When mode='none': hidden + cleared. Inline <footer id='branding-footer' role='contentinfo' hidden> added between save-toast and print-footer. CSS .branding-footer card-styled and hidden under @media print so it does not conflict with the print provenance footer.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 5,
+      "stepKey": "session-2/favicon-inject",
+      "dateTime": "2026-05-20T07:43:26.475243+00:00",
+      "description": "Added applyFaviconToHead(headEl, value) pure-ish helper: always removes any existing link[rel='icon'], then inserts a fresh one if value is a non-empty string. Hooked into applyBranding (called every form load). Schema-switch behavior: prior favicon is replaced rather than appended (test asserts head has exactly one link[rel='icon'] or zero after switch).",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 6,
+      "stepKey": "session-2/sample-forms",
+      "dateTime": "2026-05-20T07:43:26.475243+00:00",
+      "description": "Created renderer/samples/branded-footer-favicon.form.json exercising all three additions (secondary/danger colors, footer.html+footer.text, favicon as data: URI). Created renderer/samples/branded-text-footer.form.json exercising the text-only footer path. Both pre-validated via json.load.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 7,
+      "stepKey": "session-2/schema-readme",
+      "dateTime": "2026-05-20T07:43:26.475243+00:00",
+      "description": "Routed schema README delta via route(task_type='summarization', max_tier=1) per the project-guidance Workflow Expectations convention. Hand-merged the router output: added 'footer' + 'favicon' to the top-level fields table; added colors.secondary/danger rows to the Branding properties table; added Footer, Favicon, and Brand-color contrast subsections. Routed prose preserved where it matched the README's tone; existing rows preserved verbatim (router had fabricated default values for existing rows, so I integrated only the new content).",
+      "status": "complete",
+      "routedApiCalls": [
+        {
+          "model": "gemini-flash",
+          "taskType": "summarization",
+          "inputTokens": 941,
+          "outputTokens": 563,
+          "costUsd": 0.00047895
+        }
+      ]
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 8,
+      "stepKey": "session-2/unit-tests",
+      "dateTime": "2026-05-20T07:43:26.475243+00:00",
+      "description": "Added 3 strict-unit tests (resolveBrandingColors, resolveFooterDisplay, applyFaviconToHead) exercising null/empty/partial/full inputs plus the favicon insert/replace/remove/empty-string/undefined/null-head paths.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 9,
+      "stepKey": "session-2/playwright-structural",
+      "dateTime": "2026-05-20T07:43:26.475243+00:00",
+      "description": "Added structural tests against branded-footer-favicon.form.json (CSS custom properties on :root, footer role=contentinfo + sanitized strong + aria-label fallback, favicon link in head) plus a schema-switch test (load branded sample then simple-contact, assert favicon cleared + footer hidden), plus a text-only footer structural test using branded-text-footer.form.json.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 10,
+      "stepKey": "session-2/playwright",
+      "dateTime": "2026-05-20T07:43:26.475243+00:00",
+      "description": "Ran npx playwright test - 127/127 passing (119 prior + 8 new branding tests).",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 11,
+      "stepKey": "session-2/verification",
+      "dateTime": "2026-05-20T07:46:54.603158+00:00",
+      "description": "Routed session-verification via route(task_type='session-verification', complexity_hint=70). Model gemini-pro cost $0.023169. Raw verifier output saved to session-reviews/session-002.md. Disclosed the .required-badge color deviation (teal->red default). Disclosed session-3 out-of-scope items (contrast runtime warning, manual-review checkpoint, change-log).",
+      "status": "complete",
+      "routedApiCalls": [
+        {
+          "model": "gemini-pro",
+          "taskType": "session-verification",
+          "inputTokens": 10655,
+          "outputTokens": 985,
+          "costUsd": 0.02316875
         }
       ]
     }

@@ -45,6 +45,14 @@
     "branding": {
       "$ref": "#/$defs/branding"
     },
+    "footer": {
+      "$ref": "#/$defs/footer"
+    },
+    "favicon": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Optional favicon shown in the browser tab. Accepts an absolute URL, a relative path, or a data URI. Replaces any prior favicon when the form loads."
+    },
     "navigation": {
       "$ref": "#/$defs/navigation"
     },
@@ -285,6 +293,14 @@
             "onSurface": {
               "type": "string",
               "description": "Text color for the renderer topbar, applied to the application name."
+            },
+            "secondary": {
+              "type": "string",
+              "description": "Optional CSS color used for the topbar's secondary actions (Print / Save as PDF, Export for archive). Defaults to the renderer's built-in secondary treatment when omitted."
+            },
+            "danger": {
+              "type": "string",
+              "description": "Optional CSS color used for required-field markers and invalid-field treatments. Defaults to the renderer's built-in danger color when omitted."
             }
           }
         }
@@ -298,6 +314,25 @@
       "then": {
         "required": ["logoAlt"]
       }
+    },
+    "footer": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Optional on-screen footer rendered at the bottom of the form. Independent of the print-stylesheet provenance footer; both can coexist.",
+      "properties": {
+        "text": {
+          "type": "string",
+          "description": "Plain-text footer content. Rendered as a text node when 'html' is omitted; used as the screen-reader accessible name when 'html' is also present."
+        },
+        "html": {
+          "type": "string",
+          "description": "Optional HTML footer content. Sanitized through the renderer's shared sanitizer (same allowlist as questionHtml). When both 'text' and 'html' are present, 'html' is the rendered output."
+        }
+      },
+      "anyOf": [
+        { "required": ["text"] },
+        { "required": ["html"] }
+      ]
     },
     "validation": {
       "type": "object",

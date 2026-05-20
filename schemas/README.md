@@ -20,6 +20,8 @@ template, a future extractor — should conform to this schema.
 | `status` | No | `blank`, `in-progress`, or `submitted` |
 | `configuration` | No | Renderer-owned UI state |
 | `branding` | No | Optional lightweight shell theming; see Branding below |
+| `footer` | No | Optional on-screen footer rendered at the bottom of the form; see Footer below |
+| `favicon` | No | Optional browser-tab favicon (URL or `data:` URI) injected into `<head>` on form load; see Favicon below |
 | `navigation` | No | Optional left-navigation metadata for large or tabbed forms |
 | `accessCode` | No | Optional per-recipient access-code gate; see Access Code Gate below. The renderer also writes `accessCode.unlockedAt` (ISO 8601 UTC) into this block at the moment of successful unlock so a saved `.form.json` records when the gate was passed |
 | `sections` | Yes | Ordered collection of form sections |
@@ -229,8 +231,29 @@ The optional top-level `branding` object lets a form definition lightly customiz
 | `colors.primary` | `string` (CSS color) | Overrides the accent color used for buttons and active navigation |
 | `colors.surface` | `string` (CSS color) | Overrides the topbar background color |
 | `colors.onSurface` | `string` (CSS color) | Overrides the topbar application-name text color |
+| `colors.secondary` | `string` (CSS color) | Overrides the color used for the topbar's secondary actions (Print / Save as PDF, Export for archive). When omitted, the renderer's built-in secondary treatment applies |
+| `colors.danger` | `string` (CSS color) | Overrides the color used for required-field markers (the asterisk) and invalid-field treatments (error text, invalid borders). When omitted, the renderer's built-in danger color (`#b91c1c`) applies |
 
 All branding fields are optional. The renderer applies sensible defaults for any field that is omitted and clears applied branding automatically when a new form without branding is opened.
+
+### Brand-color contrast
+
+Any brand-supplied color combination is expected to clear WCAG 2.1 AA contrast against the declared text colors (3:1 for large text, 4.5:1 for normal text). When a combination fails, the renderer surfaces a warning entry in the validation summary and the pre-fill issues panel naming the failing pair and the measured ratio. Warnings are non-blocking — the schema author chose the palette, and the renderer reports the consequence without proposing a fix. The runtime check itself ships in the `controls-and-branding-polish` session 3 work; this README entry states the expectation now so authors writing branded forms today understand the constraint.
+
+## Footer
+
+The optional top-level `footer` object renders a footer at the bottom of the form on screen, distinct from the print-stylesheet provenance footer described in `docs/planning/rework-proposal.md` §5f (both can coexist; the on-screen branding footer is hidden under `@media print`).
+
+| Property | Type | Notes |
+| --- | --- | --- |
+| `text` | `string` | Plain-text footer content |
+| `html` | `string` | HTML footer content, sanitized through the renderer's shared `sanitizeAndAppend` helper (same allowlist as `questionHtml` / `html-block`) |
+
+At least one of `text` or `html` must be present. When both are set, `footer.html` is the rendered output and `footer.text` is applied as the `<footer>` element's `aria-label`, giving screen readers a concise plain-text accessible name while sighted users see the formatted HTML. When only `footer.text` is set, plain text is rendered. When neither is set, the footer element stays hidden. The footer is `<footer role="contentinfo">` so assistive tech recognizes it.
+
+## Favicon
+
+The optional top-level `favicon` field accepts an absolute URL, a relative path, or a `data:` URI. When set, the renderer injects (or replaces) a `<link rel="icon" href="…">` in `<head>` on form load. On schema switch (loading a different form mid-session), any prior favicon link is removed before the new one is inserted — never appended alongside. When omitted, no favicon is set and the host page's default applies. `data:` URIs are accepted for favicons specifically because the renderer's single-file delivery target precludes loading external assets in some deployments.
 
 ## Archival
 

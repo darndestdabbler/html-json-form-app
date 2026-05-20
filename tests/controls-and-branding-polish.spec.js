@@ -264,3 +264,203 @@ test.describe('controls-and-branding-polish: sample form', () => {
     await expect(removeButton).toHaveAttribute('aria-disabled', 'true');
   });
 });
+
+// ---------------------------------------------------------------
+// controls-and-branding-polish session 2: branding extensions
+// (colors.secondary / colors.danger, footer, favicon).
+// ---------------------------------------------------------------
+
+const BRANDED_SAMPLE_URL = '/index.html?sample=samples/branded-footer-favicon.form.json';
+
+test.describe('controls-and-branding-polish: branding helpers (strict unit)', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/index.html');
+    await waitForHelpers(page);
+  });
+
+  test('resolveBrandingColors: missing branding, missing colors, partial, full', async ({ page }) => {
+    const results = await page.evaluate(() => {
+      const { resolveBrandingColors } = window.__controlsAndBrandingPolish;
+      return {
+        nullInput: resolveBrandingColors(null),
+        undefinedInput: resolveBrandingColors(undefined),
+        emptyBranding: resolveBrandingColors({}),
+        emptyColors: resolveBrandingColors({ colors: {} }),
+        partial: resolveBrandingColors({ colors: { primary: '#abc', danger: '#dc2626' } }),
+        full: resolveBrandingColors({
+          colors: {
+            primary: '#1d4ed8',
+            surface: '#1e3a8a',
+            onSurface: '#dbeafe',
+            secondary: '#0ea5e9',
+            danger: '#dc2626'
+          }
+        }),
+        emptyStrings: resolveBrandingColors({ colors: { primary: '', danger: '' } }),
+        wrongType: resolveBrandingColors({ colors: { primary: 123, danger: null } })
+      };
+    });
+    const empty = { primary: null, surface: null, onSurface: null, secondary: null, danger: null };
+    expect(results.nullInput).toEqual(empty);
+    expect(results.undefinedInput).toEqual(empty);
+    expect(results.emptyBranding).toEqual(empty);
+    expect(results.emptyColors).toEqual(empty);
+    expect(results.partial).toEqual({
+      primary: '#abc', surface: null, onSurface: null, secondary: null, danger: '#dc2626'
+    });
+    expect(results.full).toEqual({
+      primary: '#1d4ed8', surface: '#1e3a8a', onSurface: '#dbeafe',
+      secondary: '#0ea5e9', danger: '#dc2626'
+    });
+    expect(results.emptyStrings).toEqual(empty);
+    expect(results.wrongType).toEqual(empty);
+  });
+
+  test('resolveFooterDisplay: none, text-only, html-only, both, empties', async ({ page }) => {
+    const results = await page.evaluate(() => {
+      const { resolveFooterDisplay } = window.__controlsAndBrandingPolish;
+      return {
+        nullInput: resolveFooterDisplay(null),
+        undefinedInput: resolveFooterDisplay(undefined),
+        empty: resolveFooterDisplay({}),
+        bothEmpty: resolveFooterDisplay({ text: '', html: '' }),
+        textOnly: resolveFooterDisplay({ text: 'Plain footer.' }),
+        htmlOnly: resolveFooterDisplay({ html: '<p>Hi</p>' }),
+        both: resolveFooterDisplay({ text: 'SR fallback', html: '<p>Hi</p>' }),
+        bothHtmlEmpty: resolveFooterDisplay({ text: 'falls back', html: '' })
+      };
+    });
+    expect(results.nullInput).toEqual({ mode: 'none' });
+    expect(results.undefinedInput).toEqual({ mode: 'none' });
+    expect(results.empty).toEqual({ mode: 'none' });
+    expect(results.bothEmpty).toEqual({ mode: 'none' });
+    expect(results.textOnly).toEqual({ mode: 'text', text: 'Plain footer.' });
+    expect(results.htmlOnly).toEqual({ mode: 'html', html: '<p>Hi</p>', ariaLabel: null });
+    expect(results.both).toEqual({ mode: 'html', html: '<p>Hi</p>', ariaLabel: 'SR fallback' });
+    expect(results.bothHtmlEmpty).toEqual({ mode: 'text', text: 'falls back' });
+  });
+
+  test('applyFaviconToHead: insert, replace, remove, empty string clears', async ({ page }) => {
+    const results = await page.evaluate(() => {
+      const { applyFaviconToHead } = window.__controlsAndBrandingPolish;
+      const doc = document.implementation.createHTMLDocument('t');
+      const head = doc.head;
+
+      // 1. Insert into empty head.
+      const a = applyFaviconToHead(head, 'data:image/png;base64,AAA');
+      const afterInsert = {
+        count: head.querySelectorAll('link[rel="icon"]').length,
+        href: head.querySelector('link[rel="icon"]').getAttribute('href'),
+        returned: a ? a.getAttribute('href') : null
+      };
+
+      // 2. Replace existing.
+      applyFaviconToHead(head, 'data:image/png;base64,BBB');
+      const afterReplace = {
+        count: head.querySelectorAll('link[rel="icon"]').length,
+        href: head.querySelector('link[rel="icon"]').getAttribute('href')
+      };
+
+      // 3. Empty string clears (no link remains, returns null).
+      const removed = applyFaviconToHead(head, '');
+      const afterClear = {
+        count: head.querySelectorAll('link[rel="icon"]').length,
+        returned: removed
+      };
+
+      // 4. Undefined also a no-op clearing.
+      applyFaviconToHead(head, 'data:image/png;base64,CCC');
+      applyFaviconToHead(head, undefined);
+      const afterUndefined = {
+        count: head.querySelectorAll('link[rel="icon"]').length
+      };
+
+      // 5. Null head returns null gracefully.
+      const nullResult = applyFaviconToHead(null, 'data:image/png;base64,DDD');
+
+      return { afterInsert, afterReplace, afterClear, afterUndefined, nullResult };
+    });
+    expect(results.afterInsert.count).toBe(1);
+    expect(results.afterInsert.href).toBe('data:image/png;base64,AAA');
+    expect(results.afterInsert.returned).toBe('data:image/png;base64,AAA');
+    expect(results.afterReplace.count).toBe(1);
+    expect(results.afterReplace.href).toBe('data:image/png;base64,BBB');
+    expect(results.afterClear.count).toBe(0);
+    expect(results.afterClear.returned).toBeNull();
+    expect(results.afterUndefined.count).toBe(0);
+    expect(results.nullResult).toBeNull();
+  });
+});
+
+test.describe('controls-and-branding-polish: branded sample (structural)', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto(BRANDED_SAMPLE_URL);
+    await waitForHelpers(page);
+    // Wait until the sample's branding has been applied (the secondary
+    // custom property is the cleanest signal that applyBranding ran for
+    // this load).
+    await page.waitForFunction(() =>
+      document.documentElement.style.getPropertyValue('--secondary') === '#0ea5e9');
+  });
+
+  test('colors.secondary and colors.danger set CSS custom properties on :root', async ({ page }) => {
+    const values = await page.evaluate(() => {
+      const root = document.documentElement;
+      return {
+        secondary: root.style.getPropertyValue('--secondary'),
+        secondaryStrong: root.style.getPropertyValue('--secondary-strong'),
+        danger: root.style.getPropertyValue('--danger'),
+        accent: root.style.getPropertyValue('--accent')
+      };
+    });
+    expect(values.secondary).toBe('#0ea5e9');
+    expect(values.secondaryStrong).toBe('#0ea5e9');
+    expect(values.danger).toBe('#dc2626');
+    expect(values.accent).toBe('#1d4ed8');
+  });
+
+  test('branding footer renders sanitized HTML with text as aria-label', async ({ page }) => {
+    const footer = page.locator('#branding-footer');
+    await expect(footer).toBeVisible();
+    await expect(footer).toHaveAttribute('role', 'contentinfo');
+    await expect(footer.locator('strong')).toHaveText('Acme Corp');
+    await expect(footer.locator('a[href="mailto:legal@acme.example"]')).toBeVisible();
+    // aria-label carries the screen-reader plain-text fallback when html is set.
+    await expect(footer).toHaveAttribute('aria-label', /Acme Corp\. All rights reserved/);
+  });
+
+  test('favicon link is injected into <head>', async ({ page }) => {
+    const link = page.locator('head link[rel="icon"]');
+    await expect(link).toHaveCount(1);
+    const href = await link.getAttribute('href');
+    expect(href).toMatch(/^data:image\/svg\+xml,/);
+  });
+
+  test('switching to a sample without branding extensions clears favicon + footer', async ({ page }) => {
+    // Programmatically load the simple-contact sample (no footer/favicon).
+    await page.goto('/index.html?sample=samples/simple-contact.form.json');
+    await waitForHelpers(page);
+    await page.waitForSelector('.section-card');
+    const link = page.locator('head link[rel="icon"]');
+    await expect(link).toHaveCount(0);
+    const footer = page.locator('#branding-footer');
+    await expect(footer).toBeHidden();
+  });
+});
+
+test.describe('controls-and-branding-polish: footer text-only path', () => {
+  test('text-only footer renders as a text node without aria-label', async ({ page }) => {
+    await page.goto('/index.html?sample=samples/branded-text-footer.form.json');
+    await waitForHelpers(page);
+    await page.waitForSelector('.section-card');
+    const footer = page.locator('#branding-footer');
+    await expect(footer).toBeVisible();
+    await expect(footer).toHaveText('Plain text footer for screen readers and sighted users alike.');
+    // No HTML elements inside — pure text node.
+    const childElementCount = await footer.evaluate((el) => el.childElementCount);
+    expect(childElementCount).toBe(0);
+    // No aria-label override on the text-only path.
+    const ariaLabel = await footer.getAttribute('aria-label');
+    expect(ariaLabel).toBeNull();
+  });
+});

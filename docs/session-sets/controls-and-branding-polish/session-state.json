@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "sessionSetName": "controls-and-branding-polish",
-  "currentSession": 1,
+  "currentSession": 2,
   "totalSessions": 3,
   "status": "in-progress",
   "lifecycleState": "in-progress",
@@ -9,5 +9,5 @@
   "completedAt": null,
   "verificationVerdict": "VERIFIED",
   "orchestrator": "claude-opus-4-7",
-  "completedSessions": [1]
+  "completedSessions": [1, 2]
 }

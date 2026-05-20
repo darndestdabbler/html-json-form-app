@@ -17,6 +17,9 @@
             --accent: #0f766e;
             --accent-soft: rgba(15, 118, 110, 0.12);
             --accent-strong: #0b5d57;
+            --secondary: rgba(0, 0, 0, 0.16);
+            --secondary-strong: rgba(0, 0, 0, 0.32);
+            --danger: #b91c1c;
             --warning: #b45309;
             --shadow: 0 20px 48px rgba(33, 44, 52, 0.14);
             --radius-xl: 28px;
@@ -137,14 +140,14 @@
         }
 
         .topbar-button.is-secondary {
-            background: rgba(0, 0, 0, 0.16);
+            background: var(--secondary);
             border-color: rgba(255, 255, 255, 0.3);
             font-weight: 500;
         }
 
         .topbar-button.is-secondary:hover:enabled,
         .topbar-button.is-secondary:focus-visible {
-            background: rgba(0, 0, 0, 0.32);
+            background: var(--secondary-strong);
         }
 
         .topbar-spacer {
@@ -569,7 +572,7 @@
         }
 
         .required-badge {
-            color: var(--accent-strong);
+            color: var(--danger);
         }
 
         .field-help {
@@ -697,7 +700,7 @@
         }
 
         .richtext-editor[aria-invalid="true"] {
-            border-color: var(--danger, #b91c1c);
+            border-color: var(--danger);
         }
 
         .richtext-editor > :first-child {
@@ -716,7 +719,7 @@
 
         .repeat-bounds-error {
             margin: 8px 0 0;
-            color: var(--danger, #b91c1c);
+            color: var(--danger);
             font-size: 0.92em;
         }
 
@@ -1006,7 +1009,7 @@
         }
 
         .prefill-issues-button:focus-visible {
-            outline: 2px solid #b91c1c;
+            outline: 2px solid var(--danger);
             outline-offset: 2px;
         }
 
@@ -1020,7 +1023,7 @@
             align-self: start;
             padding: 1px 8px;
             border-radius: 999px;
-            background: #b91c1c;
+            background: var(--danger);
             color: #ffffff;
             font-size: 0.72rem;
             font-weight: 700;
@@ -1225,7 +1228,7 @@
 
         .field-error {
             margin: 0;
-            color: #b91c1c;
+            color: var(--danger);
             font-size: 0.88rem;
             font-weight: 600;
         }
@@ -1240,7 +1243,7 @@
         .field.is-invalid .currency-wrap,
         .field.is-invalid .checkbox-row,
         .field.is-invalid .choice-option {
-            border-color: #b91c1c;
+            border-color: var(--danger);
             box-shadow: 0 0 0 1px rgba(185, 28, 28, 0.2);
         }
 
@@ -1271,6 +1274,25 @@
             display: none;
         }
 
+        .branding-footer {
+            margin: 24px clamp(16px, 4vw, 48px);
+            padding: 16px clamp(12px, 3vw, 28px);
+            border-radius: var(--radius-md);
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 0.92rem;
+            line-height: 1.5;
+        }
+
+        .branding-footer > :first-child {
+            margin-top: 0;
+        }
+
+        .branding-footer > :last-child {
+            margin-bottom: 0;
+        }
+
         @media print {
             body {
                 background: #ffffff;
@@ -1290,7 +1312,8 @@
             .empty-state,
             .canvas-form-meta,
             .unsupported-note,
-            .save-toast {
+            .save-toast,
+            .branding-footer {
                 display: none !important;
             }
 
@@ -1479,7 +1502,7 @@
             <span id="topbar-filename" class="topbar-filename"></span>
             <button id="open-button" class="topbar-button" type="button">Open Form</button>
             <button id="save-button" class="topbar-button" type="button" disabled>Save</button>
-            <button id="print-button" class="topbar-button" type="button" disabled>Print / Save as PDF</button>
+            <button id="print-button" class="topbar-button is-secondary" type="button" disabled>Print / Save as PDF</button>
             <span class="topbar-spacer" aria-hidden="true"></span>
             <button id="export-archive-button"
                     class="topbar-button is-secondary"
@@ -1583,6 +1606,8 @@
     </div>
 
     <div id="save-toast" class="save-toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <footer id="branding-footer" class="branding-footer" role="contentinfo" hidden></footer>
 
     <footer id="print-footer" class="print-footer" aria-hidden="true">
         <p class="print-footer-line">
@@ -1911,6 +1936,7 @@
         const topbarEl = document.getElementById("topbar");
         const appNameEl = document.getElementById("app-name-heading");
         const brandLogoEl = document.getElementById("brand-logo");
+        const brandingFooterEl = document.getElementById("branding-footer");
         const accessCodeGate = document.getElementById("access-code-gate");
         const accessCodeGateMessage = document.getElementById("access-code-gate-message");
         const accessCodeGateStatus = document.getElementById("access-code-gate-status");
@@ -4894,29 +4920,103 @@
             canvasMeta.textContent = meta;
         }
 
+        // ---------------------------------------------------------------
+        // Pure branding helpers (controls-and-branding-polish session 2).
+        // resolveBrandingColors / resolveFooterDisplay return plain data
+        // with no DOM dependency so they can be strict-unit-tested via
+        // window.__controlsAndBrandingPolish. applyFaviconToHead mutates
+        // the head element it is handed; the test harness can pass any
+        // document's head and observe the link[rel="icon"] result.
+        // ---------------------------------------------------------------
+        function isNonEmptyString(value) {
+            return typeof value === "string" && value.length > 0;
+        }
+
+        function resolveBrandingColors(branding) {
+            const colors = (branding && typeof branding === "object" && branding.colors)
+                ? branding.colors
+                : null;
+            const pick = (key) => (colors && isNonEmptyString(colors[key])) ? colors[key] : null;
+            return {
+                primary: pick("primary"),
+                surface: pick("surface"),
+                onSurface: pick("onSurface"),
+                secondary: pick("secondary"),
+                danger: pick("danger")
+            };
+        }
+
+        function resolveFooterDisplay(footer) {
+            if (!footer || typeof footer !== "object") {
+                return { mode: "none" };
+            }
+            const html = isNonEmptyString(footer.html) ? footer.html : null;
+            const text = isNonEmptyString(footer.text) ? footer.text : null;
+            if (html) {
+                return { mode: "html", html, ariaLabel: text };
+            }
+            if (text) {
+                return { mode: "text", text };
+            }
+            return { mode: "none" };
+        }
+
+        function applyFaviconToHead(headEl, faviconValue) {
+            if (!headEl || typeof headEl.querySelector !== "function") {
+                return null;
+            }
+            const existing = headEl.querySelector('link[rel="icon"]');
+            if (existing && existing.parentNode) {
+                existing.parentNode.removeChild(existing);
+            }
+            if (!isNonEmptyString(faviconValue)) {
+                return null;
+            }
+            const doc = headEl.ownerDocument || document;
+            const link = doc.createElement("link");
+            link.rel = "icon";
+            link.setAttribute("href", faviconValue);
+            headEl.appendChild(link);
+            return link;
+        }
+
         function applyBranding(formData) {
             const branding = formData && formData.branding;
             const root = document.documentElement;
-            const colors = branding && branding.colors;
+            const resolved = resolveBrandingColors(branding);
 
-            if (colors && typeof colors.primary === "string" && colors.primary) {
-                root.style.setProperty("--accent", colors.primary);
-                root.style.setProperty("--accent-strong", colors.primary);
+            if (resolved.primary) {
+                root.style.setProperty("--accent", resolved.primary);
+                root.style.setProperty("--accent-strong", resolved.primary);
             } else {
                 root.style.removeProperty("--accent");
                 root.style.removeProperty("--accent-strong");
             }
 
-            if (colors && typeof colors.surface === "string" && colors.surface) {
-                topbarEl.style.background = colors.surface;
+            if (resolved.surface) {
+                topbarEl.style.background = resolved.surface;
             } else {
                 topbarEl.style.removeProperty("background");
             }
 
-            if (colors && typeof colors.onSurface === "string" && colors.onSurface) {
-                appNameEl.style.color = colors.onSurface;
+            if (resolved.onSurface) {
+                appNameEl.style.color = resolved.onSurface;
             } else {
                 appNameEl.style.removeProperty("color");
+            }
+
+            if (resolved.secondary) {
+                root.style.setProperty("--secondary", resolved.secondary);
+                root.style.setProperty("--secondary-strong", resolved.secondary);
+            } else {
+                root.style.removeProperty("--secondary");
+                root.style.removeProperty("--secondary-strong");
+            }
+
+            if (resolved.danger) {
+                root.style.setProperty("--danger", resolved.danger);
+            } else {
+                root.style.removeProperty("--danger");
             }
 
             appNameEl.textContent = (branding && typeof branding.appName === "string" && branding.appName)
@@ -4932,6 +5032,31 @@
                 brandLogoEl.src = "";
                 brandLogoEl.alt = "";
             }
+
+            applyBrandingFooter(formData && formData.footer);
+            applyFaviconToHead(document.head, formData && formData.favicon);
+        }
+
+        function applyBrandingFooter(footer) {
+            const display = resolveFooterDisplay(footer);
+            while (brandingFooterEl.firstChild) {
+                brandingFooterEl.removeChild(brandingFooterEl.firstChild);
+            }
+            brandingFooterEl.removeAttribute("aria-label");
+            if (display.mode === "none") {
+                brandingFooterEl.hidden = true;
+                return;
+            }
+            brandingFooterEl.hidden = false;
+            if (display.mode === "html") {
+                sanitizeAndAppend(brandingFooterEl, display.html);
+                if (display.ariaLabel) {
+                    brandingFooterEl.setAttribute("aria-label", display.ariaLabel);
+                }
+                return;
+            }
+            // mode === "text"
+            brandingFooterEl.appendChild(document.createTextNode(display.text));
         }
 
         function humanizeStatus(status) {
@@ -5217,7 +5342,10 @@
                 serializeRichtext,
                 extractPlainText,
                 isRichtextEmpty,
-                validateRepeatingBounds
+                validateRepeatingBounds,
+                resolveBrandingColors,
+                resolveFooterDisplay,
+                applyFaviconToHead
             });
         }
     </script>
