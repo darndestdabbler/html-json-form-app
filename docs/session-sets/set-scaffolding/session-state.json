@@ -1,12 +1,13 @@
 {
   "schemaVersion": 2,
   "sessionSetName": "set-scaffolding",
-  "currentSession": null,
+  "currentSession": 2,
   "totalSessions": 2,
-  "status": "not-started",
-  "lifecycleState": null,
-  "startedAt": null,
-  "completedAt": null,
-  "verificationVerdict": null,
-  "orchestrator": null
+  "status": "complete",
+  "lifecycleState": "complete",
+  "startedAt": "2026-05-18T20:24:21Z",
+  "completedAt": "2026-05-18T21:59:41Z",
+  "verificationVerdict": "VERIFIED",
+  "orchestrator": null,
+  "completedSessions": [1, 2]
 }
