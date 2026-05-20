@@ -678,6 +678,52 @@
             font-size: 0.95em;
         }
 
+        .richtext-editor {
+            display: block;
+            min-height: 7em;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            background: rgba(255, 255, 255, 0.94);
+            font: inherit;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            overflow-wrap: break-word;
+        }
+
+        .richtext-editor:focus-visible {
+            outline: 2px solid var(--focus-ring, #2563eb);
+            outline-offset: 2px;
+        }
+
+        .richtext-editor[aria-invalid="true"] {
+            border-color: var(--danger, #b91c1c);
+        }
+
+        .richtext-editor > :first-child {
+            margin-top: 0;
+        }
+
+        .richtext-editor > :last-child {
+            margin-bottom: 0;
+        }
+
+        .richtext-editor[data-empty="true"]::before {
+            content: attr(data-placeholder);
+            color: rgba(15, 23, 42, 0.45);
+            pointer-events: none;
+        }
+
+        .repeat-bounds-error {
+            margin: 8px 0 0;
+            color: var(--danger, #b91c1c);
+            font-size: 0.92em;
+        }
+
+        .repeat-bounds-error[hidden] {
+            display: none;
+        }
+
         .choice-group {
             display: grid;
             gap: 10px;
@@ -1591,6 +1637,7 @@
             sectionObserver: null,
             sectionVisibility: new Map(),
             validationErrors: new Map(),
+            repeatingErrors: new Map(),
             fieldsBlurred: new Set(),
             visibilitySubscribers: new Map(),
             customRuleSubscribers: new Map(),
@@ -1614,7 +1661,8 @@
             "time",
             "datetime",
             "currency",
-            "html-block"
+            "html-block",
+            "richtext"
         ]);
 
         function isDisplayOnlyField(field) {
@@ -1703,6 +1751,119 @@
                 }
             }
             return removed;
+        }
+
+        // ---------------------------------------------------------------
+        // Richtext serialization + plain-text extraction
+        // (controls-and-branding-polish session 1).
+        //
+        // RICHTEXT_ALLOWED is a strict subset of SANITIZER_ALLOWED, chosen so
+        // every byte of serializeRichtext output also survives sanitizeAndAppend
+        // unchanged on re-render. extractPlainText is pure (string in, string
+        // out) and load-bearing for the `required` and `maxLength` validators
+        // on richtext fields — running those validators against raw HTML would
+        // let users inflate counts with empty `<p></p>` padding.
+        // ---------------------------------------------------------------
+        const RICHTEXT_ALLOWED_TAGS = Object.freeze(["p", "br", "ul", "ol", "li", "strong", "em"]);
+        const RICHTEXT_ALLOWED_SET = new Set(RICHTEXT_ALLOWED_TAGS);
+
+        function serializeRichtext(rootEl) {
+            if (!rootEl || typeof rootEl.childNodes === "undefined") {
+                return "";
+            }
+            let out = "";
+            for (const node of rootEl.childNodes) {
+                out += serializeRichtextNode(node);
+            }
+            return out;
+        }
+
+        function serializeRichtextNode(node) {
+            if (!node) return "";
+            if (node.nodeType === 3) {
+                return escapeHtml(node.nodeValue || "");
+            }
+            if (node.nodeType !== 1) {
+                return "";
+            }
+            const tag = node.nodeName.toLowerCase();
+            let inner = "";
+            for (const child of node.childNodes) {
+                inner += serializeRichtextNode(child);
+            }
+            if (tag === "br") {
+                return "<br>";
+            }
+            if (RICHTEXT_ALLOWED_SET.has(tag)) {
+                return `<${tag}>${inner}</${tag}>`;
+            }
+            // Map common contenteditable variants to the allowlist.
+            if (tag === "b") return `<strong>${inner}</strong>`;
+            if (tag === "i") return `<em>${inner}</em>`;
+            if (tag === "div") {
+                // Some browsers wrap pressed-Enter lines in <div>. Treat as paragraph.
+                return inner === "" ? "" : `<p>${inner}</p>`;
+            }
+            // Anything else: drop the wrapper, keep the inner text-equivalent.
+            return inner;
+        }
+
+        function extractPlainText(html) {
+            if (typeof html !== "string" || html.length === 0) {
+                return "";
+            }
+            // Use the platform parser so entities are decoded and nested tags
+            // collapse to their text content. Parsed in a detached fragment
+            // (no DOMPurify involved — the input is the renderer's own
+            // serialized output, not schema-supplied HTML).
+            const doc = (typeof DOMParser !== "undefined")
+                ? new DOMParser().parseFromString(`<!doctype html><body>${html}`, "text/html")
+                : null;
+            if (doc && doc.body) {
+                // Preserve hard breaks as spaces so "a<br>b" counts as "a b".
+                for (const br of doc.body.querySelectorAll("br")) {
+                    br.replaceWith(" ");
+                }
+                return (doc.body.textContent || "").replace(/\s+/g, " ").trim();
+            }
+            // Fallback when DOMParser is unavailable (e.g., older test harness):
+            // strip tags and collapse whitespace.
+            return String(html).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+        }
+
+        function isRichtextEmpty(value) {
+            if (value === undefined || value === null) return true;
+            if (typeof value !== "string") return true;
+            return extractPlainText(value) === "";
+        }
+
+        // Repeating-section bounds validator. Pure function over a section
+        // object; returns null when no error, or a {kind, message} record.
+        // `minRows` and `maxRows` are the existing schema names (the spec's
+        // `repeatingMin`/`repeatingMax` would duplicate them; the proposal §5a
+        // only mandates the inline-error behavior, not new field names).
+        function validateRepeatingBounds(section) {
+            if (!section || section.sectionType !== "repeating") {
+                return null;
+            }
+            const rowCount = Array.isArray(section.rows) ? section.rows.length : 0;
+            const minRows = Number.isFinite(Number(section.minRows)) ? Math.max(Number(section.minRows), 0) : 0;
+            const maxRows = Number.isFinite(Number(section.maxRows)) ? Number(section.maxRows) : null;
+            if (rowCount < minRows) {
+                const need = minRows - rowCount;
+                return {
+                    kind: "below-min",
+                    message: `This section requires at least ${minRows} row${minRows === 1 ? "" : "s"}. Add ${need} more row${need === 1 ? "" : "s"}.`
+                };
+            }
+            if (maxRows !== null && rowCount > maxRows) {
+                const over = rowCount - maxRows;
+                return {
+                    kind: "above-max",
+                    message: `This section allows at most ${maxRows} row${maxRows === 1 ? "" : "s"}. Remove ${over} row${over === 1 ? "" : "s"}.`
+                };
+            }
+            return null;
         }
 
         const topbarFilenameEl = document.getElementById("topbar-filename");
@@ -2065,6 +2226,7 @@
             state.fieldRegistry.clear();
             state.registryEntries = [];
             state.validationErrors.clear();
+            state.repeatingErrors.clear();
             state.navigationEntries = flattenNavigationGroups(formData.navigation && Array.isArray(formData.navigation.groups) ? formData.navigation.groups : []);
             state.sectionVisibility.clear();
 
@@ -2171,6 +2333,12 @@
                 stack.appendChild(renderRepeatingRow(section, row, rowIndex));
             }
 
+            const minRows = Math.max(Number(section.minRows) || 0, 0);
+            const hasMax = Number.isFinite(Number(section.maxRows));
+            const maxRows = hasMax ? Number(section.maxRows) : null;
+            const atMax = hasMax && section.rows.length >= maxRows;
+            const atMin = section.rows.length <= minRows;
+
             const controls = document.createElement("div");
             controls.className = "repeat-controls";
 
@@ -2182,11 +2350,19 @@
             const actions = document.createElement("div");
             actions.className = "toolbar-actions";
 
+            const errorId = `repeat-error-${section.sectionId || "section"}`;
+
             const addButton = document.createElement("button");
             addButton.type = "button";
             addButton.className = "button secondary";
             addButton.textContent = "Add Row";
-            addButton.disabled = Number.isFinite(Number(section.maxRows)) && section.rows.length >= Number(section.maxRows);
+            addButton.disabled = atMax;
+            if (atMax) {
+                const tip = `Maximum ${maxRows} row${maxRows === 1 ? "" : "s"} reached.`;
+                addButton.title = tip;
+                addButton.setAttribute("aria-disabled", "true");
+                addButton.setAttribute("aria-describedby", errorId);
+            }
             addButton.addEventListener("click", () => {
                 section.rows.push(createRepeatingRowData(section, true));
                 markFormDirty();
@@ -2206,7 +2382,15 @@
             removeButton.type = "button";
             removeButton.className = "button secondary";
             removeButton.textContent = "Remove Row";
-            removeButton.disabled = section.rows.length <= Math.max(Number(section.minRows) || 0, 0);
+            removeButton.disabled = atMin;
+            if (atMin) {
+                const tip = minRows > 0
+                    ? `Minimum ${minRows} row${minRows === 1 ? "" : "s"} required.`
+                    : "No rows to remove.";
+                removeButton.title = tip;
+                removeButton.setAttribute("aria-disabled", "true");
+                removeButton.setAttribute("aria-describedby", errorId);
+            }
             removeButton.addEventListener("click", () => {
                 const lastRow = section.rows[section.rows.length - 1];
                 if (!lastRow) {
@@ -2228,6 +2412,15 @@
 
             controls.appendChild(actions);
             grid.appendChild(controls);
+
+            const boundsError = document.createElement("p");
+            boundsError.className = "repeat-bounds-error";
+            boundsError.id = errorId;
+            boundsError.dataset.sectionId = section.sectionId || "";
+            boundsError.hidden = true;
+            boundsError.setAttribute("role", "status");
+            grid.appendChild(boundsError);
+
             sectionCard.appendChild(grid);
         }
 
@@ -2473,6 +2666,8 @@
                     return createCheckboxGroupBundle(context, field, controlId, valueRef);
                 case "currency":
                     return createCurrencyBundle(context, field, controlId, valueRef);
+                case "richtext":
+                    return createRichtextBundle(context, field, controlId, valueRef);
                 default:
                     return createInputBundle(context, field, controlId, valueRef);
             }
@@ -2662,6 +2857,80 @@
 
             const firstInput = group.querySelector("input");
             return { label, element: group, focusElement: firstInput || group };
+        }
+
+        function createRichtextBundle(context, field, controlId, valueRef) {
+            const label = createControlLabel(field, controlId);
+            const editor = document.createElement("div");
+            editor.className = "richtext-editor field-control";
+            editor.id = controlId;
+            editor.setAttribute("role", "textbox");
+            editor.setAttribute("aria-multiline", "true");
+            editor.dataset.fieldId = field.fieldId || "";
+            editor.dataset.placeholder = field.placeholder || "Type here. Ctrl+B for bold, Ctrl+I for italic, Ctrl+Shift+L for a bulleted list.";
+
+            const readOnly = Boolean(field.readOnly);
+            editor.contentEditable = readOnly ? "false" : "true";
+            if (readOnly) {
+                editor.setAttribute("aria-readonly", "true");
+            }
+
+            // Initial render: route the saved value through the sanitizer so
+            // re-render uses the same path as schema-supplied HTML.
+            const initialValue = valueRef.read();
+            if (typeof initialValue === "string" && initialValue.length > 0) {
+                sanitizeAndAppend(editor, initialValue);
+            }
+            updateRichtextEmptyState(editor);
+
+            const writeBack = () => {
+                const serialized = serializeRichtext(editor);
+                valueRef.write(serialized);
+                updateRichtextEmptyState(editor);
+            };
+
+            editor.addEventListener("input", () => {
+                writeBack();
+                markFormDirty();
+            });
+
+            editor.addEventListener("keydown", (event) => {
+                if (readOnly) return;
+                const modifier = event.ctrlKey || event.metaKey;
+                if (event.key === "Tab") {
+                    // Tab continues form tab order; do not insert a tab character.
+                    return;
+                }
+                if (modifier && !event.altKey) {
+                    const key = event.key.toLowerCase();
+                    if (key === "b") {
+                        event.preventDefault();
+                        document.execCommand("bold");
+                        writeBack();
+                        markFormDirty();
+                    } else if (key === "i") {
+                        event.preventDefault();
+                        document.execCommand("italic");
+                        writeBack();
+                        markFormDirty();
+                    } else if (event.shiftKey && key === "l") {
+                        event.preventDefault();
+                        document.execCommand("insertUnorderedList");
+                        writeBack();
+                        markFormDirty();
+                    }
+                }
+            });
+
+            attachFocusListener(editor, context, field);
+            attachBlurListener(editor, context, field);
+
+            return { label, element: editor, focusElement: editor };
+        }
+
+        function updateRichtextEmptyState(editor) {
+            const empty = isRichtextEmpty(serializeRichtext(editor));
+            editor.dataset.empty = empty ? "true" : "false";
         }
 
         function createCurrencyBundle(context, field, controlId, valueRef) {
@@ -3961,6 +4230,47 @@
 
                 updateFieldErrorDisplay(entry, error);
             }
+
+            revalidateRepeatingBounds();
+        }
+
+        function revalidateRepeatingBounds() {
+            state.repeatingErrors.clear();
+
+            const sections = state.formData && Array.isArray(state.formData.sections)
+                ? state.formData.sections
+                : [];
+
+            for (const section of sections) {
+                if (!section || section.sectionType !== "repeating") continue;
+                if (isSectionLocked(section.sectionId)) continue;
+                const error = validateRepeatingBounds(section);
+                const errorEl = document.querySelector(
+                    `.repeat-bounds-error[data-section-id="${cssEscape(section.sectionId || "")}"]`
+                );
+                if (error) {
+                    state.repeatingErrors.set(section.sectionId || "", {
+                        sectionId: section.sectionId || "",
+                        sectionTitle: section.sectionTitle || "Untitled Section",
+                        kind: error.kind,
+                        message: error.message
+                    });
+                    if (errorEl) {
+                        errorEl.textContent = error.message;
+                        errorEl.hidden = false;
+                    }
+                } else if (errorEl) {
+                    errorEl.textContent = "";
+                    errorEl.hidden = true;
+                }
+            }
+        }
+
+        function cssEscape(value) {
+            if (typeof CSS !== "undefined" && typeof CSS.escape === "function") {
+                return CSS.escape(value);
+            }
+            return String(value).replace(/["\\]/g, "\\$&");
         }
 
         function validateField(entry) {
@@ -3986,18 +4296,25 @@
             }
 
             if (typeof value === "string") {
-                if (validation.minLength !== undefined && value.length < Number(validation.minLength)) {
+                // For richtext, length-sensitive validators run against the
+                // plain-text extraction so users cannot inflate counts with
+                // empty markup (`<p></p>`, `<strong></strong>`, etc.).
+                const lengthSubject = field.fieldType === "richtext"
+                    ? extractPlainText(value)
+                    : value;
+
+                if (validation.minLength !== undefined && lengthSubject.length < Number(validation.minLength)) {
                     return `Please enter at least ${validation.minLength} character${Number(validation.minLength) === 1 ? "" : "s"}.`;
                 }
 
-                if (validation.maxLength !== undefined && value.length > Number(validation.maxLength)) {
+                if (validation.maxLength !== undefined && lengthSubject.length > Number(validation.maxLength)) {
                     return `Please keep this under ${validation.maxLength} character${Number(validation.maxLength) === 1 ? "" : "s"}.`;
                 }
 
                 if (validation.pattern) {
                     try {
                         const regex = new RegExp(validation.pattern);
-                        if (!regex.test(value)) {
+                        if (!regex.test(lengthSubject)) {
                             return validation.patternMessage || "Value does not match the required format.";
                         }
                     } catch (error) {
@@ -4228,7 +4545,8 @@
 
             validationSummary.hidden = false;
             const remaining = countRequiredRemaining();
-            const errorCount = state.validationErrors.size;
+            const repeatingErrorCount = state.repeatingErrors.size;
+            const errorCount = state.validationErrors.size + repeatingErrorCount;
             const aiSuggestedCount = countAiSuggestedFields();
             const hasErrors = errorCount > 0;
             const hasMissing = remaining > 0;
@@ -4342,6 +4660,23 @@
             const groupsBySection = new Map();
             const sectionOrder = [];
 
+            const ensureGroup = (sectionId, fallbackTitle) => {
+                const key = sectionId || "_top";
+                if (!groupsBySection.has(key)) {
+                    const sectionObj = state.formData && state.formData.sections
+                        ? state.formData.sections.find((section) => section.sectionId === sectionId)
+                        : null;
+                    const sectionTitle = (sectionObj && sectionObj.sectionTitle) || fallbackTitle || "Untitled Section";
+                    groupsBySection.set(key, {
+                        sectionId: sectionId || "",
+                        sectionTitle,
+                        issues: []
+                    });
+                    sectionOrder.push(key);
+                }
+                return groupsBySection.get(key);
+            };
+
             for (const entry of state.registryEntries) {
                 if (entry.isConditionallyHidden) continue;
                 if (isDisplayOnlyField(entry.field)) continue;
@@ -4355,27 +4690,27 @@
                     ? state.validationErrors.get(entry.entryKey)
                     : "This field is required.";
 
-                const sectionKey = entry.sectionId || "_top";
-                if (!groupsBySection.has(sectionKey)) {
-                    const sectionObj = state.formData.sections
-                        ? state.formData.sections.find((section) => section.sectionId === entry.sectionId)
-                        : null;
-                    const sectionTitle = (sectionObj && sectionObj.sectionTitle) || "Untitled Section";
-                    groupsBySection.set(sectionKey, {
-                        sectionId: entry.sectionId || "",
-                        sectionTitle,
-                        issues: []
-                    });
-                    sectionOrder.push(sectionKey);
-                }
-
-                groupsBySection.get(sectionKey).issues.push({
+                const group = ensureGroup(entry.sectionId, "");
+                group.issues.push({
                     entry,
                     entryKey: entry.entryKey,
                     label: entry.field.fieldLabel || entry.field.fieldId || "Field",
                     isRequired: Boolean(entry.field.required),
                     rowIndex: entry.rowIndex,
                     message
+                });
+            }
+
+            for (const repeatError of state.repeatingErrors.values()) {
+                const group = ensureGroup(repeatError.sectionId, repeatError.sectionTitle);
+                group.issues.push({
+                    entry: null,
+                    entryKey: `repeating:${repeatError.sectionId}`,
+                    label: "Row count",
+                    isRequired: false,
+                    rowIndex: null,
+                    message: repeatError.message,
+                    sectionId: repeatError.sectionId
                 });
             }
 
@@ -4448,6 +4783,14 @@
         function focusPrefillIssue(issue) {
             const entry = issue.entry;
             if (!entry) {
+                // Repeating-bound issue: focus the section's inline error element.
+                const sectionId = issue.sectionId || "";
+                const errorEl = sectionId
+                    ? document.querySelector(`.repeat-bounds-error[data-section-id="${cssEscape(sectionId)}"]`)
+                    : null;
+                if (errorEl) {
+                    errorEl.scrollIntoView({ behavior: "smooth", block: "center" });
+                }
                 return;
             }
 
@@ -4624,6 +4967,10 @@
 
             if (Array.isArray(value)) {
                 return value.length === 0;
+            }
+
+            if (fieldType === "richtext") {
+                return isRichtextEmpty(value);
             }
 
             return value === "";
@@ -4864,6 +5211,13 @@
                 isDevLogEnabled() { return sanitizerDevLogEnabled; },
                 setDevLogEnabled(value) { sanitizerDevLogEnabled = !!value; },
                 clearRemovalLog() { sanitizerRemovalLog.length = 0; }
+            });
+            window.__controlsAndBrandingPolish = Object.assign(window.__controlsAndBrandingPolish || {}, {
+                RICHTEXT_ALLOWED_TAGS,
+                serializeRichtext,
+                extractPlainText,
+                isRichtextEmpty,
+                validateRepeatingBounds
             });
         }
     </script>

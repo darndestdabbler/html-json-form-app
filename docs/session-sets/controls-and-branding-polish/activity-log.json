@@ -1,0 +1,114 @@
+{
+  "sessionSetName": "controls-and-branding-polish",
+  "createdDate": "2026-05-20T00:00:00+00:00",
+  "totalSessions": 3,
+  "entries": [
+    {
+      "sessionNumber": 1,
+      "stepNumber": 1,
+      "stepKey": "session-1/proposal-reread",
+      "dateTime": "2026-05-20T00:00:00+00:00",
+      "description": "Re-read rework-proposal.md §5a (controls remainder). Spec deviation surfaced: spec calls for new repeatingMin/repeatingMax schema properties, but minRows/maxRows already exist. Resolved per the spec's own 'no rename' Maintenance Rule and the proposal's silence on field names: kept minRows/maxRows and added the inline error / tooltips / summary participation that the proposal actually mandates. Disclosed in the verification prompt.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 2,
+      "stepKey": "session-1/serialize-richtext",
+      "dateTime": "2026-05-20T00:00:00+00:00",
+      "description": "Implemented serializeRichtext(rootEl) as a pure DOM walker with a strict allowlist (p, br, ul, ol, li, strong, em). Maps <b>/<i>/<div> to the allowlist canonicals. Escapes text content via escapeHtml.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 3,
+      "stepKey": "session-1/extract-plain-text",
+      "dateTime": "2026-05-20T00:00:00+00:00",
+      "description": "Implemented extractPlainText(html) and isRichtextEmpty(value). Uses DOMParser (BR-to-space, entity decoding) with a regex fallback. Both are pure helpers and strict-unit-tested.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 4,
+      "stepKey": "session-1/richtext-field",
+      "dateTime": "2026-05-20T00:00:00+00:00",
+      "description": "Added 'richtext' to supportedControlTypes; implemented createRichtextBundle with contenteditable, role=textbox, aria-multiline, placeholder via data-empty CSS, and keyboard shortcuts Ctrl/Cmd+B / Ctrl/Cmd+I / Ctrl/Cmd+Shift+L (insertUnorderedList). Tab continues form tab order. Wires through attachFocusListener/attachBlurListener. Initial render uses sanitizeAndAppend on saved HTML.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 5,
+      "stepKey": "session-1/plain-text-validators",
+      "dateTime": "2026-05-20T00:00:00+00:00",
+      "description": "validateField now uses extractPlainText(value) as the length subject for richtext fields when checking minLength, maxLength, and pattern. isValueEmpty('richtext', value) routes through isRichtextEmpty so empty markup counts as empty for the required check.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 6,
+      "stepKey": "session-1/schema-richtext",
+      "dateTime": "2026-05-20T00:00:00+00:00",
+      "description": "Added richtextField definition to schemas/form-schema.json (allOf baseField + fieldType const 'richtext', string value/defaultValue, unevaluatedProperties false) and included it in the field oneOf. minRows/maxRows are unchanged (kept the existing schema field names per the deviation note).",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 7,
+      "stepKey": "session-1/repeating-min-max",
+      "dateTime": "2026-05-20T00:00:00+00:00",
+      "description": "Added validateRepeatingBounds(section) pure helper; state.repeatingErrors map; revalidateRepeatingBounds() called from revalidateAllFields(); inline <p class='repeat-bounds-error' role='status'> rendered per repeating section with section-scoped id; Add Row / Remove Row buttons set title + aria-disabled + aria-describedby when disabled; updateValidationSummary count and collectPrefillIssueGroups now include repeating errors; focusPrefillIssue scrolls to the inline error when the issue has no field entry.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 8,
+      "stepKey": "session-1/sample-form",
+      "dateTime": "2026-05-20T00:00:00+00:00",
+      "description": "Created renderer/samples/richtext-and-repeating.form.json exercising both features: two richtext fields (one prefilled with formatted HTML, one empty with maxLength=300) and a repeating section with minRows=2 / maxRows=4 deliberately starting with 1 row so the inline bounds error fires on load.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 9,
+      "stepKey": "session-1/unit-tests",
+      "dateTime": "2026-05-20T00:00:00+00:00",
+      "description": "Wrote tests/controls-and-branding-polish.spec.js with 10 tests: 4 strict-unit (via window.__controlsAndBrandingPolish + window.__sanitizedHtml) covering serializeRichtext, extractPlainText, sanitizer round-trip, validateRepeatingBounds boundaries; 6 structural assertions on the sample (contenteditable visible, Ctrl+B inserts bold, maxLength validates against plain text, repeating-bounds inline error + summary + prefill panel, Add Row disable+tooltip at max, Remove Row disable+tooltip at min). Test-side workaround documented: Add Row uses element.click() because the handler's focusElementAfterScroll (rAF) creates a pointer-stability race for Playwright's synthetic click chain.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 10,
+      "stepKey": "session-1/playwright",
+      "dateTime": "2026-05-20T00:00:00+00:00",
+      "description": "Ran `npx playwright test` - 119/119 passing (109 prior + 10 new).",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 11,
+      "stepKey": "session-1/verification",
+      "dateTime": "2026-05-20T00:00:00+00:00",
+      "description": "Routed session-verification via route(task_type='session-verification', complexity_hint=70). Opus returned VERIFIED across all 8 criteria. Disclosed deviation (kept minRows/maxRows) accepted. Raw verifier output saved to session-reviews/session-001.md.",
+      "status": "complete",
+      "routedApiCalls": [
+        {
+          "model": "opus",
+          "taskType": "session-verification",
+          "inputTokens": 13713,
+          "outputTokens": 7982,
+          "costUsd": 0.804345
+        }
+      ]
+    }
+  ]
+}

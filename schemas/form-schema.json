@@ -982,6 +982,29 @@
       },
       "additionalProperties": false
     },
+    "richtextField": {
+      "description": "Minimal contenteditable field producing sanitized HTML. Output is serialized to a small allowlisted subset (strong, em, ul, ol, li, p, br). The saved value is HTML; required and maxLength validators run against the plain-text extraction of that HTML so users cannot inflate counts with empty markup.",
+      "allOf": [
+        {
+          "$ref": "#/$defs/baseField"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "fieldType": {
+              "const": "richtext"
+            },
+            "defaultValue": {
+              "type": "string"
+            },
+            "value": {
+              "type": "string"
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
     "htmlBlockField": {
       "type": "object",
       "description": "Display-only field that renders sanitized AI-authored HTML between fields. Carries no value, is skipped by validation and the pre-fill issues panel, and requires questionHtml. fieldLabel is the plain-text fallback for accessibility tools and for any UI surface that lists fields by label.",
@@ -1062,6 +1085,9 @@
         },
         {
           "$ref": "#/$defs/htmlBlockField"
+        },
+        {
+          "$ref": "#/$defs/richtextField"
         }
       ]
     },
