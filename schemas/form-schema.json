@@ -547,6 +547,11 @@
           "type": "boolean",
           "description": "When true on a populated field, the renderer treats the value as AI-suggested until the human either edits the field or explicitly confirms it. Preserved in drafts on plain Save; purged on Save & Mark Submitted because submission is the human certification."
         },
+        "questionHtml": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Optional AI-authorable HTML that replaces the standard fieldLabel + helpText rendering for this field's question text. The renderer routes every surfacing path through DOMPurify's sanitizer (RETURN_DOM_FRAGMENT + appendChild). Sanitization is the security boundary; the schema validates shape only and cannot prove an HTML string is safe. fieldLabel remains required as a plain-text fallback for accessibility tools and for the validation summary listing."
+        },
         "defaultValue": {},
         "placeholder": {
           "type": "string"
@@ -977,6 +982,40 @@
       },
       "additionalProperties": false
     },
+    "htmlBlockField": {
+      "type": "object",
+      "description": "Display-only field that renders sanitized AI-authored HTML between fields. Carries no value, is skipped by validation and the pre-fill issues panel, and requires questionHtml. fieldLabel is the plain-text fallback for accessibility tools and for any UI surface that lists fields by label.",
+      "required": [
+        "fieldId",
+        "fieldLabel",
+        "fieldType",
+        "questionHtml"
+      ],
+      "properties": {
+        "fieldId": {
+          "$ref": "#/$defs/identifier"
+        },
+        "fieldLabel": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fieldType": {
+          "const": "html-block"
+        },
+        "questionHtml": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Sanitized HTML displayed in place of the field. Surfaced via DOMPurify with RETURN_DOM_FRAGMENT + appendChild; sanitization is the security boundary, not this schema."
+        },
+        "visible": {
+          "type": "boolean"
+        },
+        "visibleWhen": {
+          "$ref": "#/$defs/visibleWhen"
+        }
+      },
+      "additionalProperties": false
+    },
     "field": {
       "oneOf": [
         {
@@ -1020,6 +1059,9 @@
         },
         {
           "$ref": "#/$defs/labelField"
+        },
+        {
+          "$ref": "#/$defs/htmlBlockField"
         }
       ]
     },

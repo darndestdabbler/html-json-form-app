@@ -125,6 +125,139 @@
           "costUsd": 0.577755
         }
       ]
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 1,
+      "stepKey": "session-2/proposal-reread",
+      "dateTime": "2026-05-20T00:07:02.107643+00:00",
+      "description": "Re-read rework-proposal.md \u00a75a; confirmed session 2 scope (questionHtml on baseField, html-block field type, schema doc with verbatim security sentence, mandatory manual-review checkpoint) matches the canonical text.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 2,
+      "stepKey": "session-2/schema-question-html",
+      "dateTime": "2026-05-20T00:07:02.108652+00:00",
+      "description": "Added optional questionHtml (string, minLength 1) to baseField in schemas/form-schema.json so it flows to every typed field variant.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 3,
+      "stepKey": "session-2/schema-html-block",
+      "dateTime": "2026-05-20T00:07:02.108652+00:00",
+      "description": "Added htmlBlockField $def (requires fieldId, fieldLabel, fieldType, questionHtml; additionalProperties false; const html-block) and wired it into the field oneOf.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 4,
+      "stepKey": "session-2/render-question-html",
+      "dateTime": "2026-05-20T00:07:02.109650+00:00",
+      "description": "Implemented questionHtml rendering path in renderer/index.html: suppresses bundle.label and helpText, prepends a div.field-label.field-question-html host populated via sanitizeAndAppend, sets aria-label=fieldLabel on focusElement, and clears the inline text span on the single-checkbox wrapper to prevent double-labeling.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 5,
+      "stepKey": "session-2/render-html-block",
+      "dateTime": "2026-05-20T00:07:02.109650+00:00",
+      "description": "Implemented html-block branch in renderField: returns a div.html-block host populated via sanitizeAndAppend, no input wired. isDisplayOnlyField helper unifies the skip lists for normalizeFieldValue, normalizeRepeatingRow, createRepeatingRowData, validateField, collectPrefillIssueGroups, getFirstInteractiveFieldId, and isRepeatingRowFilled. CSS host styles added for both .field-question-html and .html-block including table/code treatment.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 6,
+      "stepKey": "session-2/schema-readme",
+      "dateTime": "2026-05-20T00:07:02.109650+00:00",
+      "description": "Updated schemas/README.md with the AI-authored question presentation section: verbatim security model sentence ('The renderer trusts the schema author, not the schema-provided HTML.'), questionHtml docs, html-block docs, allowlist baseline, and new sample-fixture pointers. html-block row added to the field-type quick reference.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 7,
+      "stepKey": "session-2/samples",
+      "dateTime": "2026-05-20T00:07:02.110649+00:00",
+      "description": "Added renderer/samples/ai-question-html.form.json (benign: html-block + questionHtml on dropdown/currency/textarea, no questionHtml on a fallback field to exercise plain helpText) and renderer/samples/xss-regression.form.json (malicious: script tag, onerror, onclick, javascript: URI, noscript mutation-XSS payload, style attribute). Both validated against the schema via jsonschema Draft202012Validator.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 8,
+      "stepKey": "session-2/playwright-structural",
+      "dateTime": "2026-05-20T00:07:02.111647+00:00",
+      "description": "Extended tests/sanitized-html.spec.js with three sample-driven tests: benign fixture renders questionHtml hosts and html-block correctly, malicious fixture is neutralized in DOM with surrounding text intact, html-block is absent from validation summary and pre-fill issues panel. Fixed an initial strict-mode locator failure by switching to per-attribute querySelectorAll for onclick attribute count.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 9,
+      "stepKey": "session-2/playwright",
+      "dateTime": "2026-05-20T00:07:02.111647+00:00",
+      "description": "Full Playwright suite green: 109 tests passed across all specs (chromium).",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 10,
+      "stepKey": "session-2/json-prevalidate",
+      "dateTime": "2026-05-20T00:07:02.112643+00:00",
+      "description": "Pre-validated all JSON artifacts via json.load before constructing the verification prompt (both new fixtures, schemas/form-schema.json, activity-log.json, session-state.json) per the Verifier Truncation convention.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 11,
+      "stepKey": "session-2/verification",
+      "dateTime": "2026-05-20T00:07:02.112643+00:00",
+      "description": "Cross-provider session-verification routed to opus; VERIFIED on round 1; no issues found. Review saved to session-reviews/session-002.md.",
+      "status": "complete",
+      "routedApiCalls": [
+        {
+          "model": "opus",
+          "taskType": "session-verification",
+          "inputTokens": 13089,
+          "outputTokens": 8464,
+          "costUsd": 0.831135
+        }
+      ]
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 12,
+      "stepKey": "session-2/manual-review",
+      "dateTime": "2026-05-20T00:28:33.077903+00:00",
+      "description": "Manual-review checkpoint: served the renderer to headless Chromium with ?dev=1 and loaded both fixtures. Captured scripts/manual-review-output/{benign-sample,malicious-sample}.png plus report.json. Benign: dropdown aria-label resolves to plain \"Preferred contact channel\"; html-block intake-instructions renders the AI HTML (bold income source, 3-row code table); pre-fill issues panel lists only the two typed required fields. Malicious: zero script tags, zero img[onerror], zero p[style], anchor href stripped, mutation-XSS noscript payload absent, window.__xssRegressionPwned stays false, surrounding paragraphs survive; ?dev=1 console emits two [sanitized-html] warnings and sanitizerRemovalLog has 2 entries. Human go/no-go: GO recorded (manual review approved by darndestdabbler 2026-05-19).",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 13,
+      "stepKey": "session-2/change-log",
+      "dateTime": "2026-05-20T00:29:21.611427+00:00",
+      "description": "Generated change-log.md via route(task_type='summarization', max_tier=1) per the Workflow Expectations convention. Set marked complete in the log.",
+      "status": "complete",
+      "routedApiCalls": [
+        {
+          "model": "gemini-flash",
+          "taskType": "summarization",
+          "inputTokens": 11114,
+          "outputTokens": 887,
+          "costUsd": 0.0021993
+        }
+      ]
     }
   ]
 }

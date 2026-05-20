@@ -612,6 +612,72 @@
             letter-spacing: 0.01em;
         }
 
+        .field-question-html {
+            font-weight: 400;
+            letter-spacing: normal;
+        }
+
+        .field-question-html > :first-child {
+            margin-top: 0;
+        }
+
+        .field-question-html > :last-child {
+            margin-bottom: 0;
+        }
+
+        .field-question-html table {
+            border-collapse: collapse;
+            margin: 8px 0;
+        }
+
+        .field-question-html th,
+        .field-question-html td {
+            border: 1px solid var(--border);
+            padding: 6px 10px;
+            text-align: left;
+        }
+
+        .field-question-html code {
+            background: rgba(15, 23, 42, 0.06);
+            padding: 0 4px;
+            border-radius: 4px;
+            font-size: 0.95em;
+        }
+
+        .html-block {
+            padding: 14px 18px;
+            border-radius: var(--radius-md);
+            background: rgba(15, 23, 42, 0.04);
+            border: 1px solid var(--border);
+        }
+
+        .html-block > :first-child {
+            margin-top: 0;
+        }
+
+        .html-block > :last-child {
+            margin-bottom: 0;
+        }
+
+        .html-block table {
+            border-collapse: collapse;
+            margin: 8px 0;
+        }
+
+        .html-block th,
+        .html-block td {
+            border: 1px solid var(--border);
+            padding: 6px 10px;
+            text-align: left;
+        }
+
+        .html-block code {
+            background: rgba(15, 23, 42, 0.06);
+            padding: 0 4px;
+            border-radius: 4px;
+            font-size: 0.95em;
+        }
+
         .choice-group {
             display: grid;
             gap: 10px;
@@ -1547,8 +1613,13 @@
             "radio",
             "time",
             "datetime",
-            "currency"
+            "currency",
+            "html-block"
         ]);
+
+        function isDisplayOnlyField(field) {
+            return Boolean(field) && (field.fieldType === "label" || field.fieldType === "html-block");
+        }
 
         // ---------------------------------------------------------------
         // Sanitized HTML surface (sanitized-html session set 6).
@@ -1878,7 +1949,7 @@
         }
 
         function normalizeFieldValue(field, applyDefaultValue) {
-            if (!field || typeof field !== "object" || field.fieldType === "label") {
+            if (!field || typeof field !== "object" || isDisplayOnlyField(field)) {
                 return;
             }
 
@@ -1887,7 +1958,7 @@
 
         function normalizeRepeatingRow(section, row, applyDefaultValue) {
             for (const field of section.fields || []) {
-                if (!field || field.fieldType === "label") {
+                if (!field || isDisplayOnlyField(field)) {
                     continue;
                 }
 
@@ -1951,7 +2022,7 @@
             const row = {};
 
             for (const field of section.fields || []) {
-                if (!field || field.fieldType === "label") {
+                if (!field || isDisplayOnlyField(field)) {
                     continue;
                 }
 
@@ -2294,17 +2365,50 @@
                 return fieldWrapper;
             }
 
+            if (field.fieldType === "html-block") {
+                const host = document.createElement("div");
+                host.className = "html-block";
+                host.dataset.fieldType = "html-block";
+                if (typeof field.questionHtml === "string" && field.questionHtml.length > 0) {
+                    sanitizeAndAppend(host, field.questionHtml);
+                }
+                fieldWrapper.appendChild(host);
+                return fieldWrapper;
+            }
+
             const controlId = buildControlId(context, field);
             const valueRef = createValueRef(context, field);
             const bundle = createFieldControlBundle(context, field, controlId, valueRef);
 
-            if (bundle.label) {
+            const hasQuestionHtml = typeof field.questionHtml === "string"
+                && field.questionHtml.length > 0;
+
+            if (hasQuestionHtml) {
+                const questionHost = document.createElement("div");
+                questionHost.className = "field-label field-question-html";
+                questionHost.dataset.questionHtml = "true";
+                sanitizeAndAppend(questionHost, field.questionHtml);
+                fieldWrapper.appendChild(questionHost);
+
+                if (bundle.focusElement && bundle.focusElement.setAttribute) {
+                    bundle.focusElement.setAttribute("aria-label", field.fieldLabel || field.fieldId || "Field");
+                }
+
+                if (field.fieldType === "checkbox") {
+                    const textSpan = bundle.element.querySelector
+                        ? bundle.element.querySelector(".checkbox-label")
+                        : null;
+                    if (textSpan) {
+                        textSpan.textContent = "";
+                    }
+                }
+            } else if (bundle.label) {
                 fieldWrapper.appendChild(bundle.label);
             }
 
             fieldWrapper.appendChild(bundle.element);
 
-            if (field.helpText) {
+            if (!hasQuestionHtml && field.helpText) {
                 const helper = document.createElement("p");
                 helper.className = "field-help";
                 helper.textContent = field.helpText;
@@ -3861,7 +3965,7 @@
 
         function validateField(entry) {
             const field = entry.field;
-            if (field.fieldType === "label") {
+            if (isDisplayOnlyField(field)) {
                 return null;
             }
 
@@ -4240,7 +4344,7 @@
 
             for (const entry of state.registryEntries) {
                 if (entry.isConditionallyHidden) continue;
-                if (entry.field.fieldType === "label") continue;
+                if (isDisplayOnlyField(entry.field)) continue;
 
                 const hasError = state.validationErrors.has(entry.entryKey);
                 const isRequiredMissing = entry.field.required && isValueEmpty(entry.field.fieldType, entry.valueRef.read());
@@ -4544,13 +4648,13 @@
         }
 
         function getFirstInteractiveFieldId(fields) {
-            const firstField = (fields || []).find((field) => field && field.fieldType !== "label");
+            const firstField = (fields || []).find((field) => field && !isDisplayOnlyField(field));
             return firstField ? firstField.fieldId : "";
         }
 
         function isRepeatingRowFilled(section, row) {
             for (const field of section.fields || []) {
-                if (!field || field.fieldType === "label") {
+                if (!field || isDisplayOnlyField(field)) {
                     continue;
                 }
 

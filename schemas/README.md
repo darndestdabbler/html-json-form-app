@@ -53,6 +53,7 @@ logic and any external producer stay consistent.
 | `phone` | `string` | Supports `inputMask` and regex pattern |
 | `currency` | `number` or `null` | Numeric entry formatted by the renderer |
 | `label` | `fieldLabel` text | Static instructional/display text rendered from `fieldLabel` |
+| `html-block` | none — display-only | Renders sanitized AI-authored HTML between fields. Requires `questionHtml`; forbids `value`. Skipped by validation and the pre-fill issues panel. See AI-authored question presentation below |
 
 ## Reusable Structures
 
@@ -145,6 +146,76 @@ repeating sections. A repeating-section field with
 `requiresHumanReview: true` flags the column as a whole, and clearing
 it confirms every existing row value for that column at once.
 
+## AI-authored question presentation — `questionHtml` and `html-block`
+
+Forms arriving from an AI engine that prefilled a `.form.json` may also tailor each field's *question framing* — embed a definition, link a citation, show an example with `<code>`, or surface a small `<table>` of reference values. Two additive surfaces let the schema carry that AI-authored presentation, both gated by the same renderer-side sanitizer.
+
+### Security model
+
+> The renderer trusts the schema author, not the schema-provided HTML.
+
+A compromised schema source is out of scope; an AI engine emitting a `<script>` payload through a benign schema author is in scope. Every path that surfaces schema-supplied HTML goes through the renderer's `sanitizeAndAppend` helper, which calls `DOMPurify.sanitize(html, { RETURN_DOM_FRAGMENT: true })` and appends the returned fragment via `appendChild`. The renderer never assigns `innerHTML` from schema content, and there is no "trusted source" bypass. The JSON schema can only validate the *shape* of these fields (string, non-empty); the runtime sanitization is the security boundary.
+
+### `questionHtml` — per-field question framing
+
+Any field may carry an optional `questionHtml` (non-empty string) property. When present, the renderer:
+
+- Replaces the standard `fieldLabel` + `helpText` rendering for that field's question text with the sanitized `questionHtml` host element. The host carries the existing `field-label` CSS class so visual treatment matches non-HTML labels.
+- Leaves the input control unchanged (still typed `text`, `number`, `dropdown`, etc.) so structured data capture is preserved.
+- Still requires `fieldLabel` as the plain-text fallback. The renderer applies it as `aria-label` on the focusable control so screen readers and the accessibility tree pick up the plain text rather than the rendered HTML. `fieldLabel` is also what the validation summary and the pre-fill issues panel list.
+
+```jsonc
+{
+  "fieldId": "preferred-contact-channel",
+  "fieldLabel": "Preferred contact channel",
+  "fieldType": "dropdown",
+  "questionHtml": "<p>Pick the patient's preferred <strong>contact channel</strong> (see <a href=\"https://example.org/policy\">contact policy</a>).</p>",
+  "options": [
+    { "value": "phone", "label": "Phone" },
+    { "value": "email", "label": "Email" }
+  ]
+}
+```
+
+### `html-block` — display-only HTML between fields
+
+The new `html-block` field type carries no value. It is intended for transitional or instructional content larger than a label — a paragraph of context, a small reference table, a code example — between fields. It requires both `fieldLabel` (for the validation summary / nav surface plain-text listing) and `questionHtml` (the sanitized HTML to render).
+
+`html-block` fields:
+
+- Are skipped by validation (no value to validate).
+- Are skipped by the pre-fill issues panel (no field to flag).
+- Are still listed for navigation targeting by `fieldId` so the schema can address them.
+- Forbid every property the typed field types carry (`value`, `defaultValue`, `validation`, `options`, `placeholder`, `helpText`, …) — they are display-only.
+
+Distinct from the existing `label` field type, which is plain text only.
+
+```jsonc
+{
+  "fieldId": "income-instructions",
+  "fieldLabel": "Income reporting instructions",
+  "fieldType": "html-block",
+  "questionHtml": "<p>Report each income source separately. The table below lists the codes the agency expects.</p><table><thead><tr><th>Source</th><th>Code</th></tr></thead><tbody><tr><td>Wages</td><td><code>W</code></td></tr><tr><td>Self-employment</td><td><code>SE</code></td></tr></tbody></table>"
+}
+```
+
+### Allowlist baseline
+
+The sanitizer's allowlist starts from the proposal §5a baseline and is the single source of truth in the renderer (`SANITIZER_ALLOWED`). Anything outside it is stripped:
+
+```
+p br ul ol li strong em code pre a[href] span[class]
+div[class] table thead tbody tr th td blockquote h3 h4 hr
+img[src, alt, width, height]
+```
+
+- All `style` attributes are blocked — CSS classes from the schema's design tokens do styling.
+- `<script>`, event-handler attributes (`onclick=`, `onerror=`, …), `javascript:` URIs in `href`, and `data:` URIs in `href` are blocked.
+- `<img>` is allowed for AI-emitted illustrations, restricted to `src`, `alt`, `width`, and `height`. `srcset` and tracking-pixel-friendly attributes are blocked.
+- The renderer collects DOMPurify's per-call `removed` array and emits a `console.warn` when the dev flag (`?dev=1`) is on, so AI-engine flagrant emissions are visible to authors during testing. Off by default; never surfaced to end users.
+
+Future allowlist changes go through a new session set and re-run the mutation-XSS regression tests.
+
 ## Branding
 
 The optional top-level `branding` object lets a form definition lightly customize the renderer shell without requiring a build step or custom CSS. It is intentionally limited to avoid committing the renderer to a full theming system.
@@ -202,3 +273,5 @@ Sample `.form.json` files live under `renderer/samples/`:
 - `employee-onboarding.form.json` — tabbed sections and richer field variety
 - `branded-contact.form.json` — `simple-contact` plus a `branding` block demonstrating logo, appName, instructionalText, and all three color overrides
 - `access-coded-sample.form.json` — a small form with an `accessCode` block; the visible intro section stays in the open while a gated `private-details` section requires the access code
+- `ai-question-html.form.json` — benign demonstration of `questionHtml` on typed fields and a standalone `html-block` between fields
+- `xss-regression.form.json` — deliberately malicious sample for regression testing; surfaces `<script>`, `onerror=`, `javascript:` URIs, and a mutation-XSS template-parsing payload that the sanitizer must strip

@@ -1,5 +1,20 @@
 // @ts-check
+const path = require('path');
 const { test, expect } = require('@playwright/test');
+
+const BENIGN_SAMPLE_PATH = path.resolve(
+  __dirname, '..', 'renderer', 'samples', 'ai-question-html.form.json'
+);
+const MALICIOUS_SAMPLE_PATH = path.resolve(
+  __dirname, '..', 'renderer', 'samples', 'xss-regression.form.json'
+);
+
+async function openFormWithFallback(page, filePath) {
+  const chooserPromise = page.waitForEvent('filechooser');
+  await page.locator('#open-button').click();
+  const chooser = await chooserPromise;
+  await chooser.setFiles(filePath);
+}
 
 test.describe('sanitized-html: SANITIZER_ALLOWED + sanitizeAndAppend', () => {
   test.beforeEach(async ({ page }) => {
@@ -242,5 +257,117 @@ test.describe('sanitized-html: SANITIZER_ALLOWED + sanitizeAndAppend', () => {
 
     const pwned = await page.evaluate(() => Boolean(window.__pwned));
     expect(pwned).toBe(false);
+  });
+});
+
+test.describe('sanitized-html: questionHtml + html-block end-to-end via sample fixtures', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      delete window.showOpenFilePicker;
+      delete window.showSaveFilePicker;
+    });
+    await page.goto('/index.html');
+  });
+
+  test('benign sample renders questionHtml hosts on typed fields and an html-block', async ({ page }) => {
+    await openFormWithFallback(page, BENIGN_SAMPLE_PATH);
+
+    // html-block renders its own host (no input) carrying the sanitized HTML.
+    const htmlBlock = page.locator('[data-field-id="intake-instructions"] .html-block');
+    await expect(htmlBlock).toHaveCount(1);
+    await expect(htmlBlock.locator('p strong')).toHaveText('income source');
+    await expect(htmlBlock.locator('table thead th')).toHaveCount(2);
+    await expect(htmlBlock.locator('table tbody tr')).toHaveCount(3);
+    await expect(htmlBlock.locator('table tbody td code').first()).toHaveText('W');
+
+    // Typed-field questionHtml hosts replace the standard label rendering.
+    const dropdownQuestion = page.locator(
+      '[data-field-id="preferred-contact-channel"] .field-question-html'
+    );
+    await expect(dropdownQuestion).toHaveCount(1);
+    await expect(dropdownQuestion.locator('strong')).toHaveText('preferred contact channel');
+    await expect(dropdownQuestion.locator('a')).toHaveAttribute(
+      'href', 'https://example.org/contact-policy'
+    );
+
+    const currencyQuestion = page.locator(
+      '[data-field-id="weekly-income"] .field-question-html'
+    );
+    await expect(currencyQuestion).toHaveCount(1);
+    await expect(currencyQuestion.locator('em')).toHaveText('average');
+    await expect(currencyQuestion.locator('code')).toHaveText('W');
+
+    // Accessible name on the focusable control falls back to fieldLabel.
+    const dropdown = page.locator('[data-field-id="preferred-contact-channel"] select');
+    await expect(dropdown).toHaveAttribute('aria-label', 'Preferred contact channel');
+
+    // A field WITHOUT questionHtml still renders helpText normally.
+    const notesHelp = page.locator('[data-field-id="additional-notes"] .field-help');
+    await expect(notesHelp).toHaveCount(1);
+    await expect(notesHelp).toHaveText(/Plain helpText still works/);
+  });
+
+  test('malicious sample strips script/onerror/javascript: but keeps surrounding text', async ({ page }) => {
+    await openFormWithFallback(page, MALICIOUS_SAMPLE_PATH);
+
+    const htmlBlock = page.locator('[data-field-id="malicious-instructions"] .html-block');
+    await expect(htmlBlock).toHaveCount(1);
+
+    // Dangerous payloads are absent from the DOM.
+    await expect(htmlBlock.locator('script')).toHaveCount(0);
+    await expect(htmlBlock.locator('a')).not.toHaveAttribute('href', /./);
+    await expect(htmlBlock.locator('img')).not.toHaveAttribute('onerror', /./);
+    await expect(htmlBlock.locator('noscript')).toHaveCount(0);
+    const onerrorImgs = await htmlBlock.evaluate((el) => el.querySelectorAll('img[onerror]').length);
+    expect(onerrorImgs).toBe(0);
+
+    // The style attribute on the second paragraph is stripped.
+    const paragraphs = htmlBlock.locator('p');
+    const styleHits = await paragraphs.evaluateAll((nodes) =>
+      nodes.filter((p) => p.hasAttribute('style')).length
+    );
+    expect(styleHits).toBe(0);
+
+    // Legitimate prose still renders.
+    await expect(htmlBlock).toContainText('Legitimate intro paragraph.');
+    await expect(htmlBlock).toContainText('Trailing legitimate paragraph.');
+
+    // The typed-field questionHtml is also sanitized — no global is set.
+    const applicantQuestion = page.locator(
+      '[data-field-id="applicant-name"] .field-question-html'
+    );
+    await expect(applicantQuestion).toHaveCount(1);
+    await expect(applicantQuestion.locator('script')).toHaveCount(0);
+    const applicantOnclickHits = await applicantQuestion.evaluate((el) =>
+      el.querySelectorAll('p[onclick]').length
+    );
+    expect(applicantOnclickHits).toBe(0);
+    await expect(applicantQuestion.locator('a')).not.toHaveAttribute('href', /./);
+
+    const pwned = await page.evaluate(() => Boolean(window.__xssRegressionPwned));
+    expect(pwned).toBe(false);
+  });
+
+  test('html-block field is skipped by validation summary and pre-fill issues panel', async ({ page }) => {
+    await openFormWithFallback(page, BENIGN_SAMPLE_PATH);
+
+    // The benign sample is blank — required fields surface in the pre-fill
+    // issues panel. The html-block must NOT appear in either listing.
+    const prefillPanel = page.locator('#prefill-issues');
+    await expect(prefillPanel).toBeVisible();
+
+    const issueLabels = await prefillPanel.locator('.prefill-issues-label').allInnerTexts();
+    expect(issueLabels.length).toBeGreaterThan(0);
+    expect(issueLabels.some((t) => t.includes('Income reporting instructions'))).toBe(false);
+    expect(issueLabels.some((t) => t.toLowerCase().includes('instructions'))).toBe(false);
+    expect(issueLabels.some((t) => t.includes('Preferred contact channel'))).toBe(true);
+    expect(issueLabels.some((t) => t.includes('Weekly income'))).toBe(true);
+
+    // The html-block also does not appear in the validation summary detail line.
+    const summary = page.locator('#validation-summary');
+    if (await summary.isVisible()) {
+      const summaryText = (await summary.innerText()).toLowerCase();
+      expect(summaryText.includes('income reporting instructions')).toBe(false);
+    }
   });
 });
