@@ -224,6 +224,121 @@
           "costUsd": 0.02316875
         }
       ]
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 1,
+      "stepKey": "session-3/proposal-reread",
+      "dateTime": "2026-05-20T08:00:16.914137+00:00",
+      "description": "Re-read rework-proposal.md \u00a75e. No deviation from session 1-2: brand-color contrast warnings expected to surface in the validation summary on load, non-blocking, per-pair specific text. Spec text '3:1 large / 4.5:1 normal' resolved as a single uniform 4.5:1 threshold (documented inline in CONTRAST_PAIRS comment); disclosed in verification prompt.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 2,
+      "stepKey": "session-3/luminance-and-ratio",
+      "dateTime": "2026-05-20T08:00:16.914137+00:00",
+      "description": "Implemented pure helpers in the testable layer: normalizeHexColor (accepts #abc/#abcd/#abcdef/#abcdefff with whitespace; rejects rgba(), color names, 5/7-char strings; returns lowercase #rrggbb or null), relativeLuminance (sRGB-linear WCAG 2.1 formula, returns 0..1 or null), contrastRatio (returns 1..21 or null). All hex normalization centralized in normalizeHexColor.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 3,
+      "stepKey": "session-3/contrast-warnings",
+      "dateTime": "2026-05-20T08:00:16.915506+00:00",
+      "description": "Added CONTRAST_PAIRS (primary, onSurface, secondary, danger \u2014 each on surface, threshold 4.5) and pure collectContrastWarnings(branding) that skips pairs whose schema input is absent or non-hex. state.contrastWarnings populated from applyBranding; participates in validation summary (new has-warnings class + headline/detail clauses) and prefill issues panel as a top-level 'Brand contrast' group. canSubmit logic unchanged \u2014 warnings are deliberately non-blocking. Topbar badge falls back to a brand-contrast-only label when no field issues exist.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 4,
+      "stepKey": "session-3/unit-tests",
+      "dateTime": "2026-05-20T08:00:16.915506+00:00",
+      "description": "Added 4 strict-unit tests via window.__controlsAndBrandingPolish: normalizeHexColor (12 input variants), relativeLuminance (WCAG anchors black/white/mid-grey/invalid), contrastRatio (black-on-white symmetry, identical=1, red-on-white\u22484, invalid=null), collectContrastWarnings (null/missing/passes/failsAll/mixed/non-hex-skipped).",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 5,
+      "stepKey": "session-3/playwright-structural",
+      "dateTime": "2026-05-20T08:00:16.916523+00:00",
+      "description": "Added 3 structural tests against the deliberately-failing sample: validation summary shows has-warnings + 'Brand contrast: 4 non-blocking warnings.' headline + save/submit stay enabled; prefill panel includes a 'Brand contrast' group with 4 items matching the documented message format and a brand-contrast badge label; clicking a contrast button scrolls the validation summary into view (poll, since smooth scroll is async).",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 6,
+      "stepKey": "session-3/sample-form",
+      "dateTime": "2026-05-20T08:00:16.917434+00:00",
+      "description": "Created renderer/samples/contrast-failing.form.json with all four audited pairs deliberately failing 4.5:1 (mid-grey primary/secondary/onSurface and a muted red danger on a slightly-different mid-grey surface). Pre-validated via json.load per the Verifier Truncation convention before packaging the verification prompt.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 7,
+      "stepKey": "session-3/playwright",
+      "dateTime": "2026-05-20T08:00:16.918427+00:00",
+      "description": "Ran npx playwright test \u2014 134/134 passing (127 prior + 7 new contrast tests). Two test-side fixes during iteration: 'mixed palette' onSurface changed from #ffffff to #000000 (white on mid-grey only reaches 2.85:1, not a real pass); scroll assertion changed from synchronous rect read to waitForFunction polling because smooth scroll is async.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 8,
+      "stepKey": "session-3/json-prevalidate",
+      "dateTime": "2026-05-20T08:00:16.918427+00:00",
+      "description": "Pre-validated renderer/samples/contrast-failing.form.json via json.load before sending to the verifier, per the Verifier Truncation convention in project-guidance.md.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 9,
+      "stepKey": "session-3/verification",
+      "dateTime": "2026-05-20T08:00:27.253858+00:00",
+      "description": "Routed session-verification via route(task_type='session-verification', complexity_hint=70). Model gemini-pro returned VERIFIED across all 10 criteria. Disclosed the 4.5:1 uniform-threshold choice (spec text mentioned 3:1 large / 4.5:1 normal); verifier accepted as reasonable interpretation. Disclosed that the previously-shipped branded-footer-favicon.form.json now emits warnings; verifier called this 'the feature working as intended' rather than a regression. Raw verifier output saved to session-reviews/session-003.md.",
+      "status": "complete",
+      "routedApiCalls": [
+        {
+          "model": "gemini-pro",
+          "taskType": "session-verification",
+          "inputTokens": 10852,
+          "outputTokens": 741,
+          "costUsd": 0.020975
+        }
+      ]
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 10,
+      "stepKey": "session-3/manual-review",
+      "dateTime": "2026-05-20T08:15:03.466371+00:00",
+      "description": "Mandatory manual-review checkpoint complete. Served the renderer locally via 'npx http-server renderer -p 8080 -c-1'. Human opened both samples and confirmed: (1) branded-footer-favicon.form.json \u2014 secondary-color topbar buttons (Print/Save as PDF, Export for archive) read correctly; danger-color treatment on required fields reads correctly; favicon (blue square with white A) appears in the browser tab; footer renders the sanitized HTML correctly. Color values for visual comparison: primary=#1d4ed8, surface=#1e3a8a, onSurface=#dbeafe, secondary=#0ea5e9, danger=#dc2626. (2) contrast-failing.form.json \u2014 validation summary shows four non-blocking warnings with the documented format and Save stays enabled. Defect flagged and fixed during the checkpoint: the branding footer was visually narrower than the section cards because <footer id='branding-footer'> sat outside <main class='content-area'> and used its own outer margin. Moved the element to be the last child of <main>, removed the outer margin from .branding-footer so it inherits the content-area grid width. Full Playwright suite re-ran green (134/134) after the fix. Human reconfirmed: 'Looks correct now'. Go recorded.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 11,
+      "stepKey": "session-3/change-log",
+      "dateTime": "2026-05-20T08:16:20.149638+00:00",
+      "description": "Routed change-log.md generation via route(task_type=summarization, max_tier=1) per the Workflow Expectations convention in project-guidance.md. Model gemini-flash. Output is the set-complete change-log; this set also closes the seven-set rework sequence, so the change-log references the six prior set change-logs by relative path (set-scaffolding, repo-rework, batch-validation, a11y-hardening, print-and-archive, access-code-gate, sanitized-html).",
+      "status": "complete",
+      "routedApiCalls": [
+        {
+          "model": "gemini-flash",
+          "taskType": "summarization",
+          "inputTokens": 4247,
+          "outputTokens": 1530,
+          "costUsd": 0.001555
+        }
+      ]
     }
   ]
 }

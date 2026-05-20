@@ -464,3 +464,215 @@ test.describe('controls-and-branding-polish: footer text-only path', () => {
     expect(ariaLabel).toBeNull();
   });
 });
+
+// ---------------------------------------------------------------
+// Session 3: contrast helpers + warning emission.
+// Strict-unit tests exercise the pure hex / luminance / ratio /
+// collection helpers. A structural test then loads the deliberately
+// failing sample and asserts the warning appears in the validation
+// summary, in the prefill issues panel as a "Brand contrast" group,
+// and does not block Save.
+// ---------------------------------------------------------------
+
+const CONTRAST_FAILING_URL = '/index.html?sample=samples/contrast-failing.form.json';
+
+test.describe('controls-and-branding-polish: contrast helpers (strict unit)', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/index.html');
+    await waitForHelpers(page);
+  });
+
+  test('normalizeHexColor: short, long, alpha, case, invalid', async ({ page }) => {
+    const results = await page.evaluate(() => {
+      const { normalizeHexColor } = window.__controlsAndBrandingPolish;
+      return {
+        sixWithHash: normalizeHexColor('#ABCDEF'),
+        sixNoHash: normalizeHexColor('abcdef'),
+        threeWithHash: normalizeHexColor('#abc'),
+        threeNoHash: normalizeHexColor('ABC'),
+        eightStripsAlpha: normalizeHexColor('#abcdef12'),
+        fourStripsAlpha: normalizeHexColor('#abc1'),
+        whitespace: normalizeHexColor('   #ABCDEF   '),
+        emptyString: normalizeHexColor(''),
+        nonString: normalizeHexColor(null),
+        bogus: normalizeHexColor('not-a-color'),
+        rgbaSkipped: normalizeHexColor('rgba(0, 0, 0, 0.16)'),
+        fiveChars: normalizeHexColor('#abcde'),
+        sevenChars: normalizeHexColor('#abcdefg')
+      };
+    });
+    expect(results.sixWithHash).toBe('#abcdef');
+    expect(results.sixNoHash).toBe('#abcdef');
+    expect(results.threeWithHash).toBe('#aabbcc');
+    expect(results.threeNoHash).toBe('#aabbcc');
+    expect(results.eightStripsAlpha).toBe('#abcdef');
+    expect(results.fourStripsAlpha).toBe('#aabbcc');
+    expect(results.whitespace).toBe('#abcdef');
+    expect(results.emptyString).toBeNull();
+    expect(results.nonString).toBeNull();
+    expect(results.bogus).toBeNull();
+    expect(results.rgbaSkipped).toBeNull();
+    expect(results.fiveChars).toBeNull();
+    expect(results.sevenChars).toBeNull();
+  });
+
+  test('relativeLuminance: known anchors (black, white, mid grey)', async ({ page }) => {
+    const results = await page.evaluate(() => {
+      const { relativeLuminance } = window.__controlsAndBrandingPolish;
+      return {
+        black: relativeLuminance('#000000'),
+        white: relativeLuminance('#ffffff'),
+        midGrey: relativeLuminance('#808080'),
+        bogus: relativeLuminance('not-a-color'),
+        nonString: relativeLuminance(null)
+      };
+    });
+    expect(results.black).toBe(0);
+    expect(results.white).toBeCloseTo(1, 5);
+    // Mid-grey on the sRGB-linear curve is ~0.21–0.22.
+    expect(results.midGrey).toBeGreaterThan(0.2);
+    expect(results.midGrey).toBeLessThan(0.25);
+    expect(results.bogus).toBeNull();
+    expect(results.nonString).toBeNull();
+  });
+
+  test('contrastRatio: black-on-white is 21, equal colors are 1, invalid is null', async ({ page }) => {
+    const results = await page.evaluate(() => {
+      const { contrastRatio } = window.__controlsAndBrandingPolish;
+      return {
+        blackOnWhite: contrastRatio('#000000', '#ffffff'),
+        whiteOnBlack: contrastRatio('#ffffff', '#000000'),
+        identical: contrastRatio('#888888', '#888888'),
+        // a real WCAG anchor: pure red on pure white ≈ 3.998
+        redOnWhite: contrastRatio('#ff0000', '#ffffff'),
+        invalidFg: contrastRatio('not-a-color', '#ffffff'),
+        invalidBg: contrastRatio('#ffffff', null)
+      };
+    });
+    expect(results.blackOnWhite).toBeCloseTo(21, 2);
+    expect(results.whiteOnBlack).toBeCloseTo(21, 2);
+    expect(results.identical).toBeCloseTo(1, 6);
+    expect(results.redOnWhite).toBeGreaterThan(3.9);
+    expect(results.redOnWhite).toBeLessThan(4.1);
+    expect(results.invalidFg).toBeNull();
+    expect(results.invalidBg).toBeNull();
+  });
+
+  test('collectContrastWarnings: skips when colors missing, flags failing pairs, passes good pairs', async ({ page }) => {
+    const results = await page.evaluate(() => {
+      const { collectContrastWarnings } = window.__controlsAndBrandingPolish;
+      return {
+        nullBranding: collectContrastWarnings(null),
+        noColors: collectContrastWarnings({}),
+        // Good contrast: only primary on surface, both passing (white on black).
+        passes: collectContrastWarnings({
+          colors: { primary: '#ffffff', surface: '#000000' }
+        }),
+        // Failing: all four pairs against the deliberately failing sample's palette.
+        failsAll: collectContrastWarnings({
+          colors: {
+            primary: '#888888',
+            surface: '#999999',
+            onSurface: '#a0a0a0',
+            secondary: '#909090',
+            danger: '#a85959'
+          }
+        }),
+        // Mixed: primary fails, onSurface passes (black on the surface). White on
+        // mid-grey is actually only 2.85:1, so we use black to get a genuine pass.
+        mixed: collectContrastWarnings({
+          colors: { primary: '#888888', surface: '#999999', onSurface: '#000000' }
+        }),
+        // Non-hex inputs (e.g. semi-transparent default secondary) are skipped, not flagged.
+        skipsNonHex: collectContrastWarnings({
+          colors: { primary: 'rgba(0,0,0,0.16)', surface: '#ffffff' }
+        })
+      };
+    });
+    expect(results.nullBranding).toEqual([]);
+    expect(results.noColors).toEqual([]);
+    expect(results.passes).toEqual([]);
+
+    // All four CONTRAST_PAIRS fail in the failsAll palette.
+    expect(results.failsAll).toHaveLength(4);
+    const roles = results.failsAll.map((w) => `${w.foreground}-on-${w.background}`).sort();
+    expect(roles).toEqual([
+      'danger-on-surface',
+      'onSurface-on-surface',
+      'primary-on-surface',
+      'secondary-on-surface'
+    ]);
+    // Documented message format: "Brand <fg> on <bg> fails <threshold>:1 contrast (measured X.YY:1)."
+    const primaryWarning = results.failsAll.find((w) => w.foreground === 'primary');
+    expect(primaryWarning.message).toMatch(/^Brand primary on surface fails 4\.5:1 contrast \(measured \d+\.\d{2}:1\)\.$/);
+    expect(primaryWarning.threshold).toBe(4.5);
+    expect(primaryWarning.ratio).toBeLessThan(4.5);
+    expect(primaryWarning.foregroundValue).toBe('#888888');
+    expect(primaryWarning.backgroundValue).toBe('#999999');
+
+    // Mixed palette: only primary fails (onSurface passes against #999999).
+    expect(results.mixed).toHaveLength(1);
+    expect(results.mixed[0].foreground).toBe('primary');
+
+    // Non-hex inputs skipped (not flagged): nothing is emitted.
+    expect(results.skipsNonHex).toEqual([]);
+  });
+});
+
+test.describe('controls-and-branding-polish: deliberately failing contrast sample', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto(CONTRAST_FAILING_URL);
+    await waitForHelpers(page);
+    await page.waitForSelector('.section-card');
+  });
+
+  test('validation summary surfaces non-blocking brand-contrast warnings', async ({ page }) => {
+    const summary = page.locator('#validation-summary');
+    await expect(summary).toBeVisible();
+    await expect(summary).toHaveClass(/has-warnings/);
+    const headline = await page.locator('#validation-summary-headline').textContent();
+    expect(headline).toMatch(/Brand contrast: 4 non-blocking warnings\./);
+    // Save / submit buttons are not gated by contrast warnings (no required
+    // fields in this sample, so the submit button must be enabled).
+    const saveButton = page.locator('#save-button');
+    await expect(saveButton).toBeEnabled();
+    const submitButton = page.locator('#footer-submit-button');
+    await expect(submitButton).toBeEnabled();
+  });
+
+  test('prefill issues panel lists each contrast warning in a Brand contrast group', async ({ page }) => {
+    const panel = page.locator('#prefill-issues');
+    await expect(panel).toBeVisible();
+    const groupTitles = await panel.locator('.prefill-issues-group-title').allTextContents();
+    expect(groupTitles).toContain('Brand contrast');
+    const contrastGroup = panel.locator('.prefill-issues-group').filter({ hasText: 'Brand contrast' });
+    const items = contrastGroup.locator('.prefill-issues-item');
+    await expect(items).toHaveCount(4);
+    // Each item carries the documented warning message format.
+    const messages = await contrastGroup.locator('.prefill-issues-message').allTextContents();
+    for (const message of messages) {
+      expect(message).toMatch(/^Brand \w+ on surface fails 4\.5:1 contrast \(measured \d+\.\d{2}:1\)\.$/);
+    }
+    // Topbar badge label calls out the advisory warnings even when no fields fail.
+    const badge = page.locator('#prefill-issues-badge');
+    await expect(badge).toBeVisible();
+    const badgeText = await page.locator('#prefill-issues-badge-count').textContent();
+    expect(badgeText).toMatch(/4 brand-contrast warnings/);
+  });
+
+  test('clicking a contrast issue scrolls to the validation summary', async ({ page }) => {
+    const contrastButton = page.locator('.prefill-issues-button').filter({
+      hasText: 'primary on surface'
+    });
+    await contrastButton.click();
+    // scrollIntoView({ behavior: "smooth" }) is async, so poll until the
+    // validation summary sits in (or near) the viewport rather than reading
+    // the rect once synchronously.
+    await page.waitForFunction(() => {
+      const el = document.getElementById('validation-summary');
+      if (!el) return false;
+      const rect = el.getBoundingClientRect();
+      return rect.bottom > 0 && rect.top < window.innerHeight;
+    }, null, { timeout: 5000 });
+  });
+});
