@@ -1672,7 +1672,11 @@
             fieldsBlurred: new Set(),
             visibilitySubscribers: new Map(),
             customRuleSubscribers: new Map(),
-            accessGate: null
+            accessGate: null,
+            host: null,
+            pendingDraftRequestId: null,
+            pendingSubmitRequestId: null,
+            embeddedDirtyLast: false
         };
 
         let saveToastTimer = null;
@@ -1982,7 +1986,275 @@
             markFormDirty();
         });
 
+        setupHostComm();
         void boot();
+
+        function setupHostComm() {
+            const PROTOCOL_VERSION = 1;
+
+            try {
+                const url = new URL(window.location.href);
+                if (url.searchParams.get("embedded") === "1") {
+                    applyEmbeddedToolbarSuppression();
+                }
+            } catch (_) {
+                // URL parsing errors are non-fatal; standalone mode continues.
+            }
+
+            window.addEventListener("message", handleHostMessage);
+
+            function handleHostMessage(event) {
+                if (event.source === window || event.source === null) {
+                    return;
+                }
+
+                if (!state.host) {
+                    if (event.source !== window.parent) {
+                        return;
+                    }
+                    const payload = event.data;
+                    if (!payload || typeof payload !== "object") return;
+                    if (payload.type !== "host.hello") return;
+                    if (payload.protocolVersion !== PROTOCOL_VERSION) {
+                        // Pre-handshake version mismatch: reply once
+                        // against (event.source, event.origin) without
+                        // binding, so a v2-host doesn't wait forever
+                        // for a renderer.ready that will never come.
+                        try {
+                            event.source.postMessage({
+                                type: "renderer.error",
+                                protocolVersion: PROTOCOL_VERSION,
+                                code: "PROTOCOL_VERSION_MISMATCH",
+                                message: `Host sent version ${payload.protocolVersion}, renderer expects ${PROTOCOL_VERSION}`
+                            }, event.origin);
+                        } catch (_) {
+                            // postMessage may fail (cross-origin
+                            // restrictions, source already gone, etc.)
+                            // — non-fatal; renderer remains in
+                            // standalone mode.
+                        }
+                        return;
+                    }
+
+                    state.host = { source: event.source, origin: event.origin };
+                    applyEmbeddedToolbarSuppression();
+                    sendToHost({
+                        type: "renderer.ready",
+                        protocolVersion: PROTOCOL_VERSION
+                    });
+                    return;
+                }
+
+                if (event.source !== state.host.source || event.origin !== state.host.origin) {
+                    return;
+                }
+
+                const payload = event.data;
+                if (!payload || typeof payload !== "object" || typeof payload.type !== "string") {
+                    return;
+                }
+
+                if (payload.protocolVersion !== PROTOCOL_VERSION) {
+                    sendToHost(buildErrorMessage(payload, "PROTOCOL_VERSION_MISMATCH",
+                        `Host sent version ${payload.protocolVersion}, renderer expects ${PROTOCOL_VERSION}`));
+                    return;
+                }
+
+                try {
+                    dispatchHostCommand(payload);
+                } catch (error) {
+                    console.error(error);
+                    sendToHost(buildErrorMessage(payload, "INTERNAL_ERROR",
+                        error && error.message ? String(error.message) : "Unknown error"));
+                }
+            }
+
+            function dispatchHostCommand(payload) {
+                switch (payload.type) {
+                    case "host.hello":
+                        sendToHost({ type: "renderer.ready", protocolVersion: PROTOCOL_VERSION });
+                        return;
+                    case "host.loadForm":
+                        handleHostLoadForm(payload);
+                        return;
+                    case "host.requestSaveDraft":
+                        state.pendingDraftRequestId = typeof payload.requestId === "string" ? payload.requestId : null;
+                        void saveForm(false);
+                        return;
+                    case "host.requestSubmit":
+                        state.pendingSubmitRequestId = typeof payload.requestId === "string" ? payload.requestId : null;
+                        void saveForm(true);
+                        return;
+                    default:
+                        sendToHost(buildErrorMessage(payload, "UNKNOWN_MESSAGE_TYPE",
+                            `Unknown host message type: ${payload.type}`));
+                }
+            }
+
+            function handleHostLoadForm(payload) {
+                if (!payload.definition || typeof payload.definition !== "object") {
+                    sendToHost(buildErrorMessage(payload, "INVALID_DEFINITION",
+                        "host.loadForm requires a `definition` object."));
+                    return;
+                }
+
+                let merged;
+                try {
+                    merged = payload.definition;
+                    if (payload.draftData && typeof payload.draftData === "object") {
+                        merged = mergeDefinitionAndDraft(payload.definition, payload.draftData);
+                    }
+                    loadFormData(merged, payload.draftData ? "embedded-draft" : "embedded", null);
+                } catch (error) {
+                    sendToHost(buildErrorMessage(payload, "INVALID_DEFINITION",
+                        error && error.message ? String(error.message) : "Failed to load form."));
+                    return;
+                }
+
+                const formData = state.formData || {};
+                const currentVersion = typeof formData.formVersion === "string" ? formData.formVersion : "";
+                const response = {
+                    type: "renderer.formLoaded",
+                    protocolVersion: PROTOCOL_VERSION,
+                    formId: typeof formData.formId === "string"
+                        ? formData.formId
+                        : (typeof formData.formTitle === "string" ? formData.formTitle : ""),
+                    formVersion: currentVersion
+                };
+                if (typeof payload.requestId === "string") {
+                    response.requestId = payload.requestId;
+                }
+                if (typeof payload.formVersionAtDraftCreation === "string"
+                    && payload.formVersionAtDraftCreation !== currentVersion) {
+                    response.draftVersionMismatch = {
+                        current: currentVersion,
+                        draft: payload.formVersionAtDraftCreation
+                    };
+                }
+                sendToHost(response);
+            }
+
+            function mergeDefinitionAndDraft(definition, draftData) {
+                const clone = cloneValue(definition);
+                if (typeof draftData.submittedBy === "string") clone.submittedBy = draftData.submittedBy;
+                if (typeof draftData.submittedDate === "string") clone.submittedDate = draftData.submittedDate;
+                if (typeof draftData.status === "string") clone.status = draftData.status;
+                if (draftData.configuration && typeof draftData.configuration === "object") {
+                    clone.configuration = cloneValue(draftData.configuration);
+                }
+                if (Array.isArray(draftData.sections) && Array.isArray(clone.sections)) {
+                    overlayFieldValues(clone.sections, draftData.sections);
+                }
+                return clone;
+            }
+
+            function overlayFieldValues(targetSections, sourceSections) {
+                const sourceById = new Map();
+                for (const section of sourceSections) {
+                    if (section && typeof section.sectionId === "string") {
+                        sourceById.set(section.sectionId, section);
+                    }
+                }
+                for (const target of targetSections) {
+                    if (!target || typeof target.sectionId !== "string") continue;
+                    const source = sourceById.get(target.sectionId);
+                    if (!source) continue;
+
+                    if (target.sectionType === "repeating") {
+                        if (Array.isArray(source.rows)) {
+                            target.rows = cloneValue(source.rows);
+                        }
+                        continue;
+                    }
+                    if (target.sectionType === "tabbed") {
+                        if (Array.isArray(target.tabs) && Array.isArray(source.tabs)) {
+                            const sourceTabsById = new Map();
+                            for (const tab of source.tabs) {
+                                if (tab && typeof tab.tabId === "string") sourceTabsById.set(tab.tabId, tab);
+                            }
+                            for (const tab of target.tabs) {
+                                if (!tab || typeof tab.tabId !== "string") continue;
+                                const stab = sourceTabsById.get(tab.tabId);
+                                if (!stab) continue;
+                                overlayPlainFields(tab.fields, stab.fields);
+                            }
+                        }
+                        continue;
+                    }
+                    overlayPlainFields(target.fields, source.fields);
+                }
+            }
+
+            function overlayPlainFields(targetFields, sourceFields) {
+                if (!Array.isArray(targetFields) || !Array.isArray(sourceFields)) return;
+                const sourceById = new Map();
+                for (const field of sourceFields) {
+                    if (field && typeof field.fieldId === "string") sourceById.set(field.fieldId, field);
+                }
+                for (const target of targetFields) {
+                    if (!target || typeof target.fieldId !== "string") continue;
+                    const source = sourceById.get(target.fieldId);
+                    if (source && Object.prototype.hasOwnProperty.call(source, "value")) {
+                        target.value = cloneValue(source.value);
+                    }
+                }
+            }
+
+            function applyEmbeddedToolbarSuppression() {
+                if (document.body) {
+                    document.body.classList.add("is-embedded");
+                }
+                const buttonsToHide = [
+                    "open-button",
+                    "empty-open-button",
+                    "save-button",
+                    "footer-save-button",
+                    "footer-submit-button",
+                    "print-button",
+                    "export-archive-button"
+                ];
+                for (const id of buttonsToHide) {
+                    const el = document.getElementById(id);
+                    if (el) {
+                        el.hidden = true;
+                    }
+                }
+            }
+
+            function buildErrorMessage(payload, code, message) {
+                const error = {
+                    type: "renderer.error",
+                    protocolVersion: PROTOCOL_VERSION,
+                    code,
+                    message
+                };
+                if (payload && typeof payload.requestId === "string") {
+                    error.requestId = payload.requestId;
+                }
+                return error;
+            }
+        }
+
+        function sendToHost(message) {
+            if (!state.host) return;
+            try {
+                state.host.source.postMessage(message, state.host.origin);
+            } catch (error) {
+                console.error("Failed to post message to host:", error);
+            }
+        }
+
+        function emitDirtyChangedIfToggled() {
+            if (!state.host) return;
+            const current = !!state.hasUnsavedChanges;
+            if (current === state.embeddedDirtyLast) return;
+            state.embeddedDirtyLast = current;
+            sendToHost({
+                type: "renderer.dirtyChanged",
+                protocolVersion: 1,
+                isDirty: current
+            });
+        }
 
         async function boot() {
             setCanvasState("No file loaded", "Everything stays client-side. Open a form definition to begin.", "No unsaved changes.");
@@ -4026,6 +4298,18 @@
                 if (hasErrors || remaining > 0 || aiSuggestedCount > 0) {
                     focusFirstValidationProblem();
                     updateValidationSummary();
+                    if (state.host) {
+                        const blockedRequestId = state.pendingSubmitRequestId;
+                        state.pendingSubmitRequestId = null;
+                        const blockedMessage = {
+                            type: "renderer.validationBlocked",
+                            protocolVersion: 1,
+                            errorCount: state.validationErrors.size,
+                            missingRequiredCount: remaining
+                        };
+                        if (blockedRequestId) blockedMessage.requestId = blockedRequestId;
+                        sendToHost(blockedMessage);
+                    }
                     return;
                 }
 
@@ -4052,7 +4336,27 @@
                 state.hasUnsavedChanges = false;
                 updateStatusPresentation();
                 updateDirtyPresentation();
-                showSaveToast(markSubmitted ? "Saved and marked submitted." : "Draft saved.");
+                if (state.host) {
+                    const outboundForHost = JSON.parse(serialized);
+                    const requestId = markSubmitted
+                        ? state.pendingSubmitRequestId
+                        : state.pendingDraftRequestId;
+                    if (markSubmitted) {
+                        state.pendingSubmitRequestId = null;
+                    } else {
+                        state.pendingDraftRequestId = null;
+                    }
+                    const outboundMessage = {
+                        type: markSubmitted ? "renderer.submitted" : "renderer.draftSaved",
+                        protocolVersion: 1,
+                        data: outboundForHost,
+                        status: markSubmitted ? "submitted" : (state.formData.status || "in-progress")
+                    };
+                    if (requestId) outboundMessage.requestId = requestId;
+                    sendToHost(outboundMessage);
+                } else {
+                    showSaveToast(markSubmitted ? "Saved and marked submitted." : "Draft saved.");
+                }
                 void refreshPrintFooter();
             } catch (error) {
                 if (error && error.name === "AbortError") {
@@ -4065,6 +4369,12 @@
         }
 
         async function persistFormJson(serialized) {
+            if (state.host) {
+                // Embedded mode: the host parent owns persistence. saveForm and
+                // exportForArchive emit renderer.draftSaved / renderer.submitted
+                // via sendToHost; there is nothing to write locally.
+                return;
+            }
             if (supportsFileSystemAccess) {
                 if (!state.fileHandle) {
                     state.fileHandle = await window.showSaveFilePicker({
@@ -4951,6 +5261,7 @@
         }
 
         function updateDirtyPresentation() {
+            emitDirtyChangedIfToggled();
             if (!state.formData) {
                 canvasMeta.textContent = "No unsaved changes.";
                 actionMeta.textContent = "Open a form to enable saving and submission status updates.";
