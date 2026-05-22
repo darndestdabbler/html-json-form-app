@@ -736,6 +736,133 @@ test.describe('postMessage contract: requiresHumanReview payload purge', () => {
   });
 });
 
+test.describe('postMessage contract: draft restore round-trip', () => {
+  /**
+   * @param {import('@playwright/test').Page} page
+   */
+  async function rtSetup(page) {
+    await page.route('**/__test-host-rt.html', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'text/html',
+        body: `<!doctype html><html><body>
+          <iframe id="r" src="/index.html?embedded=1"
+                  style="width:100%;height:500px;border:none;"></iframe>
+        </body></html>`,
+      });
+    });
+    await page.goto('/__test-host-rt.html');
+    await page.evaluate(() => {
+      // @ts-ignore
+      window.__received = [];
+      window.addEventListener('message', (event) => {
+        const iframe = /** @type {HTMLIFrameElement | null} */ (document.getElementById('r'));
+        if (iframe && event.source === iframe.contentWindow) {
+          // @ts-ignore
+          window.__received.push(event.data);
+        }
+      });
+    });
+    await page.frameLocator('#r').locator('#app-name-heading').waitFor();
+  }
+
+  /**
+   * @param {import('@playwright/test').Page} page
+   * @param {object} msg
+   */
+  async function send(page, msg) {
+    await page.evaluate(({ msg, origin }) => {
+      const r = /** @type {HTMLIFrameElement | null} */ (document.getElementById('r'));
+      if (r && r.contentWindow) {
+        r.contentWindow.postMessage(msg, origin);
+      }
+    }, { msg, origin: 'http://127.0.0.1:8080' });
+  }
+
+  /**
+   * @param {import('@playwright/test').Page} page
+   * @param {string} type
+   * @param {string} requestId
+   */
+  async function waitFor(page, type, requestId) {
+    await page.waitForFunction(({ type, requestId }) => {
+      // @ts-ignore
+      return (window.__received || []).some((m) => m.type === type && m.requestId === requestId);
+    }, { type, requestId });
+    return page.evaluate(({ type, requestId }) => {
+      // @ts-ignore
+      return (window.__received || []).find((m) => m.type === type && m.requestId === requestId);
+    }, { type, requestId });
+  }
+
+  test('A draft survives a load → save → reload round-trip without losing field runtime state', async ({ page }) => {
+    // This proves the spec wording: "draftData = full form data JSON".
+    // The bug being guarded against is overlayPlainFields() in
+    // mergeDefinitionAndDraft losing field-level runtime state on
+    // re-load. The example state used here is `requiresHumanReview`.
+    await rtSetup(page);
+    const iframe = page.frameLocator('#r');
+
+    const definition = {
+      formTitle: 'Round-Trip Test Form',
+      formVersion: '1.0',
+      status: 'in-progress',
+      configuration: { activeTabs: {} },
+      sections: [{
+        sectionId: 'main',
+        sectionTitle: 'Main',
+        sectionType: 'standard',
+        fields: [{
+          fieldId: 'name',
+          fieldLabel: 'Name',
+          fieldType: 'text',
+          required: true,
+          value: 'Pat Doe',
+          requiresHumanReview: true,
+        }],
+      }],
+    };
+
+    const r1 = randomUUID(), r2 = randomUUID(), r3 = randomUUID(), r4 = randomUUID();
+
+    await send(page, { type: 'host.hello', protocolVersion: 1 });
+    await page.waitForFunction(() => {
+      // @ts-ignore
+      return (window.__received || []).some((m) => m.type === 'renderer.ready');
+    });
+
+    // Initial load with the flagged field.
+    await send(page, { type: 'host.loadForm', protocolVersion: 1, requestId: r1, definition });
+    await waitFor(page, 'renderer.formLoaded', r1);
+    // The review badge should be visible because the field is flagged.
+    await expect(iframe.locator('#review-badge')).toBeVisible();
+
+    // Save the draft and capture the emitted payload.
+    await send(page, { type: 'host.requestSaveDraft', protocolVersion: 1, requestId: r2 });
+    const firstSave = /** @type {any} */ (await waitFor(page, 'renderer.draftSaved', r2));
+    expect(firstSave.data.sections[0].fields[0].requiresHumanReview).toBe(true);
+
+    // Re-load with the SAME definition but pass the saved data as
+    // draftData. This is the resume-a-draft scenario form-portal
+    // will exercise once integration begins.
+    await send(page, {
+      type: 'host.loadForm', protocolVersion: 1,
+      requestId: r3, definition, draftData: firstSave.data,
+    });
+    await waitFor(page, 'renderer.formLoaded', r3);
+    // The review badge MUST still be visible — the flag survived the
+    // round-trip. Before the fix, overlayPlainFields only copied
+    // `value` and dropped `requiresHumanReview`, so the badge hid.
+    await expect(iframe.locator('#review-badge')).toBeVisible();
+
+    // And a second save-draft should emit the same flagged state.
+    await send(page, { type: 'host.requestSaveDraft', protocolVersion: 1, requestId: r4 });
+    const secondSave = /** @type {any} */ (await waitFor(page, 'renderer.draftSaved', r4));
+    expect(secondSave.data.sections[0].fields[0].requiresHumanReview).toBe(true);
+    expect(secondSave.data.sections[0].fields[0].value).toBe('Pat Doe');
+  });
+});
+
 test.describe('postMessage contract: handshake-time toolbar suppression', () => {
   // Separate describe block because this fixture intentionally omits
   // `?embedded=1`. The test asserts that the handshake itself is what

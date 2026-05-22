@@ -2194,9 +2194,24 @@
                 for (const target of targetFields) {
                     if (!target || typeof target.fieldId !== "string") continue;
                     const source = sourceById.get(target.fieldId);
-                    if (source && Object.prototype.hasOwnProperty.call(source, "value")) {
-                        target.value = cloneValue(source.value);
-                    }
+                    if (!source) continue;
+                    // Field-level runtime state the renderer is allowed to
+                    // mutate during a session. A saved draft carries
+                    // these forward; the form definition supplies them
+                    // initially. Definition-only properties
+                    // (fieldLabel/Type, validation, helpText, etc.)
+                    // remain owned by the incoming `definition` and are
+                    // intentionally not overlaid from `draftData`.
+                    overlayFieldRuntimeState(target, source);
+                }
+            }
+
+            function overlayFieldRuntimeState(target, source) {
+                if (Object.prototype.hasOwnProperty.call(source, "value")) {
+                    target.value = cloneValue(source.value);
+                }
+                if (Object.prototype.hasOwnProperty.call(source, "requiresHumanReview")) {
+                    target.requiresHumanReview = source.requiresHumanReview;
                 }
             }
 
