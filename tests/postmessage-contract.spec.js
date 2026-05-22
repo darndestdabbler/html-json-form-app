@@ -464,6 +464,278 @@ test.describe('postMessage contract', () => {
   });
 });
 
+test.describe('postMessage contract: source/origin binding negative cases', () => {
+  // A second host fixture that puts a sibling iframe next to the
+  // renderer iframe. The sibling can be commanded to post messages
+  // at the renderer, simulating a non-parent / non-bound source.
+  test.beforeEach(async ({ page }) => {
+    await page.route('**/__test-host-binding.html', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'text/html',
+        body: `<!doctype html><html><body>
+          <iframe id="r" src="/index.html?embedded=1"
+                  style="width:100%;height:300px;border:none;"></iframe>
+          <iframe id="other" src="/__test-sibling.html"
+                  style="width:100%;height:40px;border:none;"></iframe>
+        </body></html>`,
+      });
+    });
+    await page.route('**/__test-sibling.html', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'text/html',
+        body: `<!doctype html><html><body><script>
+          window.addEventListener('message', function (event) {
+            var data = event.data;
+            if (!data || data.command !== 'send-hello-to-renderer') return;
+            try {
+              var r = window.parent.document.getElementById('r');
+              if (r && r.contentWindow) {
+                r.contentWindow.postMessage(
+                  { type: 'host.hello', protocolVersion: 1 },
+                  'http://127.0.0.1:8080'
+                );
+              }
+            } catch (_) { /* sibling cannot reach renderer; not fatal */ }
+          });
+        </script></body></html>`,
+      });
+    });
+  });
+
+  /**
+   * @param {import('@playwright/test').Page} page
+   */
+  async function bindingSetup(page) {
+    await page.goto('/__test-host-binding.html');
+    await page.evaluate(() => {
+      // @ts-ignore
+      window.__received = [];
+      window.addEventListener('message', (event) => {
+        const iframe = /** @type {HTMLIFrameElement | null} */ (document.getElementById('r'));
+        if (iframe && event.source === iframe.contentWindow) {
+          // @ts-ignore
+          window.__received.push(event.data);
+        }
+      });
+    });
+    await page.frameLocator('#r').locator('#app-name-heading').waitFor();
+  }
+
+  test('Pre-handshake host.hello from a non-parent source is ignored', async ({ page }) => {
+    await bindingSetup(page);
+
+    // Tell the sibling iframe to post host.hello to the renderer.
+    // Renderer should ignore because event.source !== window.parent.
+    await page.evaluate(() => {
+      const other = /** @type {HTMLIFrameElement | null} */ (document.getElementById('other'));
+      if (other && other.contentWindow) {
+        other.contentWindow.postMessage({ command: 'send-hello-to-renderer' }, '*');
+      }
+    });
+
+    // Bounded wait; the renderer must NOT reply with renderer.ready.
+    await page.waitForTimeout(300);
+    const received = await page.evaluate(() => {
+      // @ts-ignore
+      return window.__received || [];
+    });
+    expect(received).toEqual([]);
+  });
+
+  test('Post-handshake messages from a non-bound source are ignored', async ({ page }) => {
+    await bindingSetup(page);
+
+    // Normal handshake from window.parent (the host page) first.
+    await page.evaluate(() => {
+      const r = /** @type {HTMLIFrameElement | null} */ (document.getElementById('r'));
+      if (r && r.contentWindow) {
+        r.contentWindow.postMessage(
+          { type: 'host.hello', protocolVersion: 1 },
+          'http://127.0.0.1:8080'
+        );
+      }
+    });
+    await page.waitForFunction(() => {
+      // @ts-ignore
+      return (window.__received || []).some((m) => m.type === 'renderer.ready');
+    });
+    const before = await page.evaluate(() => {
+      // @ts-ignore
+      return (window.__received || []).length;
+    });
+
+    // Now ask the sibling iframe to fire a hello — bound source is the
+    // host page window, not the sibling iframe. Renderer should ignore.
+    await page.evaluate(() => {
+      const other = /** @type {HTMLIFrameElement | null} */ (document.getElementById('other'));
+      if (other && other.contentWindow) {
+        other.contentWindow.postMessage({ command: 'send-hello-to-renderer' }, '*');
+      }
+    });
+
+    await page.waitForTimeout(300);
+    const after = await page.evaluate(() => {
+      // @ts-ignore
+      return (window.__received || []).length;
+    });
+    expect(after).toBe(before);
+  });
+});
+
+test.describe('postMessage contract: static guarantees', () => {
+  test('Renderer source never uses "*" as a postMessage targetOrigin', async ({ request }) => {
+    // Static guard against regressions on the spec's strict targetOrigin
+    // rule (§6: "Using '*' is forbidden."). Reads the served renderer
+    // file and pattern-matches; any reintroduction fails the suite.
+    const response = await request.get('http://127.0.0.1:8080/index.html');
+    expect(response.ok()).toBe(true);
+    const src = await response.text();
+    const wildcardCalls = src.match(/\.postMessage\s*\([^)]*,\s*['"]\*['"]/g);
+    expect(wildcardCalls, `Found a postMessage call with '*' targetOrigin: ${wildcardCalls}`).toBeNull();
+  });
+});
+
+test.describe('postMessage contract: requiresHumanReview payload purge', () => {
+  /**
+   * @param {import('@playwright/test').Page} page
+   */
+  async function reviewSetup(page) {
+    await page.route('**/__test-host-rh.html', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'text/html',
+        body: `<!doctype html><html><body>
+          <iframe id="r" src="/index.html?embedded=1"
+                  style="width:100%;height:600px;border:none;"></iframe>
+        </body></html>`,
+      });
+    });
+    await page.goto('/__test-host-rh.html');
+    await page.evaluate(() => {
+      // @ts-ignore
+      window.__received = [];
+      window.addEventListener('message', (event) => {
+        const iframe = /** @type {HTMLIFrameElement | null} */ (document.getElementById('r'));
+        if (iframe && event.source === iframe.contentWindow) {
+          // @ts-ignore
+          window.__received.push(event.data);
+        }
+      });
+    });
+    await page.frameLocator('#r').locator('#app-name-heading').waitFor();
+  }
+
+  test('Draft-save preserves requiresHumanReview; submit purges it from the outbound payload', async ({ page }) => {
+    // confirmAllReviewed shows a window.confirm dialog; the test must
+    // accept it, otherwise Playwright's default dismiss keeps the
+    // review flag set and submit stays blocked.
+    page.on('dialog', (dialog) => { void dialog.accept(); });
+
+    await reviewSetup(page);
+    const iframe = page.frameLocator('#r');
+
+    const definition = {
+      formTitle: 'Review-Flag Test Form',
+      formVersion: '1.0',
+      status: 'in-progress',
+      configuration: { activeTabs: {} },
+      sections: [{
+        sectionId: 'main',
+        sectionTitle: 'Main',
+        sectionType: 'standard',
+        fields: [{
+          fieldId: 'name',
+          fieldLabel: 'Name',
+          fieldType: 'text',
+          required: true,
+          value: 'Pat Doe',
+          requiresHumanReview: true,
+        }],
+      }],
+    };
+
+    const loadRequestId = randomUUID();
+    const saveRequestId = randomUUID();
+    const submitRequestId = randomUUID();
+
+    await page.evaluate(({ origin }) => {
+      const r = /** @type {HTMLIFrameElement | null} */ (document.getElementById('r'));
+      if (r && r.contentWindow) {
+        r.contentWindow.postMessage({ type: 'host.hello', protocolVersion: 1 }, origin);
+      }
+    }, { origin: 'http://127.0.0.1:8080' });
+    await page.waitForFunction(() => {
+      // @ts-ignore
+      return (window.__received || []).some((m) => m.type === 'renderer.ready');
+    });
+
+    await page.evaluate(({ msg, origin }) => {
+      const r = /** @type {HTMLIFrameElement | null} */ (document.getElementById('r'));
+      if (r && r.contentWindow) {
+        r.contentWindow.postMessage(msg, origin);
+      }
+    }, {
+      msg: { type: 'host.loadForm', protocolVersion: 1, requestId: loadRequestId, definition },
+      origin: 'http://127.0.0.1:8080',
+    });
+    await page.waitForFunction(({ requestId }) => {
+      // @ts-ignore
+      return (window.__received || []).some((m) => m.type === 'renderer.formLoaded' && m.requestId === requestId);
+    }, { requestId: loadRequestId });
+
+    // Draft-save: outbound payload should KEEP the requiresHumanReview flag
+    // (only submit triggers the purge).
+    await page.evaluate(({ msg, origin }) => {
+      const r = /** @type {HTMLIFrameElement | null} */ (document.getElementById('r'));
+      if (r && r.contentWindow) {
+        r.contentWindow.postMessage(msg, origin);
+      }
+    }, {
+      msg: { type: 'host.requestSaveDraft', protocolVersion: 1, requestId: saveRequestId },
+      origin: 'http://127.0.0.1:8080',
+    });
+    await page.waitForFunction(({ requestId }) => {
+      // @ts-ignore
+      return (window.__received || []).some((m) => m.type === 'renderer.draftSaved' && m.requestId === requestId);
+    }, { requestId: saveRequestId });
+    const draftMsg = /** @type {any} */ (await page.evaluate(({ requestId }) => {
+      // @ts-ignore
+      return (window.__received || []).find((m) => m.type === 'renderer.draftSaved' && m.requestId === requestId);
+    }, { requestId: saveRequestId }));
+    expect(draftMsg.data.sections[0].fields[0].requiresHumanReview).toBe(true);
+
+    // Acknowledge the review flag so submit is allowed to proceed.
+    // The review badge unhides when count > 0; clicking it clears the
+    // flag in state.formData (sets it to false, not deleted).
+    await iframe.locator('#confirm-all-button').click();
+
+    await page.evaluate(({ msg, origin }) => {
+      const r = /** @type {HTMLIFrameElement | null} */ (document.getElementById('r'));
+      if (r && r.contentWindow) {
+        r.contentWindow.postMessage(msg, origin);
+      }
+    }, {
+      msg: { type: 'host.requestSubmit', protocolVersion: 1, requestId: submitRequestId },
+      origin: 'http://127.0.0.1:8080',
+    });
+    await page.waitForFunction(({ requestId }) => {
+      // @ts-ignore
+      return (window.__received || []).some((m) => m.type === 'renderer.submitted' && m.requestId === requestId);
+    }, { requestId: submitRequestId });
+    const submittedMsg = /** @type {any} */ (await page.evaluate(({ requestId }) => {
+      // @ts-ignore
+      return (window.__received || []).find((m) => m.type === 'renderer.submitted' && m.requestId === requestId);
+    }, { requestId: submitRequestId }));
+    // Purge happened — the property must be absent (not just false).
+    const submittedField = submittedMsg.data.sections[0].fields[0];
+    expect(submittedField.fieldId).toBe('name');
+    expect(submittedField.value).toBe('Pat Doe');
+    expect(Object.prototype.hasOwnProperty.call(submittedField, 'requiresHumanReview')).toBe(false);
+  });
+});
+
 test.describe('postMessage contract: handshake-time toolbar suppression', () => {
   // Separate describe block because this fixture intentionally omits
   // `?embedded=1`. The test asserts that the handshake itself is what
