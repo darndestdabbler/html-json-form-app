@@ -736,6 +736,186 @@ test.describe('postMessage contract: requiresHumanReview payload purge', () => {
   });
 });
 
+test.describe('postMessage contract: pre-handshake protocol-version mismatch', () => {
+  test('Pre-handshake host.hello with the wrong protocolVersion gets renderer.error and does not bind', async ({ page }) => {
+    await page.route('**/__test-host-prehs.html', async (route) => {
+      await route.fulfill({
+        status: 200, contentType: 'text/html',
+        body: `<!doctype html><html><body>
+          <iframe id="r" src="/index.html?embedded=1"
+                  style="width:100%;height:200px;border:none;"></iframe>
+        </body></html>`,
+      });
+    });
+    await page.goto('/__test-host-prehs.html');
+    await page.evaluate(() => {
+      // @ts-ignore
+      window.__received = [];
+      window.addEventListener('message', (event) => {
+        const iframe = /** @type {HTMLIFrameElement | null} */ (document.getElementById('r'));
+        if (iframe && event.source === iframe.contentWindow) {
+          // @ts-ignore
+          window.__received.push(event.data);
+        }
+      });
+    });
+    await page.frameLocator('#r').locator('#app-name-heading').waitFor();
+
+    // First, send a wrong-version host.hello. The renderer must reply
+    // once with renderer.error and must NOT bind.
+    await page.evaluate(() => {
+      const r = /** @type {HTMLIFrameElement | null} */ (document.getElementById('r'));
+      if (r && r.contentWindow) {
+        r.contentWindow.postMessage(
+          { type: 'host.hello', protocolVersion: 99 },
+          'http://127.0.0.1:8080'
+        );
+      }
+    });
+
+    await page.waitForFunction(() => {
+      // @ts-ignore
+      return (window.__received || []).some((m) => m.type === 'renderer.error');
+    });
+
+    const messages = /** @type {any[]} */ (await page.evaluate(() => {
+      // @ts-ignore
+      return window.__received || [];
+    }));
+    const errors = messages.filter((m) => m.type === 'renderer.error');
+    expect(errors).toHaveLength(1);
+    expect(errors[0].code).toBe('PROTOCOL_VERSION_MISMATCH');
+    expect(errors[0].protocolVersion).toBe(1);
+    expect(messages.some((m) => m.type === 'renderer.ready')).toBe(false);
+
+    // Now send a correctly-versioned host.hello. Binding should still
+    // succeed — the prior wrong-version attempt did not poison state.
+    await page.evaluate(() => {
+      const r = /** @type {HTMLIFrameElement | null} */ (document.getElementById('r'));
+      if (r && r.contentWindow) {
+        r.contentWindow.postMessage(
+          { type: 'host.hello', protocolVersion: 1 },
+          'http://127.0.0.1:8080'
+        );
+      }
+    });
+    await page.waitForFunction(() => {
+      // @ts-ignore
+      return (window.__received || []).some((m) => m.type === 'renderer.ready');
+    });
+  });
+});
+
+test.describe('postMessage contract: cross-origin negative case', () => {
+  // http-server (npx http-server) binds 0.0.0.0 by default, so the
+  // same content is reachable at both 127.0.0.1:8080 and
+  // localhost:8080. Playwright treats those as separate origins. We
+  // host the test page at localhost:8080 and the renderer iframe
+  // at 127.0.0.1:8080 so the bound (source, origin) is the localhost
+  // tuple; an "attacker" iframe at 127.0.0.1:8080 (same as renderer)
+  // then tries to send post-handshake commands and must be ignored
+  // by the renderer's bound-origin check.
+  test('Post-handshake messages from a non-bound origin are ignored', async ({ page }) => {
+    // Topology: host page + renderer iframe stay at the default origin
+    // (http://127.0.0.1:8080). An "attacker" iframe is served at
+    // http://localhost:8080 (same web server, different origin). The
+    // attacker fires a host.loadForm; the renderer's bound origin is
+    // 127.0.0.1, so the message must be ignored.
+    await page.route('**/__test-attacker.html', async (route) => {
+      await route.fulfill({
+        status: 200, contentType: 'text/html',
+        body: `<!doctype html><html><body><script>
+          window.addEventListener('message', function (event) {
+            var data = event.data;
+            if (!data || data.command !== 'attack') return;
+            try {
+              var top = window.top;
+              if (!top) return;
+              var renderer = top.frames[0];
+              if (renderer) {
+                renderer.postMessage(
+                  { type: 'host.loadForm', protocolVersion: 1,
+                    requestId: 'attacker-load',
+                    definition: { formTitle: 'PWN', sections: [] } },
+                  '*'
+                );
+              }
+            } catch (_) { /* cross-origin access blocked is fine */ }
+          });
+        </script></body></html>`,
+      });
+    });
+    await page.route('**/__test-host-xorigin.html', async (route) => {
+      await route.fulfill({
+        status: 200, contentType: 'text/html',
+        body: `<!doctype html><html><body>
+          <iframe id="r" src="/index.html?embedded=1"
+                  style="width:100%;height:300px;border:none;"></iframe>
+          <iframe id="att" src="http://localhost:8080/__test-attacker.html"
+                  style="width:100%;height:40px;border:none;"></iframe>
+        </body></html>`,
+      });
+    });
+
+    await page.goto('/__test-host-xorigin.html');
+    await page.frameLocator('#r').locator('#app-name-heading').waitFor();
+    await page.evaluate(() => {
+      // @ts-ignore
+      window.__received = [];
+      window.addEventListener('message', (event) => {
+        const iframe = /** @type {HTMLIFrameElement | null} */ (document.getElementById('r'));
+        if (iframe && event.source === iframe.contentWindow) {
+          // @ts-ignore
+          window.__received.push(event.data);
+        }
+      });
+    });
+
+    // Normal handshake from window.parent. Bound origin becomes
+    // http://127.0.0.1:8080.
+    await page.evaluate(() => {
+      const r = /** @type {HTMLIFrameElement | null} */ (document.getElementById('r'));
+      if (r && r.contentWindow) {
+        r.contentWindow.postMessage(
+          { type: 'host.hello', protocolVersion: 1 },
+          'http://127.0.0.1:8080'
+        );
+      }
+    });
+    await page.waitForFunction(() => {
+      // @ts-ignore
+      return (window.__received || []).some((m) => m.type === 'renderer.ready');
+    });
+    const before = /** @type {number} */ (await page.evaluate(() => {
+      // @ts-ignore
+      return (window.__received || []).length;
+    }));
+
+    // The attacker iframe is at http://localhost:8080. Trigger it to
+    // post a host.loadForm at the renderer. event.origin from the
+    // renderer's side will be http://localhost:8080, NOT the bound
+    // http://127.0.0.1:8080 — so the message must be dropped on the
+    // origin half of the bound-channel check.
+    await page.evaluate(() => {
+      const att = /** @type {HTMLIFrameElement | null} */ (document.getElementById('att'));
+      if (att && att.contentWindow) {
+        att.contentWindow.postMessage({ command: 'attack' }, '*');
+      }
+    });
+
+    await page.waitForTimeout(400);
+    const messages = /** @type {any[]} */ (await page.evaluate(() => {
+      // @ts-ignore
+      return window.__received || [];
+    }));
+    const reactionToAttack = messages.filter((m) =>
+      m && m.requestId === 'attacker-load'
+    );
+    expect(reactionToAttack).toEqual([]);
+    expect(messages.length).toBe(before);
+  });
+});
+
 test.describe('postMessage contract: draft restore round-trip', () => {
   /**
    * @param {import('@playwright/test').Page} page
