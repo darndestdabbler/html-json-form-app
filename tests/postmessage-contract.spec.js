@@ -320,4 +320,202 @@ test.describe('postMessage contract', () => {
     expect(errorMessage.code).toBe('UNKNOWN_MESSAGE_TYPE');
     expect(errorMessage.requestId).toBe(requestId);
   });
+
+  test('Embedded mode does not write to disk on save-draft or submit', async ({ page }) => {
+    // Persistence suppression test: persistFormJson() must short-circuit
+    // in embedded mode. If the FSA / download fallback fired, this test
+    // would see either a download event or an unhandled dialog.
+    const downloads = [];
+    page.on('download', (dl) => downloads.push(dl));
+    const dialogs = [];
+    page.on('dialog', (d) => { dialogs.push(d.message()); d.dismiss(); });
+
+    await setupHostPage(page);
+    const loadRequestId = randomUUID();
+    const saveRequestId = randomUUID();
+    const submitRequestId = randomUUID();
+
+    await postToRenderer(page, { type: 'host.hello', protocolVersion: 1 });
+    await waitForMessage(page, 'renderer.ready');
+
+    const formDefinition = await page.evaluate(async () => {
+      const res = await fetch('/samples/simple-contact.form.json');
+      return res.json();
+    });
+    await postToRenderer(page, {
+      type: 'host.loadForm', protocolVersion: 1,
+      requestId: loadRequestId, definition: formDefinition,
+    });
+    await waitForMessage(page, 'renderer.formLoaded', loadRequestId);
+
+    await postToRenderer(page, {
+      type: 'host.requestSaveDraft', protocolVersion: 1, requestId: saveRequestId,
+    });
+    await waitForMessage(page, 'renderer.draftSaved', saveRequestId);
+
+    await postToRenderer(page, {
+      type: 'host.requestSubmit', protocolVersion: 1, requestId: submitRequestId,
+    });
+    await waitForMessage(page, 'renderer.submitted', submitRequestId);
+
+    // Give any belated FSA / download fallback a brief, bounded window
+    // to fire before we assert.
+    await page.waitForTimeout(150);
+    expect(downloads).toEqual([]);
+    expect(dialogs).toEqual([]);
+  });
+
+  test('Invalid submit emits renderer.validationBlocked with the request id', async ({ page }) => {
+    await setupHostPage(page);
+    const iframe = page.frameLocator('#r');
+    const loadRequestId = randomUUID();
+    const submitRequestId = randomUUID();
+
+    await postToRenderer(page, { type: 'host.hello', protocolVersion: 1 });
+    await waitForMessage(page, 'renderer.ready');
+
+    const formDefinition = await page.evaluate(async () => {
+      const res = await fetch('/samples/simple-contact.form.json');
+      return res.json();
+    });
+    await postToRenderer(page, {
+      type: 'host.loadForm', protocolVersion: 1,
+      requestId: loadRequestId, definition: formDefinition,
+    });
+    await waitForMessage(page, 'renderer.formLoaded', loadRequestId);
+
+    // Clear the required Full Name field so submit must fail validation.
+    await iframe.getByLabel('Full Name').fill('');
+    await iframe.getByLabel('Full Name').blur();
+
+    await postToRenderer(page, {
+      type: 'host.requestSubmit', protocolVersion: 1, requestId: submitRequestId,
+    });
+
+    const blocked = /** @type {any} */ (await waitForMessage(page, 'renderer.validationBlocked', submitRequestId));
+    expect(blocked.requestId).toBe(submitRequestId);
+    expect(blocked.protocolVersion).toBe(1);
+    // At least one of the two counters must be nonzero — clearing a
+    // required minLength text field can register as either an error
+    // (pattern/length) or a missing-required (empty), depending on
+    // how the renderer's validator classifies the empty case.
+    expect(blocked.errorCount + blocked.missingRequiredCount).toBeGreaterThan(0);
+
+    // And no submit event should have fired.
+    const submittedFired = await page.evaluate(({ requestId }) => {
+      // @ts-ignore
+      return (window.__received || []).some((m) => m.type === 'renderer.submitted' && m.requestId === requestId);
+    }, { requestId: submitRequestId });
+    expect(submittedFired).toBe(false);
+  });
+
+  test('renderer.dirtyChanged emits only on toggle (false→true and true→false)', async ({ page }) => {
+    await setupHostPage(page);
+    const iframe = page.frameLocator('#r');
+    const loadRequestId = randomUUID();
+    const saveRequestId = randomUUID();
+
+    await postToRenderer(page, { type: 'host.hello', protocolVersion: 1 });
+    await waitForMessage(page, 'renderer.ready');
+
+    const formDefinition = await page.evaluate(async () => {
+      const res = await fetch('/samples/simple-contact.form.json');
+      return res.json();
+    });
+    await postToRenderer(page, {
+      type: 'host.loadForm', protocolVersion: 1,
+      requestId: loadRequestId, definition: formDefinition,
+    });
+    await waitForMessage(page, 'renderer.formLoaded', loadRequestId);
+
+    // Initial load should NOT have emitted a dirtyChanged (state stays
+    // at hasUnsavedChanges=false, embeddedDirtyLast=false).
+    const dirtyAtLoad = await page.evaluate(() => {
+      // @ts-ignore
+      return (window.__received || []).filter((m) => m.type === 'renderer.dirtyChanged').length;
+    });
+    expect(dirtyAtLoad).toBe(0);
+
+    // Edit a field — should toggle dirty to true and emit once.
+    await iframe.getByLabel('Full Name').fill('Different Person');
+    await page.waitForFunction(() => {
+      // @ts-ignore
+      return (window.__received || []).some((m) => m.type === 'renderer.dirtyChanged' && m.isDirty === true);
+    });
+
+    // Save the draft — should toggle dirty back to false and emit once more.
+    await postToRenderer(page, {
+      type: 'host.requestSaveDraft', protocolVersion: 1, requestId: saveRequestId,
+    });
+    await waitForMessage(page, 'renderer.draftSaved', saveRequestId);
+    await page.waitForFunction(() => {
+      // @ts-ignore
+      return (window.__received || []).some((m) => m.type === 'renderer.dirtyChanged' && m.isDirty === false);
+    });
+
+    // Hold for a beat to catch any accidental extra emissions.
+    await page.waitForTimeout(150);
+    const dirtyEvents = await page.evaluate(() => {
+      // @ts-ignore
+      return (window.__received || []).filter((m) => m.type === 'renderer.dirtyChanged').map((m) => m.isDirty);
+    });
+    // The toggle-only contract: exactly one true, exactly one false.
+    expect(dirtyEvents).toEqual([true, false]);
+  });
+});
+
+test.describe('postMessage contract: handshake-time toolbar suppression', () => {
+  // Separate describe block because this fixture intentionally omits
+  // `?embedded=1`. The test asserts that the handshake itself is what
+  // hides the toolbar, not the URL hint.
+  test.beforeEach(async ({ page }) => {
+    await page.route('**/__test-host-no-hint.html', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'text/html',
+        body: `<!doctype html><html><body>
+          <iframe id="r" src="/index.html"
+                  style="width:100%;height:600px;border:none;"></iframe>
+        </body></html>`,
+      });
+    });
+  });
+
+  test('Toolbar is visible before handshake and hidden after handshake', async ({ page }) => {
+    await page.goto('/__test-host-no-hint.html');
+    await page.evaluate(() => {
+      // @ts-ignore
+      window.__received = [];
+      window.addEventListener('message', (event) => {
+        const iframe = /** @type {HTMLIFrameElement | null} */ (document.getElementById('r'));
+        if (iframe && event.source === iframe.contentWindow) {
+          // @ts-ignore
+          window.__received.push(event.data);
+        }
+      });
+    });
+    const iframe = page.frameLocator('#r');
+    await iframe.locator('#app-name-heading').waitFor();
+
+    // Before handshake: toolbar is visible (the standalone path).
+    await expect(iframe.locator('#open-button')).toBeVisible();
+
+    // Now send hello — this should trigger the handshake-time hide.
+    await page.evaluate(({ msg, origin }) => {
+      const ifr = /** @type {HTMLIFrameElement | null} */ (document.getElementById('r'));
+      if (ifr && ifr.contentWindow) {
+        ifr.contentWindow.postMessage(msg, origin);
+      }
+    }, { msg: { type: 'host.hello', protocolVersion: 1 }, origin: 'http://127.0.0.1:8080' });
+
+    await page.waitForFunction(() => {
+      // @ts-ignore
+      return (window.__received || []).some((m) => m.type === 'renderer.ready');
+    });
+
+    await expect(iframe.locator('#open-button')).toBeHidden();
+    await expect(iframe.locator('#save-button')).toBeHidden();
+    await expect(iframe.locator('#footer-save-button')).toBeHidden();
+    await expect(iframe.locator('#footer-submit-button')).toBeHidden();
+  });
 });
