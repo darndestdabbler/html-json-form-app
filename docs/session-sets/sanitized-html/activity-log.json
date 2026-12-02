@@ -1,0 +1,272 @@
+{
+  "sessionSetName": "sanitized-html",
+  "createdDate": "2026-05-19T22:38:19.356351+00:00",
+  "totalSessions": 2,
+  "entries": [
+    {
+      "sessionNumber": 1,
+      "stepNumber": 1,
+      "stepKey": "session-1/proposal-reread",
+      "dateTime": "2026-05-19T22:54:28.901024+00:00",
+      "description": "Re-read rework-proposal.md \u00a75a; confirmed spec aligns with proposal authority",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 2,
+      "stepKey": "session-1/sha-pin",
+      "dateTime": "2026-05-19T22:54:28.901024+00:00",
+      "description": "Pinned DOMPurify 3.4.5 + SHA-256 10d5177ae761d2095c7f5225e46803471a46e52a51b238299722791490911eb4 in scripts/update-dompurify.{ps1,sh}",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 3,
+      "stepKey": "session-1/dompurify-inline-run",
+      "dateTime": "2026-05-19T22:54:28.901024+00:00",
+      "description": "Added BEGIN/END DOMPurify sentinels to renderer/index.html and ran update-dompurify.ps1 -DryRun:$false to inline 26 KB DOMPurify 3.4.5; SHA verified",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 4,
+      "stepKey": "session-1/readme-version-note",
+      "dateTime": "2026-05-19T22:54:28.902002+00:00",
+      "description": "Routed README contributor-section delta and applied; names version, SHA, refresh cadence; states scripts are the authority",
+      "status": "complete",
+      "routedApiCalls": [
+        {
+          "model": "gemini-flash",
+          "taskType": "summarization",
+          "inputTokens": 669,
+          "outputTokens": 267,
+          "costUsd": 0.00026055
+        }
+      ]
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 5,
+      "stepKey": "session-1/sanitize-and-append",
+      "dateTime": "2026-05-19T22:54:28.902002+00:00",
+      "description": "Implemented sanitizeAndAppend(targetEl, htmlString) in renderer/index.html using DOMPurify.sanitize({RETURN_DOM_FRAGMENT: true}) + appendChild; returns DOMPurify removed array",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 6,
+      "stepKey": "session-1/sanitizer-allowed-const",
+      "dateTime": "2026-05-19T22:54:28.902002+00:00",
+      "description": "Defined frozen SANITIZER_ALLOWED constant (23 tags, 6 attrs) per \u00a75a baseline; ALLOWED_TAGS/ALLOWED_ATTR consumed by sanitizeAndAppend",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 7,
+      "stepKey": "session-1/dev-log",
+      "dateTime": "2026-05-19T22:54:28.903002+00:00",
+      "description": "Dev-time removal log opt-in via ?dev=1 URL param; setDevLogEnabled() test toggle; off by default; emits console.warn with summarized removals only when enabled",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 8,
+      "stepKey": "session-1/unit-tests",
+      "dateTime": "2026-05-19T22:54:28.903002+00:00",
+      "description": "Routed test-generation draft (gemini-pro), reviewed and integrated into tests/sanitized-html.spec.js after fixing DOMPurify-removed serialization and locator issues",
+      "status": "complete",
+      "routedApiCalls": [
+        {
+          "model": "gemini-pro",
+          "taskType": "test-generation",
+          "inputTokens": 1300,
+          "outputTokens": 1854,
+          "costUsd": 0.020165000000000002
+        }
+      ]
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 9,
+      "stepKey": "session-1/playwright-structural",
+      "dateTime": "2026-05-19T22:54:28.903002+00:00",
+      "description": "Added two structural-assertion tests covering realistic questionHtml rendering and malicious payload neutralization; window.__sanitizedHtml hook used as harness",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 10,
+      "stepKey": "session-1/playwright",
+      "dateTime": "2026-05-19T22:54:28.904003+00:00",
+      "description": "Full Playwright suite green: 106 tests passed including 12 new sanitized-html tests",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 11,
+      "stepKey": "session-1/verification",
+      "dateTime": "2026-05-19T22:54:28.904003+00:00",
+      "description": "Cross-provider session-verification routed to opus; VERIFIED on round 1; no issues found; review saved to session-reviews/session-001.md",
+      "status": "complete",
+      "routedApiCalls": [
+        {
+          "model": "opus",
+          "taskType": "session-verification",
+          "inputTokens": 23892,
+          "outputTokens": 2925,
+          "costUsd": 0.577755
+        }
+      ]
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 1,
+      "stepKey": "session-2/proposal-reread",
+      "dateTime": "2026-05-20T00:07:02.107643+00:00",
+      "description": "Re-read rework-proposal.md \u00a75a; confirmed session 2 scope (questionHtml on baseField, html-block field type, schema doc with verbatim security sentence, mandatory manual-review checkpoint) matches the canonical text.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 2,
+      "stepKey": "session-2/schema-question-html",
+      "dateTime": "2026-05-20T00:07:02.108652+00:00",
+      "description": "Added optional questionHtml (string, minLength 1) to baseField in schemas/form-schema.json so it flows to every typed field variant.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 3,
+      "stepKey": "session-2/schema-html-block",
+      "dateTime": "2026-05-20T00:07:02.108652+00:00",
+      "description": "Added htmlBlockField $def (requires fieldId, fieldLabel, fieldType, questionHtml; additionalProperties false; const html-block) and wired it into the field oneOf.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 4,
+      "stepKey": "session-2/render-question-html",
+      "dateTime": "2026-05-20T00:07:02.109650+00:00",
+      "description": "Implemented questionHtml rendering path in renderer/index.html: suppresses bundle.label and helpText, prepends a div.field-label.field-question-html host populated via sanitizeAndAppend, sets aria-label=fieldLabel on focusElement, and clears the inline text span on the single-checkbox wrapper to prevent double-labeling.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 5,
+      "stepKey": "session-2/render-html-block",
+      "dateTime": "2026-05-20T00:07:02.109650+00:00",
+      "description": "Implemented html-block branch in renderField: returns a div.html-block host populated via sanitizeAndAppend, no input wired. isDisplayOnlyField helper unifies the skip lists for normalizeFieldValue, normalizeRepeatingRow, createRepeatingRowData, validateField, collectPrefillIssueGroups, getFirstInteractiveFieldId, and isRepeatingRowFilled. CSS host styles added for both .field-question-html and .html-block including table/code treatment.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 6,
+      "stepKey": "session-2/schema-readme",
+      "dateTime": "2026-05-20T00:07:02.109650+00:00",
+      "description": "Updated schemas/README.md with the AI-authored question presentation section: verbatim security model sentence ('The renderer trusts the schema author, not the schema-provided HTML.'), questionHtml docs, html-block docs, allowlist baseline, and new sample-fixture pointers. html-block row added to the field-type quick reference.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 7,
+      "stepKey": "session-2/samples",
+      "dateTime": "2026-05-20T00:07:02.110649+00:00",
+      "description": "Added renderer/samples/ai-question-html.form.json (benign: html-block + questionHtml on dropdown/currency/textarea, no questionHtml on a fallback field to exercise plain helpText) and renderer/samples/xss-regression.form.json (malicious: script tag, onerror, onclick, javascript: URI, noscript mutation-XSS payload, style attribute). Both validated against the schema via jsonschema Draft202012Validator.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 8,
+      "stepKey": "session-2/playwright-structural",
+      "dateTime": "2026-05-20T00:07:02.111647+00:00",
+      "description": "Extended tests/sanitized-html.spec.js with three sample-driven tests: benign fixture renders questionHtml hosts and html-block correctly, malicious fixture is neutralized in DOM with surrounding text intact, html-block is absent from validation summary and pre-fill issues panel. Fixed an initial strict-mode locator failure by switching to per-attribute querySelectorAll for onclick attribute count.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 9,
+      "stepKey": "session-2/playwright",
+      "dateTime": "2026-05-20T00:07:02.111647+00:00",
+      "description": "Full Playwright suite green: 109 tests passed across all specs (chromium).",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 10,
+      "stepKey": "session-2/json-prevalidate",
+      "dateTime": "2026-05-20T00:07:02.112643+00:00",
+      "description": "Pre-validated all JSON artifacts via json.load before constructing the verification prompt (both new fixtures, schemas/form-schema.json, activity-log.json, session-state.json) per the Verifier Truncation convention.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 11,
+      "stepKey": "session-2/verification",
+      "dateTime": "2026-05-20T00:07:02.112643+00:00",
+      "description": "Cross-provider session-verification routed to opus; VERIFIED on round 1; no issues found. Review saved to session-reviews/session-002.md.",
+      "status": "complete",
+      "routedApiCalls": [
+        {
+          "model": "opus",
+          "taskType": "session-verification",
+          "inputTokens": 13089,
+          "outputTokens": 8464,
+          "costUsd": 0.831135
+        }
+      ]
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 12,
+      "stepKey": "session-2/manual-review",
+      "dateTime": "2026-05-20T00:28:33.077903+00:00",
+      "description": "Manual-review checkpoint: served the renderer to headless Chromium with ?dev=1 and loaded both fixtures. Captured scripts/manual-review-output/{benign-sample,malicious-sample}.png plus report.json. Benign: dropdown aria-label resolves to plain \"Preferred contact channel\"; html-block intake-instructions renders the AI HTML (bold income source, 3-row code table); pre-fill issues panel lists only the two typed required fields. Malicious: zero script tags, zero img[onerror], zero p[style], anchor href stripped, mutation-XSS noscript payload absent, window.__xssRegressionPwned stays false, surrounding paragraphs survive; ?dev=1 console emits two [sanitized-html] warnings and sanitizerRemovalLog has 2 entries. Human go/no-go: GO recorded (manual review approved by darndestdabbler 2026-05-19).",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 13,
+      "stepKey": "session-2/change-log",
+      "dateTime": "2026-05-20T00:29:21.611427+00:00",
+      "description": "Generated change-log.md via route(task_type='summarization', max_tier=1) per the Workflow Expectations convention. Set marked complete in the log.",
+      "status": "complete",
+      "routedApiCalls": [
+        {
+          "model": "gemini-flash",
+          "taskType": "summarization",
+          "inputTokens": 11114,
+          "outputTokens": 887,
+          "costUsd": 0.0021993
+        }
+      ]
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 14,
+      "stepKey": "session-2/reorganization-review",
+      "dateTime": "2026-05-20T00:31:47.023324+00:00",
+      "description": "Step 9 reorganization review (post-notify). Scanned project-guidance.md and lessons-learned.md. Conclusion: no reorganization changes recommended. Outstanding single-context lessons (verifier-disagreement parse/canonicalize, Chromium :focus-visible, Anthropic effort xhigh) were not exercised this session and have not accrued a second context. The sanitizeAndAppend pattern is one-context only (this set) and is the spec-anticipated gate (Step 14 explicitly notes promotion waits for set 7). The Manual Review Principle covered this surface as the third of its four named consumers; wording remains accurate. No follow-up commit needed.",
+      "status": "complete",
+      "routedApiCalls": []
+    }
+  ]
+}

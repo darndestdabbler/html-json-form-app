@@ -1,0 +1,26 @@
+{
+  "benign": {
+    "screenshot": "benign-sample.png",
+    "dropdownAriaLabel": "Preferred contact channel",
+    "prefillIssueLabels": [
+      "Preferred contact channel",
+      "Weekly income"
+    ],
+    "devLogWarnings": 0
+  },
+  "malicious": {
+    "screenshot": "malicious-sample.png",
+    "pwnedGlobalSet": false,
+    "scriptTagsInDom": 0,
+    "imgOnerrorAttrCount": 0,
+    "paragraphStyleAttrCount": 0,
+    "anchorHrefAfterSanitize": null,
+    "devLogFlagEnabled": true,
+    "sanitizerRemovalLogEntries": 2,
+    "devLogConsoleWarnings": 2,
+    "devLogSample": [
+      "[sanitized-html] removed: [Object, Object, Object, Object, Object, Object]",
+      "[sanitized-html] removed: [Object, Object, Object, Object]"
+    ]
+  }
+}

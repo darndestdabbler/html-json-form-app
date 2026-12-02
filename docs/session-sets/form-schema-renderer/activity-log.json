@@ -1,0 +1,450 @@
+{
+  "sessionSetName": "form-schema-renderer",
+  "createdDate": "2026-04-17T09:21:05.961139+00:00",
+  "totalSessions": 4,
+  "entries": [
+    {
+      "sessionNumber": 1,
+      "stepNumber": 1,
+      "stepKey": "session-1/schema",
+      "dateTime": "2026-04-17T09:30:54.531206+00:00",
+      "description": "Created the draft 2020-12 schema in schemas/form-schema.json covering form metadata, field types, section types, validation rules, options, and conditional visibility.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 2,
+      "stepKey": "session-1/simple-sample",
+      "dateTime": "2026-04-17T09:30:54.532192+00:00",
+      "description": "Added renderer/samples/simple-contact.form.json with a standard contact form covering text, email, phone, and textarea fields.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 3,
+      "stepKey": "session-1/expense-sample",
+      "dateTime": "2026-04-17T09:30:54.532192+00:00",
+      "description": "Added renderer/samples/expense-report.form.json demonstrating standard sections, a repeating section, conditional visibility, and a cross-field validation rule.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 4,
+      "stepKey": "session-1/onboarding-sample",
+      "dateTime": "2026-04-17T09:30:54.532192+00:00",
+      "description": "Added renderer/samples/employee-onboarding.form.json demonstrating a tabbed section with radio, checkbox-group, dropdown, checkbox, and date fields.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 5,
+      "stepKey": "session-1/validation",
+      "dateTime": "2026-04-17T09:30:54.533190+00:00",
+      "description": "Validated all three sample forms against schemas/form-schema.json using jsonschema Draft 2020-12 in the project virtual environment.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 6,
+      "stepKey": "session-1/readme",
+      "dateTime": "2026-04-17T09:30:54.533190+00:00",
+      "description": "Created schemas/README.md with schema structure notes, section types, and a field-type quick reference table.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 7,
+      "stepKey": "session-1/build-check",
+      "dateTime": "2026-04-17T09:30:54.533190+00:00",
+      "description": "Ran dotnet build src/AccessFormJson.Contracts/ successfully after adding the schema and sample form assets.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 8,
+      "stepKey": "session-1/session-verification",
+      "dateTime": "2026-04-17T09:32:15.340924+00:00",
+      "description": "Completed external session verification with verdict ISSUES_FOUND.",
+      "status": "issues-found",
+      "routedApiCalls": [
+        {
+          "model": "gemini-pro",
+          "taskType": "session-verification",
+          "inputTokens": 10405,
+          "outputTokens": 1201,
+          "costUsd": 0.025016249999999997
+        }
+      ]
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 9,
+      "stepKey": "session-1/session-verification-retry",
+      "dateTime": "2026-04-17T09:33:32.407147+00:00",
+      "description": "Completed verification retry with verdict VERIFIED.",
+      "status": "complete",
+      "routedApiCalls": [
+        {
+          "model": "opus",
+          "taskType": "session-verification",
+          "inputTokens": 11307,
+          "outputTokens": 474,
+          "costUsd": 0.20515499999999998
+        }
+      ]
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 1,
+      "stepKey": "session-2/html-skeleton",
+      "dateTime": "2026-04-17T10:12:18.315861+00:00",
+      "description": "Replaced the placeholder renderer with a single-file HTML application shell, inline styling, responsive layout regions, and empty-state messaging.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 2,
+      "stepKey": "session-2/file-io",
+      "dateTime": "2026-04-17T10:12:18.317379+00:00",
+      "description": "Implemented browser-based open and save flows using the File System Access API when available, with file-input and download fallbacks for unsupported browsers.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 3,
+      "stepKey": "session-2/standard-sections",
+      "dateTime": "2026-04-17T10:12:18.317379+00:00",
+      "description": "Added standard-section rendering as structured section cards with headings and a reusable field rendering pipeline.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 4,
+      "stepKey": "session-2/core-fields",
+      "dateTime": "2026-04-17T10:12:18.318390+00:00",
+      "description": "Implemented the current renderer field set for text, textarea, number, date, checkbox, dropdown, label, plus email and phone so the simple contact sample renders end to end.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 5,
+      "stepKey": "session-2/data-binding",
+      "dateTime": "2026-04-17T10:12:18.318390+00:00",
+      "description": "Wired two-way data binding so field edits and submitted-by updates mutate the in-memory form JSON and are serialized on save.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 6,
+      "stepKey": "session-2/status",
+      "dateTime": "2026-04-17T10:12:18.319542+00:00",
+      "description": "Implemented status transitions from blank to in-progress on first edit and to submitted on Save & Mark Submitted, with submittedDate updates on save.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 7,
+      "stepKey": "session-2/navigation-pane",
+      "dateTime": "2026-04-17T10:12:18.320667+00:00",
+      "description": "Added optional left navigation and mobile jump controls that flatten navigation groups, scroll to targets, and focus target fields.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 8,
+      "stepKey": "session-2/roundtrip-test",
+      "dateTime": "2026-04-17T10:12:18.320667+00:00",
+      "description": "Verified in headless Edge that simple-contact.form.json loads, edits switch status to in-progress, saving emits updated JSON, and a navigation smoke test focuses the targeted field.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 9,
+      "stepKey": "session-2/build-check",
+      "dateTime": "2026-04-17T10:12:18.320667+00:00",
+      "description": "Ran dotnet build for AccessFormJson.Contracts and AccessFormJson.Extractor successfully after rerunning the extractor build sequentially to avoid a transient parallel file lock.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 10,
+      "stepKey": "session-2/session-verification",
+      "dateTime": "2026-04-17T10:13:37.887509+00:00",
+      "description": "Completed external session verification with verdict ISSUES_FOUND.",
+      "status": "issues-found",
+      "routedApiCalls": [
+        {
+          "model": "gemini-pro",
+          "taskType": "session-verification",
+          "inputTokens": 13374,
+          "outputTokens": 959,
+          "costUsd": 0.026307499999999998
+        }
+      ]
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 11,
+      "stepKey": "session-2/verification-fixes",
+      "dateTime": "2026-04-17T10:15:35.660255+00:00",
+      "description": "Addressed the navigation-related verifier findings, saved an issue log, and deferred the submittedDate note because the existing schema/session spec explicitly says Save populates submittedDate.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 12,
+      "stepKey": "session-2/session-verification-retry",
+      "dateTime": "2026-04-17T10:16:30.798212+00:00",
+      "description": "Completed verification retry with verdict ISSUES_FOUND.",
+      "status": "issues-found",
+      "routedApiCalls": [
+        {
+          "model": "gemini-pro",
+          "taskType": "session-verification",
+          "inputTokens": 14244,
+          "outputTokens": 236,
+          "costUsd": 0.020165000000000002
+        }
+      ]
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 13,
+      "stepKey": "session-2/verification-fixes-2",
+      "dateTime": "2026-04-17T10:17:25.541692+00:00",
+      "description": "Applied the final accessibility cleanup from verification by removing a redundant aria-label and reran the browser regression checks.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 14,
+      "stepKey": "session-2/session-verification-retry-2",
+      "dateTime": "2026-04-17T10:18:57.386791+00:00",
+      "description": "Completed second verification retry with verdict ISSUES_FOUND.",
+      "status": "issues-found",
+      "routedApiCalls": [
+        {
+          "model": "opus",
+          "taskType": "session-verification",
+          "inputTokens": 14974,
+          "outputTokens": 1477,
+          "costUsd": 0.335385
+        }
+      ]
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 15,
+      "stepKey": "session-2/session-verification-finalized",
+      "dateTime": "2026-04-17T10:19:26.524840+00:00",
+      "description": "Reviewed the saved Round 3 verifier output, which reports PASS with no blocking defects. The activity parser had marked it issues-found because the verifier used PASS wording instead of the exact VERIFIED token.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 1,
+      "stepKey": "session-3/remaining-fields",
+      "dateTime": "2026-04-17T11:02:03.319413+00:00",
+      "description": "Implemented the remaining renderer field types in renderer/index.html: radio groups, checkbox groups, email, phone, time, datetime-local, and currency inputs with display symbols and shared data binding.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 2,
+      "stepKey": "session-3/repeating-sections",
+      "dateTime": "2026-04-17T11:02:03.320418+00:00",
+      "description": "Implemented repeating-section rendering with row cards, add/remove controls, min/max enforcement, confirmation on removing filled rows, and JSON row-array persistence.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 3,
+      "stepKey": "session-3/tabbed-sections",
+      "dateTime": "2026-04-17T11:02:03.321419+00:00",
+      "description": "Implemented tabbed-section rendering with active-tab state persistence, tab switching without value loss, and full save support for fields across every tab.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 4,
+      "stepKey": "session-3/navigation-targeting",
+      "dateTime": "2026-04-17T11:02:03.322417+00:00",
+      "description": "Extended navigation targeting so section jumps can activate tab targets and focus repeating rows, and fixed the missing navigation contract by adding navigation support to the schema, schema README, and the expense/onboarding sample forms.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 5,
+      "stepKey": "session-3/expense-test",
+      "dateTime": "2026-04-17T11:02:03.323420+00:00",
+      "description": "Validated all sample forms against the schema and verified in headless Chromium that expense-report renders repeating rows, add/remove works, navigation focuses the first row field, and saving preserves repeating-row values.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 6,
+      "stepKey": "session-3/onboarding-test",
+      "dateTime": "2026-04-17T11:02:03.323420+00:00",
+      "description": "Verified in headless Chromium that employee-onboarding tabs switch correctly, navigation activates the requested tab and field, advanced selections persist on save, and renderer-uat assets needed no drift updates this session.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 7,
+      "stepKey": "session-3/build-check",
+      "dateTime": "2026-04-17T11:02:03.324419+00:00",
+      "description": "Ran dotnet build for AccessFormJson.Contracts and AccessFormJson.Extractor successfully after the renderer, schema, and sample-form updates.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 8,
+      "stepKey": "session-3/session-verification",
+      "dateTime": "2026-04-17T11:03:48.788727+00:00",
+      "description": "Completed external session verification with verdict VERIFIED. The verifier reported no blocking defects and noted only low/informational observations outside this session's required scope.",
+      "status": "complete",
+      "routedApiCalls": [
+        {
+          "model": "opus",
+          "taskType": "session-verification",
+          "inputTokens": 32905,
+          "outputTokens": 1781,
+          "costUsd": 0.6271499999999999
+        }
+      ]
+    },
+    {
+      "sessionNumber": 4,
+      "stepNumber": 1,
+      "stepKey": "session-4/inline-validation",
+      "dateTime": "2026-04-19T07:35:09.146412+00:00",
+      "description": "Implemented inline validation in renderer/index.html covering required, minLength/maxLength, pattern (with patternMessage), min/max for number/currency/date/datetime/time, and inputMask formatting for text and phone fields. Errors render as .field-error paragraphs below each field, gated on blur or a submit attempt.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 4,
+      "stepNumber": 2,
+      "stepKey": "session-4/cross-field",
+      "dateTime": "2026-04-19T07:35:09.147420+00:00",
+      "description": "Implemented customRule parsing and evaluation supporting the 'field:<id> <op> field:<id>' and 'field:<id> <op> <literal>' shapes with <,<=,>,>=,==,!= operators. Rules short-circuit when either side is empty so the user can finish filling the form.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 4,
+      "stepNumber": 3,
+      "stepKey": "session-4/conditional-visibility",
+      "dateTime": "2026-04-19T07:35:09.147420+00:00",
+      "description": "Implemented visibleWhen evaluation with equals/notEquals/in/notEmpty/empty operators. Hidden fields get .is-conditionally-hidden, are excluded from validation, and their required status is ignored.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 4,
+      "stepNumber": 4,
+      "stepKey": "session-4/validation-summary",
+      "dateTime": "2026-04-19T07:35:09.148412+00:00",
+      "description": "Added #validation-summary bar with aria-live polite. Tracks required-remaining count and rule-failure count separately so progress reads naturally. Save & Mark Submitted buttons stay disabled while either count is nonzero.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 4,
+      "stepNumber": 5,
+      "stepKey": "session-4/submit-flow",
+      "dateTime": "2026-04-19T07:35:09.149413+00:00",
+      "description": "Save & Mark Submitted now runs a full revalidation, sets state.hasAttemptedSubmit so all pending errors surface immediately, scrolls to the first problem (activating its tab when needed), and refuses to flip status when the form is not clean. Plain Save still saves in-progress work without validation.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 4,
+      "stepNumber": 6,
+      "stepKey": "session-4/accessibility",
+      "dateTime": "2026-04-19T07:35:09.150412+00:00",
+      "description": "Added aria-required on required inputs, aria-invalid on failed fields, aria-describedby wiring between inputs and their error paragraphs, and a print CSS block that hides chrome and un-hides all tab panels. Tightened narrow-screen paddings; natural Tab order and Add-Row button remain keyboard accessible.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 4,
+      "stepNumber": 7,
+      "stepKey": "session-4/readme",
+      "dateTime": "2026-04-19T07:35:09.151422+00:00",
+      "description": "Replaced the placeholder renderer/README.md with usage instructions covering browser requirements, open/save flow, supported field types and validation, input-mask and customRule syntax, accessibility notes, and a pointer to the UAT checklist.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 4,
+      "stepNumber": 8,
+      "stepKey": "session-4/uat-drift",
+      "dateTime": "2026-04-19T07:35:09.151422+00:00",
+      "description": "Updated docs/session-sets/renderer-uat/renderer-uat-checklist.json to cover session 4 behaviors: validation summary bar, cross-field rules, input mask formatting, and print layout. Bumped DocumentDate.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 4,
+      "stepNumber": 9,
+      "stepKey": "session-4/final-test",
+      "dateTime": "2026-04-19T07:35:09.152412+00:00",
+      "description": "Validated all three sample forms against schemas/form-schema.json and ran a headless Chromium Playwright script that exercised inline errors, phone input mask round-trip, conditional visibility toggling, customRule errors, currency min validation, tab switching, and submit-gating. All three forms passed.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 4,
+      "stepNumber": 10,
+      "stepKey": "session-4/build-check",
+      "dateTime": "2026-04-19T07:35:09.153412+00:00",
+      "description": "Ran dotnet build for AccessFormJson.Contracts and AccessFormJson.Extractor. Both succeed with 0 warnings and 0 errors after the renderer and checklist updates.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 4,
+      "stepNumber": 11,
+      "stepKey": "session-4/session-verification",
+      "dateTime": "2026-04-19T07:37:17.896554+00:00",
+      "description": "Completed external session verification. Verifier's Overall Assessment: 'Verification successful. Session 4 implementation is complete and correct against the spec.' One minor advisory was flagged about IsOtherItem entries in the renderer-uat checklist; that structure predates session 4 and matches the external UAT Checklist Editor contract, so it was recorded in issue-logs/session-004.json as deferred-out-of-scope.",
+      "status": "complete",
+      "routedApiCalls": [
+        {
+          "model": "gemini-pro",
+          "taskType": "session-verification",
+          "inputTokens": null,
+          "outputTokens": null,
+          "costUsd": 0.049022
+        }
+      ]
+    }
+  ]
+}

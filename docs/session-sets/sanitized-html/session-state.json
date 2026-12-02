@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 2,
+  "sessionSetName": "sanitized-html",
+  "currentSession": 2,
+  "totalSessions": 2,
+  "completedSessions": [1, 2],
+  "status": "complete",
+  "lifecycleState": "complete",
+  "startedAt": "2026-05-19T22:50:00Z",
+  "completedAt": "2026-05-19T23:45:00Z",
+  "verificationVerdict": "VERIFIED",
+  "orchestrator": "Claude (Opus 4.7)"
+}

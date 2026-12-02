@@ -1,0 +1,397 @@
+{
+  "sessionSetName": "batch-validation",
+  "createdDate": "2026-05-19T00:37:11.313854+00:00",
+  "totalSessions": 3,
+  "entries": [
+    {
+      "sessionNumber": 1,
+      "stepNumber": 1,
+      "stepKey": "session-1/proposal-reread",
+      "dateTime": "2026-05-19T00:37:11.313854+00:00",
+      "description": "Re-read docs/planning/rework-proposal.md \u00a75b and confirmed scope alignment with spec.md (panel + 3 new operators in session 1; requiresHumanReview deferred to session 2).",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 2,
+      "stepKey": "session-1/load-trigger",
+      "dateTime": "2026-05-19T00:37:11.313854+00:00",
+      "description": "Confirmed renderer/index.html already calls revalidateAllFields() from renderForm() (line ~1363) which is invoked by loadFormData() on every form load (open, drag-drop, ?sample=). Added updatePrefillIssuesPanel() into the updateValidationSummary() cascade so the new panel renders on the same trigger as the existing summary. Existing on-interaction call sites (refreshValidationUi via blur, input, conditional changes) remain intact.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 3,
+      "stepKey": "session-1/issues-panel",
+      "dateTime": "2026-05-19T00:37:11.313854+00:00",
+      "description": "Implemented the Pre-fill issues panel: new #prefill-issues section before #form-sections, CSS using existing tokens for error treatment (--border, --radius-lg, --muted, --text, --panel) and red error palette consistent with .field-error/.is-invalid; groups errors by section; each issue is a <button type=\"button\"> with :focus-visible outline; click focuses the offending field via focusElementAfterScroll() and activates the containing tab if any. The panel is hidden in print via the existing @media print rule.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 4,
+      "stepKey": "session-1/new-operators-renderer",
+      "dateTime": "2026-05-19T00:37:11.313854+00:00",
+      "description": "Added pure operator helpers (evaluateNotIn, evaluateOneOfFields, evaluateCrossFieldEquals, valuesAreEqualForValidation) and wired them into validateField() between the type-specific range checks and the existing customRule checks. Operators exposed on window.__validationOperators for unit testing. Comparison uses String() coercion to match existing customRule equality semantics.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 5,
+      "stepKey": "session-1/new-operators-schema",
+      "dateTime": "2026-05-19T00:37:11.313854+00:00",
+      "description": "Extended schemas/form-schema.json $defs.validation with the three new operators and their *Message overrides; documented them in schemas/README.md under a new \"Prefilled-form validation operators\" subsection with example JSON snippets and the empty-side / coercion semantics.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 1,
+      "stepKey": "session-1/proposal-reread",
+      "dateTime": "2026-05-19T00:37:58.292597+00:00",
+      "description": "Re-read docs/planning/rework-proposal.md \u00a75b and confirmed scope alignment with spec.md (panel + 3 new operators in session 1; requiresHumanReview deferred to session 2).",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 2,
+      "stepKey": "session-1/load-trigger",
+      "dateTime": "2026-05-19T00:37:58.293873+00:00",
+      "description": "Confirmed renderer/index.html already calls revalidateAllFields() from renderForm() which is invoked by loadFormData() on every form load (open, drag-drop, ?sample=). Added updatePrefillIssuesPanel() into the updateValidationSummary() cascade so the new panel renders on the same trigger as the existing summary. Existing on-interaction call sites (refreshValidationUi via blur, input, conditional changes) remain intact.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 3,
+      "stepKey": "session-1/issues-panel",
+      "dateTime": "2026-05-19T00:37:58.293873+00:00",
+      "description": "Implemented the Pre-fill issues panel: new #prefill-issues section before #form-sections, CSS using existing tokens for error treatment consistent with .field-error/.is-invalid; groups errors by section; each issue is a keyboard-operable button with :focus-visible outline; click focuses the offending field via focusElementAfterScroll() and activates the containing tab if any. The panel is hidden in print via the existing @media print rule.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 4,
+      "stepKey": "session-1/new-operators-renderer",
+      "dateTime": "2026-05-19T00:37:58.293873+00:00",
+      "description": "Added pure operator helpers (evaluateNotIn, evaluateOneOfFields, evaluateCrossFieldEquals, valuesAreEqualForValidation) and wired them into validateField() between the type-specific range checks and the existing customRule checks. Operators exposed on window.__validationOperators for unit testing. Comparison uses String() coercion to match existing customRule equality semantics.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 5,
+      "stepKey": "session-1/new-operators-schema",
+      "dateTime": "2026-05-19T00:37:58.294873+00:00",
+      "description": "Extended schemas/form-schema.json $defs.validation with the three new operators and their *Message overrides; documented them in schemas/README.md under a new \"Prefilled-form validation operators\" subsection with example JSON snippets and the empty-side / coercion semantics. Also created renderer/samples/broken-prefill.form.json fixture exercising required-empty, notIn, pattern, crossFieldEquals, and oneOfFields together.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 6,
+      "stepKey": "session-1/operator-unit-tests",
+      "dateTime": "2026-05-19T00:38:23.724121+00:00",
+      "description": "Routed test skeleton drafting via route(task_type=\"test-generation\"). Skeleton drafted by model; orchestrator now reviewing and integrating into tests/batch-validation.spec.js.",
+      "status": "in-progress",
+      "routedApiCalls": [
+        {
+          "model": "gemini-pro",
+          "taskType": "test-generation",
+          "inputTokens": 1339,
+          "outputTokens": 1688,
+          "costUsd": 0.01855375
+        }
+      ]
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 6,
+      "stepKey": "session-1/operator-unit-tests",
+      "dateTime": "2026-05-19T00:44:23.892805+00:00",
+      "description": "Authored tests/batch-validation.spec.js integrating the test skeleton drafted by gemini-pro via route(task_type=\"test-generation\"). Three pure-data unit tests (evaluateNotIn / evaluateOneOfFields / evaluateCrossFieldEquals) call into window.__validationOperators via page.evaluate. Three integration tests exercise the broken-prefill sample. Skeleton was adapted to the repo conventions (CommonJS require, page.goto(/index.html), #open-button file-chooser fallback, consoleErrorsByPage afterEach guard, named TEST_IDS/TEST_DATA). Fixed strict-mode locator collision on \"Full Name\" by switching to data-entry-key selector for the click-to-focus assertion.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 7,
+      "stepKey": "session-1/playwright",
+      "dateTime": "2026-05-19T00:44:23.892805+00:00",
+      "description": "npx playwright test: 15/15 passed across 5 spec files (4 pre-existing + new batch-validation.spec.js). No regressions in smoke, navigation, simple-contact, or open-and-save suites. New 6-test suite covers operator semantics and panel surface end-to-end.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 8,
+      "stepKey": "session-1/verification",
+      "dateTime": "2026-05-19T00:44:54.258763+00:00",
+      "description": "Cross-provider session verification via route(task_type=\"session-verification\", complexity_hint=70). Generator (orchestrator) was Claude Opus 4.7; verifier was gemini-pro. Raw review saved to session-reviews/session-001.md.",
+      "status": "complete",
+      "routedApiCalls": [
+        {
+          "model": "gemini-pro",
+          "taskType": "session-verification",
+          "inputTokens": 15941,
+          "outputTokens": 927,
+          "costUsd": 0.02919625
+        }
+      ]
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 9,
+      "stepKey": "session-1/commit-push-notify",
+      "dateTime": "2026-05-19T00:46:27.151738+00:00",
+      "description": "Committed and pushed Session 1 (commit 4cb1b8a) to master. Next: send Pushover session-complete notification.",
+      "status": "in-progress",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 9,
+      "stepKey": "session-1/commit-push-notify",
+      "dateTime": "2026-05-19T00:46:27.398813+00:00",
+      "description": "Committed and pushed Session 1 (commit 4cb1b8a). Pushover session-complete notification delivered.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 1,
+      "stepKey": "session-2/proposal-reread",
+      "dateTime": "2026-05-19T04:51:03.419734+00:00",
+      "description": "Re-read docs/planning/rework-proposal.md \u00a75b. Confirmed lifecycle: requiresHumanReview preserved on plain Save (drafts) and purged on Save & Mark Submitted; the global 'N fields still need review' badge is the block reason. Aligned with spec.md session 2 scope.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 2,
+      "stepKey": "session-2/schema-flag",
+      "dateTime": "2026-05-19T04:51:03.435399+00:00",
+      "description": "Extended schemas/form-schema.json baseField with `requiresHumanReview` boolean. Updated schemas/README.md with a new 'AI-suggested values' section explaining lifecycle, the topbar review badge as block reason, the per-field/global accept controls, and the draft-preserves/submit-purges semantics.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 3,
+      "stepKey": "session-2/flagged-treatment",
+      "dateTime": "2026-05-19T04:51:03.435399+00:00",
+      "description": "Implemented flagged-field treatment in renderer/index.html: new topbar review badge (#review-badge) with live count and 'Confirm all reviewed' button gated by window.confirm; per-field .field-review row with text + Accept button, injected via applyReviewFlagPresentation() called from renderField after registerField; CSS uses existing tokens (--warning, --border, etc.); the AI-suggested border treatment is consistent with the existing is-invalid pattern.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 4,
+      "stepKey": "session-2/purge-transform",
+      "dateTime": "2026-05-19T04:51:03.435399+00:00",
+      "description": "Implemented purgeRequiresHumanReviewFlags(formData) as a pure deep-clone transform that strips the requiresHumanReview key from every field (standard, repeating, and tabbed sections); exposed on window.__batchValidation for strict unit testing. Paired with stripRequiresHumanReviewInPlace() that mutates state.formData after a successful submit write so registry-entry field references stay valid.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 5,
+      "stepKey": "session-2/submit-block",
+      "dateTime": "2026-05-19T04:51:03.435399+00:00",
+      "description": "Wired the submit-block: countAiSuggestedFields() drives updateReviewBadge() and gates footerSubmitButton.disabled inside updateValidationSummary(). saveForm(markSubmitted=true) early-returns when flags remain; serializes purgeRequiresHumanReviewFlags(state.formData) for the outbound payload on submit; after the write succeeds, calls stripRequiresHumanReviewInPlace(state.formData) so re-saves stay clean. Plain saveForm(false) writes state.formData unchanged so drafts preserve the flags. Edit-clears-flag handled via event delegation on #form-sections; per-field Accept and topbar Confirm-all-reviewed handled by named functions.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 6,
+      "stepKey": "session-2/tests",
+      "dateTime": "2026-05-19T04:51:36.017090+00:00",
+      "description": "Routed test-skeleton drafting via route(task_type=\"test-generation\"). Skeleton drafted by model; orchestrator now reviewing and integrating.",
+      "status": "in-progress",
+      "routedApiCalls": [
+        {
+          "model": "gemini-pro",
+          "taskType": "test-generation",
+          "inputTokens": 1022,
+          "outputTokens": 2971,
+          "costUsd": 0.0309875
+        }
+      ]
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 6,
+      "stepKey": "session-2/tests",
+      "dateTime": "2026-05-19T04:56:30.862612+00:00",
+      "description": "Integrated tests/batch-validation.spec.js with two new describes: 'requiresHumanReview lifecycle' (7 Playwright tests covering load-time surface, per-field accept, edit-clears-flag, confirm-all-reviewed, submit-blocked-while-flagged, draft-save-preserves-flags, submit-save-purges-flags) and 'purgeRequiresHumanReviewFlags pure function' (2 unit tests via page.evaluate, covering pure transformation across all section types and idempotent deep-clone on a clean form). Adapted the Gemini Pro skeleton's structure (describes, test titles, before/afterEach) to repo conventions (CommonJS, console-error guard, .field[data-field-id] selectors, fs-write inline fixture via testInfo.outputPath). Initial run flagged two false-positive substring checks on 'requiresHumanReview' (the fixture description literally contains the word); tightened both to the JSON-key form ('\"requiresHumanReview\"').",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 7,
+      "stepKey": "session-2/playwright",
+      "dateTime": "2026-05-19T04:56:30.862612+00:00",
+      "description": "npx playwright test: 24/24 passed across 5 spec files (4 pre-existing + extended batch-validation.spec.js). No regressions; the new requiresHumanReview lifecycle suite contributes 7 lifecycle tests and 2 pure-function unit tests on top of the 6 operator/panel tests authored in session 1.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 8,
+      "stepKey": "session-2/verification",
+      "dateTime": "2026-05-19T04:59:35.849270+00:00",
+      "description": "Cross-provider session verification via route(task_type='session-verification', complexity_hint=70). Generator (orchestrator) was Claude Opus 4.7; verifier was gemini-pro. Raw review saved to session-reviews/session-002.md.",
+      "status": "complete",
+      "routedApiCalls": [
+        {
+          "model": "gemini-pro",
+          "taskType": "session-verification",
+          "inputTokens": 13472,
+          "outputTokens": 1100,
+          "costUsd": 0.027840000000000004
+        }
+      ]
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 9,
+      "stepKey": "session-2/commit-push-notify",
+      "dateTime": "2026-05-19T05:00:50.196459+00:00",
+      "description": "Committed (a34cce5) and pushed Session 2 to master. Next: send Pushover session-complete notification.",
+      "status": "in-progress",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 9,
+      "stepKey": "session-2/commit-push-notify",
+      "dateTime": "2026-05-19T05:00:50.423847+00:00",
+      "description": "Committed and pushed Session 2 (commit a34cce5). Pushover session-complete notification delivered.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 1,
+      "stepKey": "session-3/proposal-reread",
+      "dateTime": "2026-05-19T05:08:30.029868+00:00",
+      "description": "Re-read docs/planning/rework-proposal.md \u00a75b. Confirmed batch-validation Set scope is fully covered by sessions 1-2 (panel + operators + requiresHumanReview lifecycle + purge-on-submit). Session 3 narrow scope: UI polish (persistent topbar issues badge + .is-submitted summary state), regression guard test, set close.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 2,
+      "stepKey": "session-3/summary-polish",
+      "dateTime": "2026-05-19T05:08:30.030868+00:00",
+      "description": "Validation summary UI polish in renderer/index.html: (a) new persistent #prefill-issues-badge button in topbar with red palette and aria-controls=prefill-issues; click scrolls to and focuses the first issue button via focusPrefillIssuesPanel(). (b) updatePrefillIssuesBadge(totalIssues, requiredCount) wired into updatePrefillIssuesPanel(); badge text reads 'N pre-fill issues (R required)' or 'N pre-fill issues'. (c) New .validation-summary.is-submitted variant (blue token matching status-pill submitted dot). (d) updateValidationSummary() now toggles is-clean/has-errors/is-submitted mutually exclusively and writes a 'Form submitted.' headline when status==='submitted' and clean. Empty form clears all three state classes.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 3,
+      "stepKey": "session-3/regression-spec",
+      "dateTime": "2026-05-19T05:08:30.030868+00:00",
+      "description": "Added 'Submitted-form regression guard' describe in tests/batch-validation.spec.js with two tests: (a) submittedRegression - round-trips the AI-prefilled fixture through confirm-all + submit, downloads the JSON, re-opens it, and asserts #prefill-issues hidden, #prefill-issues-badge hidden, #review-badge hidden, no .field.is-ai-suggested, no .field-review, status-pill[data-status='submitted']. (b) summarySubmittedState - same round-trip but asserts #validation-summary has the .is-submitted class (not .is-clean / .has-errors) and headline 'Form submitted.' Two new TEST_IDs added.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 4,
+      "stepKey": "session-3/broken-sample",
+      "dateTime": "2026-05-19T05:08:30.031867+00:00",
+      "description": "Confirmed renderer/samples/broken-prefill.form.json is already in place from session 1. No further changes needed.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 5,
+      "stepKey": "session-3/json-prevalidate",
+      "dateTime": "2026-05-19T05:08:30.033867+00:00",
+      "description": "Per the Verifier Truncation convention, pre-validated artifacts the verifier may inspect: renderer/samples/broken-prefill.form.json (3447 bytes, parsed OK, 2 sections) and schemas/form-schema.json (25172 bytes, parsed OK). Verifier prompt will only include diff-relevant excerpts, but orchestrator-side structural check still performed to avoid a truncated-file blind spot.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 6,
+      "stepKey": "session-3/playwright",
+      "dateTime": "2026-05-19T05:08:30.033867+00:00",
+      "description": "npx playwright test: 28/28 passed across 5 spec files (smoke, navigation, simple-contact, open-and-save, batch-validation). Added 4 new tests in batch-validation.spec.js (2 topbar badge surface/click tests + 2 submitted-form regression tests). No regressions across earlier suites.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 7,
+      "stepKey": "session-3/verification",
+      "dateTime": "2026-05-19T05:12:26.417194+00:00",
+      "description": "Cross-provider session verification via route(task_type='session-verification', complexity_hint=70). Initial pick was gemini-pro; the router escalated to opus mid-call (response shape signaled insufficiency). Final verifier: opus. Verdict: VERIFIED with no issues across all six verification criteria. Raw review saved to session-reviews/session-003.md.",
+      "status": "complete",
+      "routedApiCalls": [
+        {
+          "model": "opus",
+          "taskType": "session-verification",
+          "inputTokens": 7676,
+          "outputTokens": 3648,
+          "costUsd": 0.38874
+        }
+      ]
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 8,
+      "stepKey": "session-3/change-log",
+      "dateTime": "2026-05-19T05:13:16.451039+00:00",
+      "description": "Generated docs/session-sets/batch-validation/change-log.md via route(task_type='summarization', max_tier=1) (per the 'Route narrative prose with max_tier=1' convention to avoid the gemini-pro thinking_budget=0 400 rejection). Model: gemini-flash. Change log covers all three sessions, lists deliverables and verifier outcomes, and explicitly notes which downstream concerns sets 4-7 own.",
+      "status": "complete",
+      "routedApiCalls": [
+        {
+          "model": "gemini-flash",
+          "taskType": "summarization",
+          "inputTokens": 874,
+          "outputTokens": 843,
+          "costUsd": 0.0006368999999999999
+        }
+      ]
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 9,
+      "stepKey": "session-3/commit-push-notify",
+      "dateTime": "2026-05-19T05:14:49.511306+00:00",
+      "description": "Committed (b782468) and pushed Session 3 to master with the change-log.md included so the set is marked complete in a single push. Next: send Pushover session-complete notification.",
+      "status": "in-progress",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 9,
+      "stepKey": "session-3/commit-push-notify",
+      "dateTime": "2026-05-19T05:14:49.712386+00:00",
+      "description": "Committed and pushed Session 3 (commit b782468). Pushover session-complete notification delivered. Set batch-validation now closed (change-log.md included in commit).",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 10,
+      "stepKey": "session-3/reorganization-review",
+      "dateTime": "2026-05-19T05:16:20.758301+00:00",
+      "description": "Step 9 reorganization review (post-notify). Scanned docs/planning/project-guidance.md and docs/planning/lessons-learned.md. No promotion candidates qualify: (a) remaining lessons (documentation-template wrap, heuristic stopping point, verifier selection rule-based) only have one applied context each; (b) new patterns from this set (submit-block-plus-purge defense-in-depth, gemini-pro->opus session-verification escalation) are single-context; (c) the two already-promoted conventions (Verifier Truncation pre-validate, Summarization max_tier=1) were both reinforced this set with no behavioral changes needed. Output: 'No reorganization changes recommended for project-guidance.md or lessons-learned.md.' No follow-up commit required for planning files.",
+      "status": "complete",
+      "routedApiCalls": []
+    }
+  ]
+}

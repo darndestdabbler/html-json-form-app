@@ -1,0 +1,51 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+*.userprefs
+.vs/
+TestResults/
+[Dd]ebug/
+[Rr]elease/
+*.nupkg
+*.snupkg
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# Playwright / test output
+playwright-report/
+test-results/
+
+# IDE / editors
+.idea/
+*.swp
+*.tmp
+.DS_Store
+
+# AI router local state (regenerated per run)
+router-state.db
+ai-router/router-state.db
+*.cost.json
+
+# Dabbler router machine-side state: the run ledger records each
+# verification round after the tree it describes, so committing it
+# makes verified work look like it changed post-verification.
+.dabbler/
