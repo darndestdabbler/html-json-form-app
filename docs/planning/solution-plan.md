@@ -109,6 +109,28 @@ loads `?sample=` with an absolute cross-origin URL and with a `../`
 path, and both are rejected. The existing sample-loading tests still
 pass.
 
+## 6. Say the renderer is for AI-authored forms, and point AI to how
+
+**What changes:** Form App has two kinds of user: an AI that writes a
+custom `.form.json` to collect structured feedback, and the people who
+each fill in their own copy, save it locally and tell the AI they are
+done. A person may stand between them, such as a developer who shares
+the file by OneDrive or email; that person gives explicit instructions
+for getting the form and sending it back. The renderer's landing page (the empty state in
+`renderer/index.html`) becomes a welcome for those people, in the
+person's own wording, and the app names itself "Form App". A smaller
+note for AI links to a "For AI agents" section of `README.md` on GitHub, which
+links the schema (`schemas/form-schema.json` on GitHub) and the
+samples. The pattern is the one `darndestdabbler/uat-checklist-editor`
+uses: its README's "For AI Agents" section and schema link.
+
+The statement and the link are static HTML in the empty state, not
+added by script, so an AI that fetches the hosted page reads them.
+
+**How it is shown to work:** a test in `tests/smoke.spec.js` finds the
+statement and the link (its `href` pointing at the README section) in
+the empty state, and the a11y suite still passes on the empty state.
+
 ## Release
 
 No release session is planned. Nothing is published to a package feed:

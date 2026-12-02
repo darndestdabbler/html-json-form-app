@@ -229,3 +229,99 @@ succeeding; and `https://formapp.darndestdabbler.org/` serves
 No release session is planned. Nothing is published to a package feed:
 production is the GitHub Pages deployment from `master`, made by
 Session 5's workflow.
+
+### Session 7: Say the renderer is for AI-authored forms, and point AI to how
+
+Change 6 of `docs/planning/solution-plan.md`. The model is
+`darndestdabbler/uat-checklist-editor`, whose README has a "For AI
+Agents" section that links its schema.
+
+Form App has two kinds of user. An AI writes the form, and one or more
+people fill it in. Each person fills in their own copy of the file and
+gives their saved copy back to the AI.
+
+A person may stand between them. For example, a developer has an AI
+write the form, then shares the file by OneDrive or email with a link
+to `https://formapp.darndestdabbler.org/`, and collects the saved files
+the same way. Form App cannot know how a given form travels, so it
+does not try to describe each route: whoever sends the form gives the
+people filling it in explicit instructions for getting it and sending
+it back.
+
+1. Register.
+2. Add a `## For AI agents` section to `README.md`, after Quick start.
+   It says:
+   - Form App is meant to be used by an AI to collect structured
+     feedback from people. The AI writes a `.form.json` and gives each
+     person their own copy. Each person opens it at
+     `https://formapp.darndestdabbler.org/` with **Choose a Form
+     File**, fills it in (in one sitting, or saving and reopening it
+     to finish later), saves it to their own computer, and tells the
+     AI they are done. Nothing is stored on a server.
+   - When a person passes the form along (a developer who shares the
+     file by OneDrive or email, for example), that person gives the
+     people filling it in explicit instructions: download the `.json`
+     file, open it in Form App, fill it in, click **Save & Mark
+     Submitted**, and send the saved file back (by email, for
+     example). An AI that writes a form for someone to pass along
+     drafts those instructions with it.
+   - The AI can tell a finished copy by its `status` of `"submitted"`:
+     **Save & Mark Submitted** sets it, and only once the required
+     fields are filled in. Plain **Save** leaves `"in-progress"`.
+   - The schema is
+     `https://github.com/darndestdabbler/html-json-form-app/blob/master/schemas/form-schema.json`,
+     and `renderer/samples/` has working examples. Link each one, and
+     do not copy the schema's field reference into the README.
+   - Where the answers are in the saved file: each field's value, the
+     submission status, and Submitted By, as the renderer writes them
+     today.
+   - One example prompt a person can give an AI, as in the
+     uat-checklist-editor README.
+3. In `renderer/index.html`, rewrite the empty state (`#empty-state`)
+   for its two readers. Keep it static HTML, so an AI fetching the page
+   reads it, and keep the **Choose a Form File** button. Use the page's
+   existing styles and add no new CSS system.
+   - **For the person** (the main text): the heading "Welcome to Form
+     App!", then this text, in short paragraphs:
+
+     > Form App allows artificial intelligence to create forms that
+     > collect feedback from human beings. If you are working with AI
+     > on a particular project, AI may want to get structured feedback
+     > from you. Form App makes the feedback process easier.
+     >
+     > To get started, you need to open a .json file created for you by
+     > AI. That JSON file tells Form App how to make the right kind of
+     > form to collect your feedback. Once the form loads, you complete
+     > the form as you would any online form. Then you save the form
+     > back to a .json file on your local computer. No data is ever
+     > saved on a server.
+     >
+     > Also, you can complete part of a form, save it, reload it, and
+     > complete the rest of the form.
+     >
+     > When you have finished your feedback, click **Save & Mark
+     > Submitted**, then please let your AI know that you finished your
+     > feedback. If a person sent you the form, follow their
+     > instructions for sending it back.
+
+   - **For AI** (a smaller note after the button): "For AI: this page
+     renders forms you write as `.form.json`." It links to
+     `https://github.com/darndestdabbler/html-json-form-app#for-ai-agents`,
+     with the link text "How to write a form".
+   - The `?sample=` tip is for developers. It moves from the empty
+     state to the README's Quick start, where the sample URL already
+     is.
+   - Name the app "Form App" where the page names itself before a form
+     is loaded: the `<title>` (now "Access Form JSON Renderer") and
+     the `#app-name-heading` default (now "Form Workspace"). A form's
+     own branding still replaces the heading when it loads.
+4. In `tests/smoke.spec.js`, extend the empty-state test to assert the
+   "Welcome to Form App!" heading is visible, the page title is "Form
+   App", and the AI link's `href` is the README anchor above. Update
+   any existing test that expects the old title, heading or sample tip.
+
+**Shown to work by:** the run of record (the `node` suite, `npm test`),
+which includes the new smoke assertion and the a11y suite on the empty
+state; after the framework pushes, `gh run list` shows the workflow
+green, and `https://formapp.darndestdabbler.org/` shows the statement
+and the link, and the link opens the README section.
