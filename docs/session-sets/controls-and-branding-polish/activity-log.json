@@ -1,0 +1,353 @@
+{
+  "sessionSetName": "controls-and-branding-polish",
+  "createdDate": "2026-05-20T00:00:00+00:00",
+  "totalSessions": 3,
+  "entries": [
+    {
+      "sessionNumber": 1,
+      "stepNumber": 1,
+      "stepKey": "session-1/proposal-reread",
+      "dateTime": "2026-05-20T00:00:00+00:00",
+      "description": "Re-read rework-proposal.md \u00c2\u00a75a (controls remainder). Spec deviation surfaced: spec calls for new repeatingMin/repeatingMax schema properties, but minRows/maxRows already exist. Resolved per the spec's own 'no rename' Maintenance Rule and the proposal's silence on field names: kept minRows/maxRows and added the inline error / tooltips / summary participation that the proposal actually mandates. Disclosed in the verification prompt.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 2,
+      "stepKey": "session-1/serialize-richtext",
+      "dateTime": "2026-05-20T00:00:00+00:00",
+      "description": "Implemented serializeRichtext(rootEl) as a pure DOM walker with a strict allowlist (p, br, ul, ol, li, strong, em). Maps <b>/<i>/<div> to the allowlist canonicals. Escapes text content via escapeHtml.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 3,
+      "stepKey": "session-1/extract-plain-text",
+      "dateTime": "2026-05-20T00:00:00+00:00",
+      "description": "Implemented extractPlainText(html) and isRichtextEmpty(value). Uses DOMParser (BR-to-space, entity decoding) with a regex fallback. Both are pure helpers and strict-unit-tested.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 4,
+      "stepKey": "session-1/richtext-field",
+      "dateTime": "2026-05-20T00:00:00+00:00",
+      "description": "Added 'richtext' to supportedControlTypes; implemented createRichtextBundle with contenteditable, role=textbox, aria-multiline, placeholder via data-empty CSS, and keyboard shortcuts Ctrl/Cmd+B / Ctrl/Cmd+I / Ctrl/Cmd+Shift+L (insertUnorderedList). Tab continues form tab order. Wires through attachFocusListener/attachBlurListener. Initial render uses sanitizeAndAppend on saved HTML.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 5,
+      "stepKey": "session-1/plain-text-validators",
+      "dateTime": "2026-05-20T00:00:00+00:00",
+      "description": "validateField now uses extractPlainText(value) as the length subject for richtext fields when checking minLength, maxLength, and pattern. isValueEmpty('richtext', value) routes through isRichtextEmpty so empty markup counts as empty for the required check.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 6,
+      "stepKey": "session-1/schema-richtext",
+      "dateTime": "2026-05-20T00:00:00+00:00",
+      "description": "Added richtextField definition to schemas/form-schema.json (allOf baseField + fieldType const 'richtext', string value/defaultValue, unevaluatedProperties false) and included it in the field oneOf. minRows/maxRows are unchanged (kept the existing schema field names per the deviation note).",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 7,
+      "stepKey": "session-1/repeating-min-max",
+      "dateTime": "2026-05-20T00:00:00+00:00",
+      "description": "Added validateRepeatingBounds(section) pure helper; state.repeatingErrors map; revalidateRepeatingBounds() called from revalidateAllFields(); inline <p class='repeat-bounds-error' role='status'> rendered per repeating section with section-scoped id; Add Row / Remove Row buttons set title + aria-disabled + aria-describedby when disabled; updateValidationSummary count and collectPrefillIssueGroups now include repeating errors; focusPrefillIssue scrolls to the inline error when the issue has no field entry.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 8,
+      "stepKey": "session-1/sample-form",
+      "dateTime": "2026-05-20T00:00:00+00:00",
+      "description": "Created renderer/samples/richtext-and-repeating.form.json exercising both features: two richtext fields (one prefilled with formatted HTML, one empty with maxLength=300) and a repeating section with minRows=2 / maxRows=4 deliberately starting with 1 row so the inline bounds error fires on load.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 9,
+      "stepKey": "session-1/unit-tests",
+      "dateTime": "2026-05-20T00:00:00+00:00",
+      "description": "Wrote tests/controls-and-branding-polish.spec.js with 10 tests: 4 strict-unit (via window.__controlsAndBrandingPolish + window.__sanitizedHtml) covering serializeRichtext, extractPlainText, sanitizer round-trip, validateRepeatingBounds boundaries; 6 structural assertions on the sample (contenteditable visible, Ctrl+B inserts bold, maxLength validates against plain text, repeating-bounds inline error + summary + prefill panel, Add Row disable+tooltip at max, Remove Row disable+tooltip at min). Test-side workaround documented: Add Row uses element.click() because the handler's focusElementAfterScroll (rAF) creates a pointer-stability race for Playwright's synthetic click chain.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 10,
+      "stepKey": "session-1/playwright",
+      "dateTime": "2026-05-20T00:00:00+00:00",
+      "description": "Ran `npx playwright test` - 119/119 passing (109 prior + 10 new).",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 1,
+      "stepNumber": 11,
+      "stepKey": "session-1/verification",
+      "dateTime": "2026-05-20T00:00:00+00:00",
+      "description": "Routed session-verification via route(task_type='session-verification', complexity_hint=70). Opus returned VERIFIED across all 8 criteria. Disclosed deviation (kept minRows/maxRows) accepted. Raw verifier output saved to session-reviews/session-001.md.",
+      "status": "complete",
+      "routedApiCalls": [
+        {
+          "model": "opus",
+          "taskType": "session-verification",
+          "inputTokens": 13713,
+          "outputTokens": 7982,
+          "costUsd": 0.804345
+        }
+      ]
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 1,
+      "stepKey": "session-2/proposal-reread",
+      "dateTime": "2026-05-20T07:43:26.473271+00:00",
+      "description": "Re-read rework-proposal.md \u00a75e. No deviation: matches spec on colors.secondary/danger, footer.text/html (sanitized), favicon, and the documented contrast-validation expectation. Runtime contrast check ships in session 3 as planned.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 2,
+      "stepKey": "session-2/schema-branding-additions",
+      "dateTime": "2026-05-20T07:43:26.474347+00:00",
+      "description": "Added colors.secondary, colors.danger under existing branding.colors block (additionalProperties: false respected). Added top-level 'footer' (with anyOf required text|html, additionalProperties: false) and top-level 'favicon' (string, minLength 1). New $defs/footer block placed adjacent to $defs/branding. Existing fields untouched.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 3,
+      "stepKey": "session-2/css-custom-properties",
+      "dateTime": "2026-05-20T07:43:26.475243+00:00",
+      "description": "Added --secondary (rgba(0,0,0,0.16)), --secondary-strong (rgba(0,0,0,0.32)), and --danger (#b91c1c) to :root. .topbar-button.is-secondary background/hover swapped to var(--secondary)/var(--secondary-strong). Print/Save as PDF button promoted to .is-secondary (joins Export-for-archive in topbar secondary-action group per spec). Solid #b91c1c references in .field-error/.field.is-invalid borders/.prefill-issues-button/.prefill-issues-required/.repeat-bounds-error/.richtext-editor[aria-invalid] swapped to var(--danger). Intentional deviation: .required-badge color changed from var(--accent-strong) to var(--danger) so the required-asterisk takes the danger color per spec Feature 2 wording; default value is the existing #b91c1c (used elsewhere already). Disclosed in verification prompt.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 4,
+      "stepKey": "session-2/footer-render",
+      "dateTime": "2026-05-20T07:43:26.475243+00:00",
+      "description": "Added applyBrandingFooter(footer) using resolveFooterDisplay (pure helper). When mode='html': sanitizeAndAppend renders html + aria-label gets footer.text as SR fallback if present. When mode='text': text node only. When mode='none': hidden + cleared. Inline <footer id='branding-footer' role='contentinfo' hidden> added between save-toast and print-footer. CSS .branding-footer card-styled and hidden under @media print so it does not conflict with the print provenance footer.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 5,
+      "stepKey": "session-2/favicon-inject",
+      "dateTime": "2026-05-20T07:43:26.475243+00:00",
+      "description": "Added applyFaviconToHead(headEl, value) pure-ish helper: always removes any existing link[rel='icon'], then inserts a fresh one if value is a non-empty string. Hooked into applyBranding (called every form load). Schema-switch behavior: prior favicon is replaced rather than appended (test asserts head has exactly one link[rel='icon'] or zero after switch).",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 6,
+      "stepKey": "session-2/sample-forms",
+      "dateTime": "2026-05-20T07:43:26.475243+00:00",
+      "description": "Created renderer/samples/branded-footer-favicon.form.json exercising all three additions (secondary/danger colors, footer.html+footer.text, favicon as data: URI). Created renderer/samples/branded-text-footer.form.json exercising the text-only footer path. Both pre-validated via json.load.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 7,
+      "stepKey": "session-2/schema-readme",
+      "dateTime": "2026-05-20T07:43:26.475243+00:00",
+      "description": "Routed schema README delta via route(task_type='summarization', max_tier=1) per the project-guidance Workflow Expectations convention. Hand-merged the router output: added 'footer' + 'favicon' to the top-level fields table; added colors.secondary/danger rows to the Branding properties table; added Footer, Favicon, and Brand-color contrast subsections. Routed prose preserved where it matched the README's tone; existing rows preserved verbatim (router had fabricated default values for existing rows, so I integrated only the new content).",
+      "status": "complete",
+      "routedApiCalls": [
+        {
+          "model": "gemini-flash",
+          "taskType": "summarization",
+          "inputTokens": 941,
+          "outputTokens": 563,
+          "costUsd": 0.00047895
+        }
+      ]
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 8,
+      "stepKey": "session-2/unit-tests",
+      "dateTime": "2026-05-20T07:43:26.475243+00:00",
+      "description": "Added 3 strict-unit tests (resolveBrandingColors, resolveFooterDisplay, applyFaviconToHead) exercising null/empty/partial/full inputs plus the favicon insert/replace/remove/empty-string/undefined/null-head paths.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 9,
+      "stepKey": "session-2/playwright-structural",
+      "dateTime": "2026-05-20T07:43:26.475243+00:00",
+      "description": "Added structural tests against branded-footer-favicon.form.json (CSS custom properties on :root, footer role=contentinfo + sanitized strong + aria-label fallback, favicon link in head) plus a schema-switch test (load branded sample then simple-contact, assert favicon cleared + footer hidden), plus a text-only footer structural test using branded-text-footer.form.json.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 10,
+      "stepKey": "session-2/playwright",
+      "dateTime": "2026-05-20T07:43:26.475243+00:00",
+      "description": "Ran npx playwright test - 127/127 passing (119 prior + 8 new branding tests).",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 2,
+      "stepNumber": 11,
+      "stepKey": "session-2/verification",
+      "dateTime": "2026-05-20T07:46:54.603158+00:00",
+      "description": "Routed session-verification via route(task_type='session-verification', complexity_hint=70). Model gemini-pro cost $0.023169. Raw verifier output saved to session-reviews/session-002.md. Disclosed the .required-badge color deviation (teal->red default). Disclosed session-3 out-of-scope items (contrast runtime warning, manual-review checkpoint, change-log).",
+      "status": "complete",
+      "routedApiCalls": [
+        {
+          "model": "gemini-pro",
+          "taskType": "session-verification",
+          "inputTokens": 10655,
+          "outputTokens": 985,
+          "costUsd": 0.02316875
+        }
+      ]
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 1,
+      "stepKey": "session-3/proposal-reread",
+      "dateTime": "2026-05-20T08:00:16.914137+00:00",
+      "description": "Re-read rework-proposal.md \u00a75e. No deviation from session 1-2: brand-color contrast warnings expected to surface in the validation summary on load, non-blocking, per-pair specific text. Spec text '3:1 large / 4.5:1 normal' resolved as a single uniform 4.5:1 threshold (documented inline in CONTRAST_PAIRS comment); disclosed in verification prompt.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 2,
+      "stepKey": "session-3/luminance-and-ratio",
+      "dateTime": "2026-05-20T08:00:16.914137+00:00",
+      "description": "Implemented pure helpers in the testable layer: normalizeHexColor (accepts #abc/#abcd/#abcdef/#abcdefff with whitespace; rejects rgba(), color names, 5/7-char strings; returns lowercase #rrggbb or null), relativeLuminance (sRGB-linear WCAG 2.1 formula, returns 0..1 or null), contrastRatio (returns 1..21 or null). All hex normalization centralized in normalizeHexColor.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 3,
+      "stepKey": "session-3/contrast-warnings",
+      "dateTime": "2026-05-20T08:00:16.915506+00:00",
+      "description": "Added CONTRAST_PAIRS (primary, onSurface, secondary, danger \u2014 each on surface, threshold 4.5) and pure collectContrastWarnings(branding) that skips pairs whose schema input is absent or non-hex. state.contrastWarnings populated from applyBranding; participates in validation summary (new has-warnings class + headline/detail clauses) and prefill issues panel as a top-level 'Brand contrast' group. canSubmit logic unchanged \u2014 warnings are deliberately non-blocking. Topbar badge falls back to a brand-contrast-only label when no field issues exist.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 4,
+      "stepKey": "session-3/unit-tests",
+      "dateTime": "2026-05-20T08:00:16.915506+00:00",
+      "description": "Added 4 strict-unit tests via window.__controlsAndBrandingPolish: normalizeHexColor (12 input variants), relativeLuminance (WCAG anchors black/white/mid-grey/invalid), contrastRatio (black-on-white symmetry, identical=1, red-on-white\u22484, invalid=null), collectContrastWarnings (null/missing/passes/failsAll/mixed/non-hex-skipped).",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 5,
+      "stepKey": "session-3/playwright-structural",
+      "dateTime": "2026-05-20T08:00:16.916523+00:00",
+      "description": "Added 3 structural tests against the deliberately-failing sample: validation summary shows has-warnings + 'Brand contrast: 4 non-blocking warnings.' headline + save/submit stay enabled; prefill panel includes a 'Brand contrast' group with 4 items matching the documented message format and a brand-contrast badge label; clicking a contrast button scrolls the validation summary into view (poll, since smooth scroll is async).",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 6,
+      "stepKey": "session-3/sample-form",
+      "dateTime": "2026-05-20T08:00:16.917434+00:00",
+      "description": "Created renderer/samples/contrast-failing.form.json with all four audited pairs deliberately failing 4.5:1 (mid-grey primary/secondary/onSurface and a muted red danger on a slightly-different mid-grey surface). Pre-validated via json.load per the Verifier Truncation convention before packaging the verification prompt.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 7,
+      "stepKey": "session-3/playwright",
+      "dateTime": "2026-05-20T08:00:16.918427+00:00",
+      "description": "Ran npx playwright test \u2014 134/134 passing (127 prior + 7 new contrast tests). Two test-side fixes during iteration: 'mixed palette' onSurface changed from #ffffff to #000000 (white on mid-grey only reaches 2.85:1, not a real pass); scroll assertion changed from synchronous rect read to waitForFunction polling because smooth scroll is async.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 8,
+      "stepKey": "session-3/json-prevalidate",
+      "dateTime": "2026-05-20T08:00:16.918427+00:00",
+      "description": "Pre-validated renderer/samples/contrast-failing.form.json via json.load before sending to the verifier, per the Verifier Truncation convention in project-guidance.md.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 9,
+      "stepKey": "session-3/verification",
+      "dateTime": "2026-05-20T08:00:27.253858+00:00",
+      "description": "Routed session-verification via route(task_type='session-verification', complexity_hint=70). Model gemini-pro returned VERIFIED across all 10 criteria. Disclosed the 4.5:1 uniform-threshold choice (spec text mentioned 3:1 large / 4.5:1 normal); verifier accepted as reasonable interpretation. Disclosed that the previously-shipped branded-footer-favicon.form.json now emits warnings; verifier called this 'the feature working as intended' rather than a regression. Raw verifier output saved to session-reviews/session-003.md.",
+      "status": "complete",
+      "routedApiCalls": [
+        {
+          "model": "gemini-pro",
+          "taskType": "session-verification",
+          "inputTokens": 10852,
+          "outputTokens": 741,
+          "costUsd": 0.020975
+        }
+      ]
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 10,
+      "stepKey": "session-3/manual-review",
+      "dateTime": "2026-05-20T08:15:03.466371+00:00",
+      "description": "Mandatory manual-review checkpoint complete. Served the renderer locally via 'npx http-server renderer -p 8080 -c-1'. Human opened both samples and confirmed: (1) branded-footer-favicon.form.json \u2014 secondary-color topbar buttons (Print/Save as PDF, Export for archive) read correctly; danger-color treatment on required fields reads correctly; favicon (blue square with white A) appears in the browser tab; footer renders the sanitized HTML correctly. Color values for visual comparison: primary=#1d4ed8, surface=#1e3a8a, onSurface=#dbeafe, secondary=#0ea5e9, danger=#dc2626. (2) contrast-failing.form.json \u2014 validation summary shows four non-blocking warnings with the documented format and Save stays enabled. Defect flagged and fixed during the checkpoint: the branding footer was visually narrower than the section cards because <footer id='branding-footer'> sat outside <main class='content-area'> and used its own outer margin. Moved the element to be the last child of <main>, removed the outer margin from .branding-footer so it inherits the content-area grid width. Full Playwright suite re-ran green (134/134) after the fix. Human reconfirmed: 'Looks correct now'. Go recorded.",
+      "status": "complete",
+      "routedApiCalls": []
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 11,
+      "stepKey": "session-3/change-log",
+      "dateTime": "2026-05-20T08:16:20.149638+00:00",
+      "description": "Routed change-log.md generation via route(task_type=summarization, max_tier=1) per the Workflow Expectations convention in project-guidance.md. Model gemini-flash. Output is the set-complete change-log; this set also closes the seven-set rework sequence, so the change-log references the six prior set change-logs by relative path (set-scaffolding, repo-rework, batch-validation, a11y-hardening, print-and-archive, access-code-gate, sanitized-html).",
+      "status": "complete",
+      "routedApiCalls": [
+        {
+          "model": "gemini-flash",
+          "taskType": "summarization",
+          "inputTokens": 4247,
+          "outputTokens": 1530,
+          "costUsd": 0.001555
+        }
+      ]
+    },
+    {
+      "sessionNumber": 3,
+      "stepNumber": 12,
+      "stepKey": "session-3/commit-push-notify",
+      "dateTime": "2026-05-20T08:17:27.072539+00:00",
+      "description": "Committed and pushed (commit 6e9c1fc): Session 3 of 3 (controls-and-branding-polish): contrast warnings + manual-review + set close + rework-sequence close. Marks the session set complete; closes the seven-set rework sequence. session-state.json set to status=complete, lifecycleState=complete, completedAt=2026-05-20T08:16:42Z, completedSessions=[1,2,3]. Notification dispatched via send_session_complete_notification.",
+      "status": "complete",
+      "routedApiCalls": []
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+[
+  {
+    "round": 1,
+    "category": "Schema Design Ambiguity",
+    "severity": "Major",
+    "summary": "The original `label` field contract allowed both `fieldLabel` and `value`, creating ambiguity for future renderer implementations.",
+    "status": "fixed",
+    "resolution": "Redefined `labelField` so `fieldLabel` is the canonical display text, updated the onboarding sample to match, and documented the convention in `schemas/README.md`."
+  },
+  {
+    "round": 1,
+    "category": "Schema Best Practice",
+    "severity": "Minor",
+    "summary": "Date and time fields used structural patterns without standard JSON Schema `format` annotations.",
+    "status": "fixed",
+    "resolution": "Added `format: date` to date fields and `format: time` to time fields. The local `datetime` field retains pattern-based validation because `datetime-local` values are not RFC 3339 `date-time` values."
+  },
+  {
+    "round": 1,
+    "category": "Documentation Inaccuracy",
+    "severity": "Minor",
+    "summary": "The README documented `datetime` values without noting optional seconds.",
+    "status": "fixed",
+    "resolution": "Updated the `datetime` quick-reference entry to `YYYY-MM-DDTHH:MM[:SS]`."
+  },
+  {
+    "round": 1,
+    "category": "Schema Design",
+    "severity": "Minor",
+    "summary": "The `visibleWhen` schema is verbose because it uses separate branches for each operator.",
+    "status": "deferred",
+    "resolution": "Left unchanged for Session 1 because the current structure is valid, explicit, and functionally correct; the note was maintainability-oriented and did not block the verified session outcome."
+  }
+]
