@@ -99,10 +99,10 @@ test.describe('postMessage contract', () => {
     const iframe = page.frameLocator('#r');
     await expect(iframe.locator('#open-button')).toBeHidden();
     await expect(iframe.locator('#save-button')).toBeHidden();
-    await expect(iframe.locator('#print-button')).toBeHidden();
-    await expect(iframe.locator('#export-archive-button')).toBeHidden();
-    await expect(iframe.locator('#footer-save-button')).toBeHidden();
-    await expect(iframe.locator('#footer-submit-button')).toBeHidden();
+    // toBeHidden also passes for a missing element, so pin that the button
+    // exists before asserting the embedded mode hides it.
+    await expect(iframe.locator('#mark-complete-button')).toHaveCount(1);
+    await expect(iframe.locator('#mark-complete-button')).toBeHidden();
   });
 
   test('Handshake is idempotent: a second host.hello produces another renderer.ready', async ({ page }) => {
@@ -1094,7 +1094,7 @@ test.describe('postMessage contract: handshake-time toolbar suppression', () => 
 
     await expect(iframe.locator('#open-button')).toBeHidden();
     await expect(iframe.locator('#save-button')).toBeHidden();
-    await expect(iframe.locator('#footer-save-button')).toBeHidden();
-    await expect(iframe.locator('#footer-submit-button')).toBeHidden();
+    await expect(iframe.locator('#mark-complete-button')).toHaveCount(1);
+    await expect(iframe.locator('#mark-complete-button')).toBeHidden();
   });
 });

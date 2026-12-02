@@ -20,6 +20,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 6 | Upgrade Playwright and pin the CI runner to Ubuntu 26.04 | no | 2026-12-02 |
 | 7 | Say the renderer is for AI-authored forms, and point AI to how | no | 2026-12-02 |
 | 8 | Fit the welcome page to a desktop window | no | 2026-12-02 |
+| 9 | One place to save and finish, and a wider welcome | no | 2026-12-02 |
 
 ### Session 1 — Author or import the change plan
 
@@ -76,3 +77,9 @@ Say that Form App is for forms an AI writes and people fill in, and point an AI 
 **Releasable: no.**
 
 Fit the welcome page to a desktop window. In renderer/index.html, using the page's existing styles and no new CSS system, the empty state's content becomes one left-aligned column up to 72ch wide centred in its card (a single `minmax(0, 72ch)` grid track with `justify-content: center`, replacing the 54ch paragraph cap), which takes the full width on a narrow screen; and while no form is loaded the status pill, Submitted By and the #canvas-meta line are hidden by starting them `hidden` in the markup and un-hiding them in renderForm, so the status card is one short row ("No file loaded" and its subtitle). Together these bring Choose a Form File and the "For AI" note into view in a 1366x768 window. tests/smoke.spec.js asserts at 1366x768 that on the empty state Choose a Form File and the "How to write a form" link are in the viewport and the status pill and Submitted By are hidden, and that after a ?sample= load the status pill and Submitted By are visible.
+
+### Session 9 — One place to save and finish, and a wider welcome
+
+**Releasable: no.**
+
+Make the renderer's top bar the one place to save and finish, and widen the welcome column. In renderer/index.html the welcome column grows from about 72ch to about 100ch (still centred, left-aligned, full width on a narrow screen); a top-bar button 'Mark Feedback as Complete' (#mark-complete-button) follows Save and does exactly what 'Save & Mark Submitted' does today (refuses with what is left until required fields, validation and requiresHumanReview confirmations are done, then saves with status "submitted"), disabled until a form loads and hidden when embedded; the bottom .action-row card with its two buttons is removed and its #action-meta messages move to the status card's #canvas-meta line; the Print / Save as PDF and Export for archive buttons, the export dialog and the code that writes archivedAt are removed, while the print stylesheet and printed footer stay so Ctrl+P still prints cleanly; the welcome text names Mark Feedback as Complete. The saved file's data shape does not change. README.md, renderer/README.md, schemas/README.md, schemas/form-schema.json (descriptions only; the archivedAt property stays in the schema so older saved files still validate, its description saying the renderer no longer writes it) and docs/form-author-guide.md follow suit. The Playwright specs that drove the footer buttons, print button and export flow are updated or removed, the embedded-mode tests assert the new button is hidden, and the smoke test asserts the new top bar and the absence of the removed controls.

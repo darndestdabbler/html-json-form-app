@@ -636,7 +636,7 @@ test.describe('controls-and-branding-polish: deliberately failing contrast sampl
     // fields in this sample, so the submit button must be enabled).
     const saveButton = page.locator('#save-button');
     await expect(saveButton).toBeEnabled();
-    const submitButton = page.locator('#footer-submit-button');
+    const submitButton = page.locator('#mark-complete-button');
     await expect(submitButton).toBeEnabled();
   });
 

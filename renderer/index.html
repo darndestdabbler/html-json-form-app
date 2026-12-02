@@ -139,79 +139,6 @@
             cursor: not-allowed;
         }
 
-        .topbar-button.is-secondary {
-            background: var(--secondary);
-            border-color: rgba(255, 255, 255, 0.3);
-            font-weight: 500;
-        }
-
-        .topbar-button.is-secondary:hover:enabled,
-        .topbar-button.is-secondary:focus-visible {
-            background: var(--secondary-strong);
-        }
-
-        .topbar-spacer {
-            flex: 1 1 8px;
-            min-width: 8px;
-        }
-
-        .export-archive-dialog {
-            max-width: 520px;
-            padding: 24px 28px;
-            border: 1px solid var(--border, rgba(23, 50, 61, 0.18));
-            border-radius: 10px;
-            color: var(--text, #17323d);
-            background: #ffffff;
-            box-shadow: 0 24px 48px rgba(23, 50, 61, 0.24);
-        }
-
-        .export-archive-dialog::backdrop {
-            background: rgba(23, 50, 61, 0.5);
-        }
-
-        .export-archive-dialog-title {
-            margin: 0 0 12px 0;
-            font-size: 20px;
-            font-weight: 700;
-        }
-
-        .export-archive-dialog-description {
-            font-size: 14px;
-            line-height: 1.5;
-        }
-
-        .export-archive-dialog-description p {
-            margin: 0 0 12px 0;
-        }
-
-        .export-archive-dialog-description ol {
-            margin: 0 0 12px 0;
-            padding-inline-start: 20px;
-        }
-
-        .export-archive-dialog-description li {
-            margin-bottom: 8px;
-        }
-
-        .export-archive-dialog-description code {
-            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-            font-size: 13px;
-            padding: 1px 4px;
-            background: rgba(23, 50, 61, 0.08);
-            border-radius: 3px;
-        }
-
-        .export-archive-dialog-actions {
-            display: flex;
-            justify-content: flex-end;
-            gap: 10px;
-            margin-top: 16px;
-        }
-
-        @media print {
-            .export-archive-dialog { display: none !important; }
-        }
-
         .toolbar-actions {
             display: flex;
             flex-wrap: wrap;
@@ -490,7 +417,7 @@
 
         .empty-state {
             display: grid;
-            grid-template-columns: minmax(0, 72ch);
+            grid-template-columns: minmax(0, 100ch);
             justify-content: center;
             gap: 16px;
             align-content: center;
@@ -875,23 +802,6 @@
             margin: 0;
             padding: 20px 22px 24px;
             color: var(--muted);
-        }
-
-        .action-row {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
-            align-items: center;
-            justify-content: space-between;
-            padding: 18px 22px 22px;
-            border: 1px solid var(--border);
-            border-radius: var(--radius-lg);
-            background: var(--panel);
-        }
-
-        .action-meta {
-            color: var(--muted);
-            font-size: 0.92rem;
         }
 
         .validation-summary {
@@ -1310,7 +1220,6 @@
             .topbar,
             .nav-pane,
             .mobile-jump,
-            .action-row,
             .validation-summary,
             .prefill-issues,
             .prefill-issues-badge,
@@ -1438,8 +1347,7 @@
 
             .section-head,
             .section-grid,
-            .canvas-header,
-            .action-row {
+            .canvas-header {
                 padding-left: 16px;
                 padding-right: 16px;
             }
@@ -1509,14 +1417,7 @@
             <span id="topbar-filename" class="topbar-filename"></span>
             <button id="open-button" class="topbar-button" type="button">Open Form</button>
             <button id="save-button" class="topbar-button" type="button" disabled>Save</button>
-            <button id="print-button" class="topbar-button is-secondary" type="button" disabled>Print / Save as PDF</button>
-            <span class="topbar-spacer" aria-hidden="true"></span>
-            <button id="export-archive-button"
-                    class="topbar-button is-secondary"
-                    type="button"
-                    aria-haspopup="dialog"
-                    aria-controls="export-archive-dialog"
-                    disabled>Export for archive</button>
+            <button id="mark-complete-button" class="topbar-button" type="button" disabled>Mark Feedback as Complete</button>
         </div>
     </header>
 
@@ -1560,7 +1461,7 @@
                 <p>To get started, you need to open a .json file created for you by AI. That JSON file tells Form App how to make the right kind of form to collect your feedback.</p>
                 <p>Once the form loads, you complete the form as you would any online form. Then you save the form back to a .json file on your local computer. No data is ever saved on a server.</p>
                 <p>Also, you can complete part of a form, save it, reload it, and complete the rest of the form.</p>
-                <p>When you have finished your feedback, click <strong>Save &amp; Mark Submitted</strong>, then please let your AI know that you finished your feedback. If a person sent you the form, follow their instructions for sending it back.</p>
+                <p>When you have finished your feedback, click <strong>Mark Feedback as Complete</strong>, then please let your AI know that you finished your feedback. If a person sent you the form, follow their instructions for sending it back.</p>
                 <button id="empty-open-button" class="button" type="button">Choose a Form File</button>
                 <p class="sample-note">For AI: this page renders forms you write as <code>.form.json</code>. <a id="empty-ai-link" href="https://github.com/darndestdabbler/html-json-form-app#for-ai-agents">How to write a form</a></p>
             </section>
@@ -1606,14 +1507,6 @@
                 <p id="validation-summary-detail" class="summary-detail">No validation errors detected.</p>
             </section>
 
-            <section class="action-row">
-                <div class="action-meta" id="action-meta">Open a form to enable saving and submission status updates.</div>
-                <div class="toolbar-actions">
-                    <button id="footer-save-button" class="button secondary" type="button" disabled>Save</button>
-                    <button id="footer-submit-button" class="button accent" type="button" disabled>Save &amp; Mark Submitted</button>
-                </div>
-            </section>
-
             <footer id="branding-footer" class="branding-footer" role="contentinfo" hidden></footer>
         </main>
     </div>
@@ -1637,25 +1530,6 @@
             <time id="print-footer-timestamp" class="print-footer-timestamp">—</time>
         </p>
     </footer>
-
-    <dialog id="export-archive-dialog"
-            class="export-archive-dialog"
-            aria-labelledby="export-archive-dialog-title"
-            aria-describedby="export-archive-dialog-description">
-        <h2 id="export-archive-dialog-title" class="export-archive-dialog-title">Export for archive</h2>
-        <div id="export-archive-dialog-description" class="export-archive-dialog-description">
-            <p>This is the renderer's two-step archival flow:</p>
-            <ol>
-                <li><strong>Save the <code>.form.json</code></strong> with an <code>archivedAt</code> timestamp recording this moment in UTC.</li>
-                <li><strong>Open the browser print dialog</strong> so you can save the printed PDF as the matching archival pair.</li>
-            </ol>
-            <p>Unlike <strong>Print / Save as PDF</strong>, this action writes a timestamp into the JSON. Use it only when you intend to keep the saved JSON and the printed PDF together.</p>
-        </div>
-        <div class="export-archive-dialog-actions">
-            <button id="export-archive-cancel-button" class="button secondary" type="button">Cancel</button>
-            <button id="export-archive-confirm-button" class="button accent" type="button">Save and print</button>
-        </div>
-    </dialog>
 
     <input id="fallback-file-input" class="sr-only" type="file" accept=".json,.form.json,application/json" aria-label="Open form file" tabindex="-1">
 
@@ -1912,24 +1786,17 @@
         const canvasSubtitle = document.getElementById("canvas-subtitle");
         const canvasMeta = document.getElementById("canvas-meta");
         const canvasFormMeta = document.getElementById("canvas-form-meta");
-        const actionMeta = document.getElementById("action-meta");
         const statusPill = document.getElementById("status-pill");
         const statusText = document.getElementById("status-text");
         const openButton = document.getElementById("open-button");
         const emptyOpenButton = document.getElementById("empty-open-button");
         const saveButton = document.getElementById("save-button");
-        const printButton = document.getElementById("print-button");
-        const exportArchiveButton = document.getElementById("export-archive-button");
-        const exportArchiveDialog = document.getElementById("export-archive-dialog");
-        const exportArchiveCancelButton = document.getElementById("export-archive-cancel-button");
-        const exportArchiveConfirmButton = document.getElementById("export-archive-confirm-button");
+        const markCompleteButton = document.getElementById("mark-complete-button");
         const printFooterTitleEl = document.getElementById("print-footer-title");
         const printFooterChecksumEl = document.getElementById("print-footer-checksum");
         const printFooterTimestampEl = document.getElementById("print-footer-timestamp");
         const printFooterSubmittedByGroupEl = document.getElementById("print-footer-submitted-by-group");
         const printFooterSubmittedByEl = document.getElementById("print-footer-submitted-by");
-        const footerSaveButton = document.getElementById("footer-save-button");
-        const footerSubmitButton = document.getElementById("footer-submit-button");
         const submittedByInput = document.getElementById("submitted-by-input");
         const emptyState = document.getElementById("empty-state");
         const formSections = document.getElementById("form-sections");
@@ -1965,13 +1832,8 @@
         openButton.addEventListener("click", openFormFile);
         emptyOpenButton.addEventListener("click", openFormFile);
         saveButton.addEventListener("click", () => saveForm(false));
-        printButton.addEventListener("click", handlePrintClick);
-        exportArchiveButton.addEventListener("click", openExportArchiveDialog);
-        exportArchiveCancelButton.addEventListener("click", () => exportArchiveDialog.close("cancel"));
-        exportArchiveConfirmButton.addEventListener("click", confirmExportForArchive);
+        markCompleteButton.addEventListener("click", () => saveForm(true));
         window.addEventListener("beforeprint", handleBeforePrint);
-        footerSaveButton.addEventListener("click", () => saveForm(false));
-        footerSubmitButton.addEventListener("click", () => saveForm(true));
         confirmAllButton.addEventListener("click", confirmAllReviewed);
         prefillIssuesBadge.addEventListener("click", focusPrefillIssuesPanel);
         formSections.addEventListener("input", handleFieldEditForReviewFlag);
@@ -2230,10 +2092,7 @@
                     "open-button",
                     "empty-open-button",
                     "save-button",
-                    "footer-save-button",
-                    "footer-submit-button",
-                    "print-button",
-                    "export-archive-button"
+                    "mark-complete-button"
                 ];
                 for (const id of buttonsToHide) {
                     const el = document.getElementById(id);
@@ -2281,11 +2140,6 @@
         async function boot() {
             setCanvasState("No file loaded", "Everything stays client-side. Open a form definition to begin.", "No unsaved changes.");
             setButtonsEnabled(false);
-
-            if (!supportsFileSystemAccess) {
-                canvasMeta.textContent = "Using browser download fallback for save.";
-                actionMeta.textContent = "Your browser does not expose the File System Access API, so saving will download a fresh JSON file.";
-            }
 
             const params = new URLSearchParams(window.location.search);
             const samplePath = params.get("sample");
@@ -4403,9 +4257,9 @@
 
         async function persistFormJson(serialized) {
             if (state.host) {
-                // Embedded mode: the host parent owns persistence. saveForm and
-                // exportForArchive emit renderer.draftSaved / renderer.submitted
-                // via sendToHost; there is nothing to write locally.
+                // Embedded mode: the host parent owns persistence. saveForm
+                // emits renderer.draftSaved / renderer.submitted via
+                // sendToHost; there is nothing to write locally.
                 return;
             }
             if (supportsFileSystemAccess) {
@@ -4426,54 +4280,6 @@
                 await writable.close();
             } else {
                 downloadJson(serialized, buildSuggestedFileName());
-            }
-        }
-
-        function openExportArchiveDialog() {
-            if (!state.formData) {
-                return;
-            }
-            if (typeof exportArchiveDialog.showModal === "function") {
-                exportArchiveDialog.showModal();
-            } else {
-                exportArchiveDialog.setAttribute("open", "");
-            }
-        }
-
-        async function confirmExportForArchive() {
-            exportArchiveDialog.close("confirm");
-            await exportForArchive();
-        }
-
-        async function exportForArchive() {
-            if (!state.formData) {
-                return;
-            }
-
-            // Single archive timestamp captured at click time, written to disk
-            // and only committed to in-memory state after a successful save.
-            const archivedAt = new Date().toISOString();
-            state.formData.submittedBy = submittedByInput.value;
-            const outboundData = { ...state.formData, archivedAt };
-            const serialized = `${JSON.stringify(outboundData, null, 2)}\n`;
-
-            try {
-                await persistFormJson(serialized);
-
-                state.formData.archivedAt = archivedAt;
-                state.hasUnsavedChanges = false;
-                updateStatusPresentation();
-                updateDirtyPresentation();
-                showSaveToast("Archived. Opening print dialog…");
-                await refreshPrintFooter();
-                window.print();
-            } catch (error) {
-                if (error && error.name === "AbortError") {
-                    return;
-                }
-
-                console.error(error);
-                window.alert("The form could not be archived.");
             }
         }
 
@@ -4967,7 +4773,7 @@
                 validationSummaryDetail.textContent = "No validation errors detected.";
             }
 
-            footerSubmitButton.disabled = !canSubmit;
+            markCompleteButton.disabled = !canSubmit;
 
             updatePrefillIssuesPanel();
             updateReviewBadge();
@@ -5295,26 +5101,30 @@
 
         function updateDirtyPresentation() {
             emitDirtyChangedIfToggled();
+            // One status line: the save state, a hint, and, where the browser
+            // cannot write back to the opened file, the download-fallback notice.
+            const downloadFallbackNotice = supportsFileSystemAccess
+                ? ""
+                : " Your browser does not expose the File System Access API, so saving will download a fresh JSON file.";
+
             if (!state.formData) {
-                canvasMeta.textContent = "No unsaved changes.";
-                actionMeta.textContent = "Open a form to enable saving and submission status updates.";
+                canvasMeta.textContent = `No unsaved changes. Open a form to enable saving and submission status updates.${downloadFallbackNotice}`;
                 return;
             }
 
             if (state.hasUnsavedChanges) {
-                canvasMeta.textContent = "Unsaved changes are ready to write back into the JSON file.";
-                actionMeta.textContent = "Status flips to in-progress on the first edit. Save writes the updated values back into the form JSON.";
+                canvasMeta.textContent = `Unsaved changes are ready to write back into the JSON file. Status flips to in-progress on the first edit.${downloadFallbackNotice}`;
                 return;
             }
 
             const savedAt = state.formData.submittedDate
                 ? `Last saved ${new Date(state.formData.submittedDate).toLocaleString()}.`
                 : "No unsaved changes.";
+            const hint = state.formData.status === "submitted"
+                ? "The form is marked complete. You can still save again if you need an updated copy."
+                : "The form is ready to edit, save, or mark as complete.";
 
-            canvasMeta.textContent = savedAt;
-            actionMeta.textContent = state.formData.status === "submitted"
-                ? "The form is marked submitted. You can still save again if you need an updated copy."
-                : "The form is ready to edit, save, or mark as submitted.";
+            canvasMeta.textContent = `${savedAt} ${hint}${downloadFallbackNotice}`;
         }
 
         function showSaveToast(message) {
@@ -5330,10 +5140,7 @@
 
         function setButtonsEnabled(isEnabled) {
             saveButton.disabled = !isEnabled;
-            printButton.disabled = !isEnabled;
-            exportArchiveButton.disabled = !isEnabled;
-            footerSaveButton.disabled = !isEnabled;
-            footerSubmitButton.disabled = !isEnabled;
+            markCompleteButton.disabled = !isEnabled;
         }
 
         function setCanvasState(name, subtitle, meta) {
@@ -5818,11 +5625,6 @@
                 console.error(error);
                 printFooterChecksumEl.textContent = "—";
             }
-        }
-
-        async function handlePrintClick() {
-            await refreshPrintFooter();
-            window.print();
         }
 
         function handleBeforePrint() {

@@ -94,9 +94,8 @@ Future session sets will add author-facing guidance for:
 - Brand-color contrast and footer/favicon authoring (set 7).
 - The access-code gate's hashed-secret schema block, including
   the explicit security boundary statement (set 5).
-- Print-to-PDF expectations: page-break behavior, rendered-footer
-  provenance, and the optional "Export for archive" two-step flow
-  (set 4).
+- Print-to-PDF expectations (browser print, Ctrl+P): page-break
+  behavior and rendered-footer provenance (set 4).
 
 This guide is intentionally short today. Add to it when a new
 author-facing decision lands; do not let it become a graveyard of

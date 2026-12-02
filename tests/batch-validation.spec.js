@@ -396,8 +396,7 @@ test.describe('requiresHumanReview lifecycle', () => {
     await expect(page.locator('#review-badge')).toBeVisible();
     await expect(page.locator('#review-badge-count')).toHaveText('4 fields still need review');
     await expect(page.locator('#confirm-all-button')).toBeVisible();
-    await expect(page.locator('#footer-submit-button')).toBeDisabled();
-    await expect(page.locator('#footer-save-button')).toBeEnabled();
+    await expect(page.locator('#mark-complete-button')).toBeDisabled();
     await expect(page.locator('#save-button')).toBeEnabled();
 
     const cleanField = page.locator('.field[data-field-id="clean-field"]');
@@ -436,7 +435,7 @@ test.describe('requiresHumanReview lifecycle', () => {
 
     await expect(page.locator('#review-badge-count')).toHaveText('3 fields still need review');
     await expect(page.locator('.field.is-ai-suggested')).toHaveCount(3);
-    await expect(page.locator('#footer-submit-button')).toBeDisabled();
+    await expect(page.locator('#mark-complete-button')).toBeDisabled();
   });
 
   test('Typing into a flagged field clears its flag', async ({ page }, testInfo) => {
@@ -470,28 +469,28 @@ test.describe('requiresHumanReview lifecycle', () => {
     await expect(page.locator('.field.is-ai-suggested')).toHaveCount(0);
     await expect(page.locator('.field-review')).toHaveCount(0);
     await expect(page.locator('#review-badge')).toBeHidden();
-    await expect(page.locator('#footer-submit-button')).toBeEnabled();
+    await expect(page.locator('#mark-complete-button')).toBeEnabled();
   });
 
-  test('Save & Mark Submitted is blocked while any flag remains, after partial accept', async ({ page }, testInfo) => {
+  test('Mark Feedback as Complete is blocked while any flag remains, after partial accept', async ({ page }, testInfo) => {
     test.info().annotations.push({ type: 'test-id', description: TEST_IDS.reviewSubmitBlocked });
 
     const fixturePath = await writeFixture(testInfo, 'ai-prefilled.form.json', buildAiPrefilledFixture());
     await openFormWithFallback(page, fixturePath);
 
-    await expect(page.locator('#footer-submit-button')).toBeDisabled();
+    await expect(page.locator('#mark-complete-button')).toBeDisabled();
 
     await page.locator('.field[data-field-id="flagged-text"] .field-review-accept').click();
     await page.locator('.field[data-field-id="flagged-textarea"] .field-review-accept').click();
     await page.locator('.field[data-field-id="approver-name"][data-row-index="0"] .field-review-accept').click();
 
-    await expect(page.locator('#footer-submit-button')).toBeDisabled();
+    await expect(page.locator('#mark-complete-button')).toBeDisabled();
     await expect(page.locator('#review-badge-count')).toHaveText('1 field still needs review');
 
     await page.locator('.field[data-field-id="preferred-channel"] .field-review-accept').click();
 
     await expect(page.locator('#review-badge')).toBeHidden();
-    await expect(page.locator('#footer-submit-button')).toBeEnabled();
+    await expect(page.locator('#mark-complete-button')).toBeEnabled();
   });
 
   test('Plain Save preserves requiresHumanReview flags in the written JSON', async ({ page }, testInfo) => {
@@ -501,7 +500,7 @@ test.describe('requiresHumanReview lifecycle', () => {
     await openFormWithFallback(page, fixturePath);
 
     const downloadPromise = page.waitForEvent('download');
-    await page.locator('#footer-save-button').click();
+    await page.locator('#save-button').click();
     const download = await downloadPromise;
     const savedPath = testInfo.outputPath('draft-' + download.suggestedFilename());
     await download.saveAs(savedPath);
@@ -518,7 +517,7 @@ test.describe('requiresHumanReview lifecycle', () => {
     expect(tabFields.find((f) => f.fieldId === 'preferred-channel').requiresHumanReview).toBe(true);
   });
 
-  test('Save & Mark Submitted purges every requiresHumanReview flag from the written JSON', async ({ page }, testInfo) => {
+  test('Mark Feedback as Complete purges every requiresHumanReview flag from the written JSON', async ({ page }, testInfo) => {
     test.info().annotations.push({ type: 'test-id', description: TEST_IDS.reviewSubmitPurges });
 
     const fixturePath = await writeFixture(testInfo, 'ai-prefilled.form.json', buildAiPrefilledFixture());
@@ -527,7 +526,7 @@ test.describe('requiresHumanReview lifecycle', () => {
     await page.locator('#confirm-all-button').click();
 
     const downloadPromise = page.waitForEvent('download');
-    await page.locator('#footer-submit-button').click();
+    await page.locator('#mark-complete-button').click();
     const download = await downloadPromise;
     const savedPath = testInfo.outputPath('submitted-' + download.suggestedFilename());
     await download.saveAs(savedPath);
@@ -669,10 +668,10 @@ test.describe('Submitted-form regression guard', () => {
 
     await page.locator('#confirm-all-button').click();
     await expect(page.locator('#review-badge')).toBeHidden();
-    await expect(page.locator('#footer-submit-button')).toBeEnabled();
+    await expect(page.locator('#mark-complete-button')).toBeEnabled();
 
     const downloadPromise = page.waitForEvent('download');
-    await page.locator('#footer-submit-button').click();
+    await page.locator('#mark-complete-button').click();
     const download = await downloadPromise;
     const submittedPath = testInfo.outputPath('submitted-' + download.suggestedFilename());
     await download.saveAs(submittedPath);
@@ -703,7 +702,7 @@ test.describe('Submitted-form regression guard', () => {
 
     await page.locator('#confirm-all-button').click();
     const downloadPromise = page.waitForEvent('download');
-    await page.locator('#footer-submit-button').click();
+    await page.locator('#mark-complete-button').click();
     const download = await downloadPromise;
     const submittedPath = testInfo.outputPath('submitted-' + download.suggestedFilename());
     await download.saveAs(submittedPath);

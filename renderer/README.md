@@ -42,7 +42,7 @@ everything runs client-side.
    controls; the bottom summary bar tracks remaining work.
 
 5. Click **Save** at any time to write your progress back into the JSON
-   file. Click **Save & Mark Submitted** to lock in the final copy —
+   file. Click **Mark Feedback as Complete** to lock in the final copy —
    the renderer will scroll you to the first unresolved problem if the
    form still has errors or empty required fields.
 

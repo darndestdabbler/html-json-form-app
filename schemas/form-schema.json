@@ -34,7 +34,7 @@
     },
     "archivedAt": {
       "$ref": "#/$defs/dateTimeOrEmpty",
-      "description": "ISO 8601 UTC timestamp written exclusively by the renderer's Export-for-archive flow. Plain Save and Print / Save as PDF never set this field. Used to pair a printed PDF with the JSON state that produced it."
+      "description": "Legacy ISO 8601 UTC timestamp written by earlier versions of the renderer. The renderer no longer writes it; the property is kept so files saved by those versions still validate."
     },
     "status": {
       "$ref": "#/$defs/formStatus"
@@ -296,7 +296,7 @@
             },
             "secondary": {
               "type": "string",
-              "description": "Optional CSS color used for the topbar's secondary actions (Print / Save as PDF, Export for archive). Defaults to the renderer's built-in secondary treatment when omitted."
+              "description": "Optional CSS color for the renderer's --secondary color token, checked for contrast against the surface color. No built-in control uses the secondary treatment today. Defaults to the renderer's built-in secondary token when omitted."
             },
             "danger": {
               "type": "string",
@@ -580,7 +580,7 @@
         },
         "requiresHumanReview": {
           "type": "boolean",
-          "description": "When true on a populated field, the renderer treats the value as AI-suggested until the human either edits the field or explicitly confirms it. Preserved in drafts on plain Save; purged on Save & Mark Submitted because submission is the human certification."
+          "description": "When true on a populated field, the renderer treats the value as AI-suggested until the human either edits the field or explicitly confirms it. Preserved in drafts on plain Save; purged on Mark Feedback as Complete because submission is the human certification."
         },
         "questionHtml": {
           "type": "string",

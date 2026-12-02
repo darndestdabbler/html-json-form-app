@@ -24,7 +24,7 @@ This project is committed to WCAG 2.1 Level AA accessibility. This commitment is
 
 ## Archival and PDF/A
 
-True PDF/A archival is not implemented today. The renderer ships with browser print-to-PDF functionality and adds a deterministic SHA-256 footer checksum. The optional "Export for archive" two-step flow also writes an `archivedAt` timestamp into the saved JSON. For the planned path to a full PDF/A-2b companion CLI, including its design stub (Python + WeasyPrint candidate), refer to [`docs/planning/pdf-archival-upgrade.md`](docs/planning/pdf-archival-upgrade.md). This future CLI would reuse the same `deterministicStringify` checksum to ensure footer consistency, but its development is intentionally deferred until a real consumer surfaces a regulated-archival requirement.
+True PDF/A archival is not implemented today. Printing the page from the browser (Ctrl+P, including to PDF) uses the renderer's print stylesheet, which adds a printed footer with a deterministic SHA-256 checksum of the form's state. For the planned path to a full PDF/A-2b companion CLI, including its design stub (Python + WeasyPrint candidate), refer to [`docs/planning/pdf-archival-upgrade.md`](docs/planning/pdf-archival-upgrade.md). This future CLI would reuse the same `deterministicStringify` checksum to ensure footer consistency, but its development is intentionally deferred until a real consumer surfaces a regulated-archival requirement.
 
 ## Quick start
 
@@ -45,14 +45,14 @@ Form App cannot know how a given form travels. When a person passes the form alo
 1. Download the `.json` file.
 2. Open <https://formapp.darndestdabbler.org/>, click **Choose a Form File**, and pick the file.
 3. Fill it in.
-4. Click **Save & Mark Submitted**.
+4. Click **Mark Feedback as Complete**.
 5. Send the saved file back (by email, for example).
 
 An AI that writes a form for someone to pass along drafts those instructions with it.
 
 ### Telling a finished copy
 
-A finished copy has a top-level `status` of `"submitted"`. **Save & Mark Submitted** sets it, and only once every required field is filled in, no field fails its validation, and the person has confirmed every value the AI pre-filled with `requiresHumanReview`. Plain **Save** leaves `"in-progress"`. A copy nobody has edited yet stays `"blank"`.
+A finished copy has a top-level `status` of `"submitted"`. **Mark Feedback as Complete** sets it, and only once every required field is filled in, no field fails its validation, and the person has confirmed every value the AI pre-filled with `requiresHumanReview`. Plain **Save** leaves `"in-progress"`. A copy nobody has edited yet stays `"blank"`.
 
 ### Writing a form
 

@@ -16,7 +16,6 @@ template, a future extractor — should conform to this schema.
 | `formVersion` | No | Schema/content version for the form definition |
 | `createdBy` / `createdDate` | No | Who created the form definition and when |
 | `submittedBy` / `submittedDate` | No | Filled in by the renderer/user |
-| `archivedAt` | No | ISO 8601 UTC timestamp. Written **only** by the renderer's Export-for-archive flow (see Archival below); plain Save and Print / Save as PDF never set or alter it |
 | `status` | No | `blank`, `in-progress`, or `submitted` |
 | `configuration` | No | Renderer-owned UI state |
 | `branding` | No | Optional lightweight shell theming; see Branding below |
@@ -112,7 +111,7 @@ confirmation pass before the data can be trusted downstream. Any field
 in the schema may carry an optional `requiresHumanReview` boolean
 (default `false`) on the field definition. When set on a populated
 field, the renderer surfaces it as *AI-suggested, please confirm* and
-blocks `Save & Mark Submitted` until the human resolves every flag.
+blocks `Mark Feedback as Complete` until the human resolves every flag.
 
 The flag has the following lifecycle:
 
@@ -122,9 +121,9 @@ The flag has the following lifecycle:
 | Per-field "Accept" control clicked | Cleared on that field |
 | Topbar "Confirm all reviewed" clicked (after the "Are you sure?" guard) | Cleared on every flagged field |
 | Plain `Save` (draft) | Preserved in the saved JSON so the next open can continue the review |
-| `Save & Mark Submitted` | **Purged from every field in the saved JSON.** Submission is the human certification — a downstream consumer reading a submitted form must never see leftover review flags |
+| `Mark Feedback as Complete` | **Purged from every field in the saved JSON.** Submission is the human certification — a downstream consumer reading a submitted form must never see leftover review flags |
 
-The submit-block is the UX guard: `Save & Mark Submitted` is disabled
+The submit-block is the UX guard: `Mark Feedback as Complete` is disabled
 while any flag remains, and the topbar review badge reports the
 remaining count as the block reason. The purge transformation is the
 defensive data-integrity backup that runs on the submit code path
@@ -231,7 +230,7 @@ The optional top-level `branding` object lets a form definition lightly customiz
 | `colors.primary` | `string` (CSS color) | Overrides the accent color used for buttons and active navigation |
 | `colors.surface` | `string` (CSS color) | Overrides the topbar background color |
 | `colors.onSurface` | `string` (CSS color) | Overrides the topbar application-name text color |
-| `colors.secondary` | `string` (CSS color) | Overrides the color used for the topbar's secondary actions (Print / Save as PDF, Export for archive). When omitted, the renderer's built-in secondary treatment applies |
+| `colors.secondary` | `string` (CSS color) | Sets the renderer's `--secondary` color token and is checked for contrast against the surface color. No built-in control uses the secondary treatment today. When omitted, the renderer's built-in secondary token applies |
 | `colors.danger` | `string` (CSS color) | Overrides the color used for required-field markers (the asterisk) and invalid-field treatments (error text, invalid borders). When omitted, the renderer's built-in danger color (`#b91c1c`) applies |
 
 All branding fields are optional. The renderer applies sensible defaults for any field that is omitted and clears applied branding automatically when a new form without branding is opened.
@@ -257,9 +256,7 @@ The optional top-level `favicon` field accepts an absolute URL, a relative path,
 
 ## Archival
 
-The optional top-level `archivedAt` field carries an ISO 8601 UTC timestamp recording when a saved `.form.json` was paired with a printed PDF through the renderer's **Export for archive** flow. The field is mutated **only** by that flow — plain `Save`, `Save & Mark Submitted`, and `Print / Save as PDF` never set, clear, or rewrite it. The honesty contract behind that separation is documented in `docs/planning/rework-proposal.md` §5f: the renderer cannot verify that a browser print dialog actually produced a saved PDF, so it does not stamp metadata on print *request*; only the explicit two-step archival opt-in records a timestamp.
-
-Existing samples without `archivedAt` continue to load unchanged; the field is additive. The design path to a future PDF/A-2b companion CLI that reuses the same `deterministicStringify`-driven SHA-256 checksum lives in `docs/planning/pdf-archival-upgrade.md`.
+Printing the page from the browser (Ctrl+P, including to PDF) uses the renderer's print stylesheet: toolbars and navigation are hidden, and a printed footer carries the form title, the submitted-by name when set, a deterministic SHA-256 checksum of the form's state, and the render time. Printing writes nothing into the form JSON: the renderer cannot verify that a print dialog produced a saved PDF, so it records no metadata on print. The design path to a future PDF/A-2b companion CLI that reuses the same `deterministicStringify`-driven SHA-256 checksum lives in `docs/planning/pdf-archival-upgrade.md`.
 
 ## Access Code Gate
 

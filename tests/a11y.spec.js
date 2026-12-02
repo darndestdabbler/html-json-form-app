@@ -16,8 +16,9 @@ const SAMPLES = [
 ];
 
 const TOPBAR_ACTION_BUTTON_IDS = {
-  footerSave: 'footer-save-button',
-  footerSubmit: 'footer-submit-button',
+  open: 'open-button',
+  save: 'save-button',
+  markComplete: 'mark-complete-button',
 };
 
 const consoleErrorsByPage = new WeakMap();
@@ -271,26 +272,21 @@ test.describe('Workflow-level focus', () => {
     // access-code-gate set's responsibility per the spec.
   });
 
-  test('completed form: tabbing past the last field lands on the Save then Save & Mark Submitted controls', async ({ page }) => {
+  test('completed form: the top bar reaches Open Form, Save, then Mark Feedback as Complete by Tab', async ({ page }) => {
     await openFormWithFallback(page, samplePath('simple-contact.form.json'));
     await expect(page.locator('#form-sections')).toBeVisible();
+    // simple-contact loads complete, so Mark Feedback as Complete is enabled
+    // and focusable. The top bar is the one place to save and finish: there
+    // is no action row after the form.
+    await expect(page.locator(`#${TOPBAR_ACTION_BUTTON_IDS.markComplete}`)).toBeEnabled();
 
-    const lastFieldFocusable = page
-      .locator('#section-contact-details .field[data-field-id="message"]')
-      .locator('input, select, textarea')
-      .first();
-    await lastFieldFocusable.focus();
-
-    await page.keyboard.press('Tab');
-    expect(await page.evaluate(() => document.activeElement && document.activeElement.id)).toBe(TOPBAR_ACTION_BUTTON_IDS.footerSave);
+    await page.locator(`#${TOPBAR_ACTION_BUTTON_IDS.open}`).focus();
 
     await page.keyboard.press('Tab');
-    expect(await page.evaluate(() => document.activeElement && document.activeElement.id)).toBe(TOPBAR_ACTION_BUTTON_IDS.footerSubmit);
-    // NOTE: rework-proposal.md §5g says "tabbing past the last field lands
-    // on the Save / Save & Mark Submitted controls" without naming the DOM
-    // location of those controls. The action row's #footer-save-button and
-    // #footer-submit-button are the natural post-form sequence in this
-    // renderer; the topbar Save sits before the form in document order.
+    expect(await page.evaluate(() => document.activeElement && document.activeElement.id)).toBe(TOPBAR_ACTION_BUTTON_IDS.save);
+
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => document.activeElement && document.activeElement.id)).toBe(TOPBAR_ACTION_BUTTON_IDS.markComplete);
   });
 });
 
@@ -311,7 +307,7 @@ test.describe('Focus-visibility custom contrast assertion', () => {
     await expect(page.locator('#form-sections')).toBeVisible();
 
     // Representative interactive surfaces: topbar control, text input,
-    // textarea, and footer action buttons.
+    // textarea, and the top bar's Save and Mark Feedback as Complete.
     const targets = [
       { name: 'topbar Open button', locator: page.locator('#open-button') },
       {
@@ -328,8 +324,8 @@ test.describe('Focus-visibility custom contrast assertion', () => {
           .locator('textarea')
           .first(),
       },
-      { name: 'footer Save button', locator: page.locator('#footer-save-button') },
-      { name: 'footer Save & Mark Submitted button', locator: page.locator('#footer-submit-button') },
+      { name: 'topbar Save button', locator: page.locator('#save-button') },
+      { name: 'topbar Mark Feedback as Complete button', locator: page.locator('#mark-complete-button') },
     ];
 
     for (const target of targets) {

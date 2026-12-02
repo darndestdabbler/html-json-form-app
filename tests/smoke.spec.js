@@ -49,5 +49,17 @@ test.describe('renderer smoke', () => {
     await expect(page.locator('#navigation-list')).toBeVisible();
     await expect(page.locator('#status-pill')).toBeVisible();
     await expect(page.locator('#submitted-by-input')).toBeVisible();
+
+    // The top bar is the one place to save and finish: Open Form, Save and
+    // Mark Feedback as Complete, with no Print, Export for archive or bottom
+    // Save card anywhere on the page.
+    const topbar = page.locator('#topbar');
+    await expect(topbar.getByRole('button', { name: 'Open Form' })).toBeVisible();
+    await expect(topbar.getByRole('button', { name: 'Save', exact: true })).toBeEnabled();
+    await expect(topbar.getByRole('button', { name: 'Mark Feedback as Complete' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Save', exact: true })).toHaveCount(1);
+    await expect(page.getByRole('button', { name: /Print/ })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /Export for archive/ })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /Mark Submitted/ })).toHaveCount(0);
   });
 });
