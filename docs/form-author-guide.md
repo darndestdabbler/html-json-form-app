@@ -1,0 +1,129 @@
+# Form Author Guide
+
+> **Purpose:** Practical guidance for authors who produce `.form.json`
+> files that the renderer in `renderer/index.html` will open. Intended
+> audience: humans designing forms by hand and AI engines emitting
+> `.form.json` from upstream sources. This guide will grow as more
+> author-facing decisions accumulate across future session sets.
+
+The renderer is intentionally narrow: it renders forms and captures
+structured data. Anything it deliberately does not handle is listed
+here with the recommended pattern.
+
+---
+
+## File attachments — naming convention, not inline upload
+
+The renderer does not provide a `file` field type and does not
+support inline file uploads. When a form needs to be accompanied by
+attachments (photos, scanned documents, supplemental PDFs), instruct
+the user to save those files alongside the saved `.form.json` using
+the naming convention below:
+
+```
+<form-slug>-<fieldId>-<userInitials>.<ext>
+```
+
+- `form-slug` — short kebab-case identifier the author chose for the
+  form. Recommend keeping it stable across versions; e.g.
+  `intake-2026`.
+- `fieldId` — the `fieldId` that the attachment relates to, taken from
+  the form schema. Using the schema's `fieldId` keeps the convention
+  parseable by downstream tooling.
+- `userInitials` — short identifier for the user the attachment
+  belongs to. Initials are sufficient for small workgroups; substitute
+  a longer identifier (employee ID, short SSO username) if collisions
+  are likely.
+- `<ext>` — the natural file extension (`.pdf`, `.jpg`, `.png`, ...).
+
+Examples:
+
+- `intake-2026-photo-id-jd.jpg` — front-of-license scan for
+  fieldId `photo-id`, user JD.
+- `expense-2026-Q1-receipt-eb.pdf` — receipt for fieldId
+  `receipt`, user EB.
+
+The form author should call out this convention in the form's
+`formDescription` or in a `label`-type field at the top of the
+relevant section so users know where to put their attachments and
+how to name them. The renderer does not validate file presence;
+downstream archival or review tooling can match attachments to
+`.form.json` records by parsing the filename pattern.
+
+**Why no inline upload?** A single-file HTML renderer cannot durably
+persist binary attachments to disk without a server, and a base64
+blob inside `.form.json` bloats the file in ways that hurt review,
+print, and archival. The naming convention sidesteps this without
+sacrificing the audit trail.
+
+---
+
+## Signatures — point users at an external service
+
+The renderer does not provide a `signature` field type and will not
+in the foreseeable future. A drawn-line SVG inside a `.form.json`
+is signature theater, not a binding signature, and shipping it would
+invite that misuse.
+
+When a form requires a binding signature, instruct the user to use
+an established e-signature service for the signing step and to
+attach the signed PDF using the file-attachment naming convention
+above. Established services suitable for most needs:
+
+- **DocuSign** (`https://www.docusign.com/`) — broad legal
+  acceptance, well-known to reviewers.
+- **An online notary** (a regulated e-notarization service in the
+  user's jurisdiction) — required when notarization is the
+  binding step.
+
+The form's `formDescription` or a `label`-type field should name
+the chosen service and link directly to where the user can sign
+the relevant document. The renderer captures the rest of the
+structured data; the signing step lives where signatures legally
+belong.
+
+---
+
+## Calling text out in authored HTML
+
+Authored HTML (`questionHtml`, `html-block`, `branding.footer.html`)
+cannot carry inline `style` attributes: the sanitizer strips them.
+Use these instead. Each is named for what it means, so a later
+restyle of the renderer breaks no form.
+
+| To show | Write |
+| --- | --- |
+| Highlighted text | `Due <mark>within 45 days</mark>.` |
+| Removed text | `<del>30 days</del>` |
+| Added text | `<ins>45 days</ins>` |
+| A change (removed, then added) | `Changed: <del>30 days</del> <ins>45 days</ins>` |
+| Important text | `<span class="important">Report every household member.</span>` |
+| Secondary text | `<p class="muted">Rules are updated each January.</p>` |
+
+`<strong>`, `<em>`, `<code>` and `<pre>` work as before. Every other
+class the renderer uses, such as `required-badge`, is internal and may
+change without notice; do not borrow one to get a look.
+
+`<del>` and `<ins>` are not announced by screen readers by default,
+so where the difference matters, say it in words too — "Changed:
+<del>30 days</del> <ins>45 days</ins>" rather than the two tags
+alone. Likewise `important` is bold as well as coloured, but the
+words themselves should carry the urgency.
+
+`renderer/samples/ai-question-html.form.json` shows all of these.
+
+---
+
+## What this guide will cover later
+
+Future session sets will add author-facing guidance for:
+
+- Brand-color contrast and footer/favicon authoring (set 7).
+- The access-code gate's hashed-secret schema block, including
+  the explicit security boundary statement (set 5).
+- Print-to-PDF expectations (browser print, Ctrl+P): page-break
+  behavior and rendered-footer provenance (set 4).
+
+This guide is intentionally short today. Add to it when a new
+author-facing decision lands; do not let it become a graveyard of
+deferred features.

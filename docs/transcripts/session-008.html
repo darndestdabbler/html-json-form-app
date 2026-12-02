@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 008 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 008 transcript</h1>
+<p class="stamp">Rendered 2026-12-02T10:44:42.768Z by dabbler-ai-router 3.42.0 at c81c1a4405c1a69a1262822c13be924e8084f421.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-02T05:40:13.814-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 8: Fit the welcome page to a desktop window</h3>
+<p>Seen on the live site after Session 7, on a desktop browser:</p>
+<ul><li>The welcome text sits in a narrow column on the left (paragraphs are capped at <code>54ch</code>), leaving most of the card empty.</li><li><strong>Choose a Form File</strong> and the &quot;For AI&quot; note fall below the fold.</li><li>The status card above the welcome is tall and mostly empty before a form is loaded: the status pill (&quot;Blank&quot;), <strong>Submitted By</strong> and &quot;No unsaved changes.&quot; mean nothing until a form is open.</li></ul>
+<p>Forms are mostly filled in on a desktop or laptop, so lay the page out for that first, and keep it working on a narrow screen. <strong>Choose a Form File</strong> stays at the bottom of the welcome: <strong>Open Form</strong> is in the top bar.</p>
+<ol><li>Register.</li><li>In <code>renderer/index.html</code>, using the page's existing styles and no new CSS system:</li></ol>
+<ul><li>Lay the empty state's content out as one column up to about <code>72ch</code> wide, centred in the card, with the text still left-aligned. On a narrow screen the column takes the full width.</li><li>While no form is loaded, hide the status pill, <strong>Submitted By</strong> and the <code>#canvas-meta</code> line, so the status card is one short row (&quot;No file loaded&quot; and its subtitle). They show as today once a form loads.</li><li>Together, these bring <strong>Choose a Form File</strong> and the &quot;For AI&quot; note into view without scrolling in a 1366×768 laptop window.</li></ul>
+<ol><li>In <code>tests/smoke.spec.js</code>, at a 1366×768 viewport, assert that on the empty state <strong>Choose a Form File</strong> and the &quot;How to write a form&quot; link are in the viewport, and the status pill and <strong>Submitted By</strong> are hidden; and that once a sample loads through <code>?sample=</code>, the status pill and <strong>Submitted By</strong> are visible.</li></ol>
+<p><strong>Shown to work by:</strong> the run of record (the <code>node</code> suite, <code>npm test</code>), including the smoke assertions and the a11y suite; after the framework pushes, <code>gh run list</code> shows the workflow green, and <code>https://formapp.darndestdabbler.org/</code> in a desktop browser shows the welcome as a centred column, a one-row status card, and the button without scrolling.</p>
+<h2>Work Plan</h2>
+<p>Fit the welcome page to a desktop window. In renderer/index.html, using the page's existing styles and no new CSS system, the empty state's content becomes one left-aligned column up to 72ch wide centred in its card (a single <code>minmax(0, 72ch)</code> grid track with <code>justify-content: center</code>, replacing the 54ch paragraph cap), which takes the full width on a narrow screen; and while no form is loaded the status pill, Submitted By and the #canvas-meta line are hidden by starting them <code>hidden</code> in the markup and un-hiding them in renderForm, so the status card is one short row (&quot;No file loaded&quot; and its subtitle). Together these bring Choose a Form File and the &quot;For AI&quot; note into view in a 1366x768 window. tests/smoke.spec.js asserts at 1366x768 that on the empty state Choose a Form File and the &quot;How to write a form&quot; link are in the viewport and the status pill and Submitted By are hidden, and that after a ?sample= load the status pill and Submitted By are visible.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/html-json-form-app/commit/6b92ba55f218bd99aa1fa8ebd4a62861582fd50e"><code>6b92ba55f218bd99aa1fa8ebd4a62861582fd50e</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Welcome fits desktop</td><td><p>In renderer/index.html: change .empty-state to lay its children out in one grid column <code>minmax(0, 72ch)</code> centred with <code>justify-content: center</code> (items keep <code>justify-items: start</code>, text stays left-aligned) and drop the <code>max-width: 54ch</code> cap on <code>.empty-state p</code>, so the column fills the card on a narrow screen. Give the <code>.canvas-form-meta</code> div the id <code>canvas-form-meta</code> and start it and <code>#canvas-meta</code> with the <code>hidden</code> attribute; in renderForm, where #empty-state is hidden, set both <code>.hidden = false</code> so they show as today once a form loads. No new CSS system.</p></td><td><span class="mono">renderer/index.html</span></td><td><code>node -e const t=require('fs').readFileSync('renderer/index.html','utf8');const css=t.match(/\.empty-state \{[\s\S]*?\}/);if(!css||!css[0].includes('72ch')||!css[0].includes('justify-content: center'))throw new Error('.empty-state is not a centred 72ch column');if(t.includes('max-width: 54ch'))throw new Error('54ch cap still present');if(!/&lt;div id=&quot;canvas-form-meta&quot; class=&quot;canvas-form-meta&quot; hidden&gt;/.test(t))throw new Error('#canvas-form-meta not hidden at start');if(!/&lt;div id=&quot;canvas-meta&quot; class=&quot;canvas-meta&quot; hidden&gt;/.test(t))throw new Error('#canvas-meta not hidden at start');const r=t.slice(t.indexOf('function renderForm('));const body=r.slice(0,r.indexOf('setCanvasState('));if(!body.includes('canvasFormMeta.hidden = false')||!body.includes('canvasMeta.hidden = false'))throw new Error('renderForm does not un-hide the status meta')</code><br><code>node node_modules/@playwright/test/cli.js test tests/smoke.spec.js tests/simple-contact.spec.js</code></td><td>yes</td></tr>
+<tr><td>Smoke desktop welcome</td><td><p>In tests/smoke.spec.js, at a 1366x768 viewport, assert that on the empty state #empty-open-button (Choose a Form File) and the &quot;How to write a form&quot; link are in the viewport (toBeInViewport) and #status-pill and #submitted-by-input are hidden; and that once simple-contact loads through ?sample=, #status-pill and #submitted-by-input are visible.</p></td><td><span class="mono">tests/smoke.spec.js</span></td><td><code>node node_modules/@playwright/test/cli.js test tests/smoke.spec.js</code></td><td>yes</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[10:40:13]</span> <span class="muted">run-started</span> session=008 mode=pull</div>
+<div class="line"><span class="at">[10:40:13]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[10:41:01]</span> <span class="muted">run-resumed</span> session=008 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[10:41:01]</span> <span class="muted">answer-taken</span> steps=2</div>
+<div class="line"><span class="at">[10:41:01]</span> <span class="muted">plan-accepted</span> steps=[&quot;welcome-fits-desktop&quot;,&quot;smoke-desktop-welcome&quot;]</div>
+<div class="line"><span class="at">[10:41:02]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[10:41:02]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=welcome-fits-desktop</div>
+<div class="line"><span class="at">[10:42:05]</span> <span class="muted">run-resumed</span> session=008 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[10:42:05]</span> <span class="muted">answer-taken</span> seq=2 step=welcome-fits-desktop status=done notes=Empty state is one centred minmax(0,72ch) grid column with 54ch cap dropped; #canvas-form-meta and #canvas-meta start hidden and renderForm un-hides them. Measured at 1366x768: button and How to write a form link sit inside the viewport.</div>
+<div class="line"><span class="at">[10:42:05]</span> <span class="muted">check-started</span> step=welcome-fits-desktop argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const t=require('fs').readFileSync('renderer/index.html','utf8');const css=t.match(/\\.empty-state \\{[\\s\\S]*?\\}/);if(!css||!css[0].includes('72ch')||!css[0].includes('justify-content: center'))throw new Error('.empty-state is not a centred 72ch column');if(t.includes('max-width: 54ch'))throw new Error('54ch cap still present');if(!/&lt;div id=\&quot;canvas-form-meta\&quot; class=\&quot;canvas-form-meta\&quot; hidden&gt;/.test(t))throw new Error('#canvas-form-meta not hidden at start');if(!/&lt;div id=\&quot;canvas-meta\&quot; class=\&quot;canvas-meta\&quot; hidden&gt;/.test(t))throw new Error('#canvas-meta not hidden at start');const r=t.slice(t.indexOf('function renderForm('));const body=r.slice(0,r.indexOf('setCanvasState('));if(!body.includes('canvasFormMeta.hidden = false')||!body.includes('canvasMeta.hidden = false'))throw new Error('renderForm does not un-hide the status meta')&quot;]</div>
+<div class="line"><span class="at">[10:42:06]</span> <span class="muted">check-ended</span> step=welcome-fits-desktop argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const t=require('fs').readFileSync('renderer/index.html','utf8');const css=t.match(/\\.empty-state \\{[\\s\\S]*?\\}/);if(!css||!css[0].includes('72ch')||!css[0].includes('justify-content: center'))throw new Error('.empty-state is not a centred 72ch column');if(t.includes('max-width: 54ch'))throw new Error('54ch cap still present');if(!/&lt;div id=\&quot;canvas-form-meta\&quot; class=\&quot;canvas-form-meta\&quot; hidden&gt;/.test(t))throw new Error('#canvas-form-meta not hidden at start');if(!/&lt;div id=\&quot;canvas-meta\&quot; class=\&quot;canvas-meta\&quot; hidden&gt;/.test(t))throw new Error('#canvas-meta not hidden at start');const r=t.slice(t.indexOf('function renderForm('));const body=r.slice(0,r.indexOf('setCanvasState('));if(!body.includes('canvasFormMeta.hidden = false')||!body.includes('canvasMeta.hidden = false'))throw new Error('renderForm does not un-hide the status meta')&quot;] outcome=<span class="good">passed</span> seconds=0</div>
+<div class="line"><span class="at">[10:42:06]</span> <span class="muted">check-started</span> step=welcome-fits-desktop argv=[&quot;node&quot;,&quot;node_modules/@playwright/test/cli.js&quot;,&quot;test&quot;,&quot;tests/smoke.spec.js&quot;,&quot;tests/simple-contact.spec.js&quot;]</div>
+<div class="line"><span class="at">[10:42:15]</span> <span class="muted">check-ended</span> step=welcome-fits-desktop argv=[&quot;node&quot;,&quot;node_modules/@playwright/test/cli.js&quot;,&quot;test&quot;,&quot;tests/smoke.spec.js&quot;,&quot;tests/simple-contact.spec.js&quot;] outcome=<span class="good">passed</span> seconds=9</div>
+<div class="line"><span class="at">[10:42:15]</span> <span class="muted">report-accepted</span> seq=2 step=welcome-fits-desktop files=[&quot;renderer/index.html&quot;] notes=Empty state is one centred minmax(0,72ch) grid column with 54ch cap dropped; #canvas-form-meta and #canvas-meta start hidden and renderForm un-hides them. Measured at 1366x768: button and How to write a form link sit inside the viewport.</div>
+<div class="line"><span class="at">[10:42:15]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=smoke-desktop-welcome</div>
+<div class="line"><span class="at">[10:42:37]</span> <span class="muted">run-resumed</span> session=008 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[10:42:37]</span> <span class="muted">answer-taken</span> seq=3 step=smoke-desktop-welcome status=done notes=Smoke suite runs at 1366x768: empty state asserts Choose a Form File and How to write a form are in the viewport and status pill and Submitted By are hidden; the ?sample= load asserts both visible.</div>
+<div class="line"><span class="at">[10:42:38]</span> <span class="muted">check-started</span> step=smoke-desktop-welcome argv=[&quot;node&quot;,&quot;node_modules/@playwright/test/cli.js&quot;,&quot;test&quot;,&quot;tests/smoke.spec.js&quot;]</div>
+<div class="line"><span class="at">[10:42:43]</span> <span class="muted">check-ended</span> step=smoke-desktop-welcome argv=[&quot;node&quot;,&quot;node_modules/@playwright/test/cli.js&quot;,&quot;test&quot;,&quot;tests/smoke.spec.js&quot;] outcome=<span class="good">passed</span> seconds=6</div>
+<div class="line"><span class="at">[10:42:44]</span> <span class="muted">report-accepted</span> seq=3 step=smoke-desktop-welcome files=[&quot;tests/smoke.spec.js&quot;] notes=Smoke suite runs at 1366x768: empty state asserts Choose a Form File and How to write a form are in the viewport and status pill and Submitted By are hidden; the ?sample= load asserts both visible.</div>
+<div class="line"><span class="at">[10:42:44]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[10:42:44]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[10:42:44]</span> <span class="muted">job-started</span> name=verification pid=39236 log=.dabbler/runs/s8/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[10:43:59]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s8/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[10:43:59]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[10:43:59]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[10:43:59]</span> <span class="muted">run-of-record</span> suite=node stage=final-full why=node declares no select command=npm test</div>
+<div class="line"><span class="at">[10:43:59]</span> <span class="muted">job-started</span> name=run of record: node pid=63340 log=.dabbler/runs/s8/driver/jobs/run-of-record-node.log</div>
+<div class="line"><span class="at">[10:44:33]</span> <span class="muted">job-finished</span> name=run of record: node exit=<span class="good">0</span> log=.dabbler/runs/s8/driver/jobs/run-of-record-node.log</div>
+<div class="line"><span class="at">[10:44:33]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[10:44:33]</span> <span class="muted">committing</span> subject=Session 8: Fit the welcome page to a desktop window</div>
+<div class="line"><span class="at">[10:44:34]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[10:44:36]</span> <span class="muted">landed</span> commit=6b92ba55f218bd99aa1fa8ebd4a62861582fd50e</div>
+<div class="line"><span class="at">[10:44:36]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[10:44:36]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[10:44:36]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[10:44:36]</span> <span class="muted">job-started</span> name=close pid=35600 log=.dabbler/runs/s8/driver/jobs/close.log</div>
+<div class="line"><span class="at">[10:44:42]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s8/driver/jobs/close.log</div>
+<div class="line"><span class="at">[10:44:42]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[10:44:42]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gpt-6.1-terra</td><td>openai</td><td>api</td><td><details><summary>2 findings</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>**Location:** `tests/smoke.spec.js` → **Fix:** Assert full viewport intersection for the button and the entire AI note. At 1366×768, the current `toBeInViewport()` assertions could pass if only a sliver of the button or link were visible.</td><td>not answered</td></tr>
+<tr><td>1</td><td><strong>minor</strong></td><td>**Location:** `tests/smoke.spec.js` → **Fix:** On an empty load, assert `#canvas-meta` is hidden; after loading `?sample=samples/simple-contact.form.json`, assert it is visible. The implementation toggles it, but the new smoke assertions would not catch a regression in that toggle.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>node</td><td>final-full</td><td><span class="good">passed</span></td><td>33s</td><td></td><td></td><td></td><td><span class="mono">npm test</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-node</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>
