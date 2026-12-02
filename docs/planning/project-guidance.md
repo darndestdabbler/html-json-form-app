@@ -20,10 +20,10 @@ The file has two top-level sections:
   demoted from over-general principles.
 
 When a principle implies a specific rule, put the principle under Principles
-and the concrete rule under Conventions. At the end of every session set the
+and the concrete rule under Conventions. When a body of work closes, the
 orchestrator proposes reorganization candidates — promotions from Lessons to
 Conventions/Principles, demotions, relocations — and the human accepts or
-rejects each (see `docs/ai-led-session-workflow.md` Step 9, post-notify).
+rejects each.
 
 ---
 
@@ -297,8 +297,7 @@ human before proceeding.
   aligned with the UI Philosophy and Testing Hierarchy principles in
   this document.
 - AI instruction documents (CLAUDE.md, AGENTS.md, GEMINI.md) reference
-  this file and `docs/ai-led-session-workflow.md` so future agent runs
-  inherit the same durable expectations.
+  this file so future agent runs inherit the same durable expectations.
 - When the human gives a session instruction or decision that appears
   durable enough to guide future sessions or future projects, ask
   whether it should be incorporated into this document.

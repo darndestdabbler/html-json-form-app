@@ -53,12 +53,15 @@ testing:
       command: npm test
       expensive: true
       covers:
-        - "."
+        - "renderer/"
+        - "schemas/"
+        - "tests/"
+        - "playwright.config.js"
+        - "package.json"
       runs_whole: true
       test_roots:
-        - "test"
         - "tests"
-      test_glob: "*.test.ts"
+      test_glob: "*.spec.js"
 
   # A source file with no test named after it is shown to the reviewer,
   # and runs the smoke tests where the repository declares some -- a few

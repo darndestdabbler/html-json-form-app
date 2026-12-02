@@ -40,11 +40,6 @@ test-results/
 *.tmp
 .DS_Store
 
-# AI router local state (regenerated per run)
-router-state.db
-ai-router/router-state.db
-*.cost.json
-
 # Dabbler router machine-side state: the run ledger records each
 # verification round after the tree it describes, so committing it
 # makes verified work look like it changed post-verification.

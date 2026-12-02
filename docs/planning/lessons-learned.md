@@ -11,8 +11,7 @@ Unlike `project-guidance.md`, which captures durable principles and
 conventions, this file is for practical lessons learned from actual execution
 in this repo. A lesson that has been applied as the right call in at least
 two different contexts is a promotion candidate for Conventions (or, rarely,
-Principles) in `project-guidance.md`. See `docs/ai-led-session-workflow.md`
-Step 9 (run after the Step 8 notify) for the end-of-session-set reorganization review.
+Principles) in `project-guidance.md`.
 
 ## How To Use This File
 
@@ -148,8 +147,8 @@ intentionally because the router configuration and behavior is shared.
 
 - **Context:** Sessions that generate narrative prose (change logs,
   release notes, summaries) through the AI router.
-- **Failure or friction:** The `documentation` prompt template at
-  `ai-router/prompt-templates/task-types/documentation.md` is shaped for
+- **Failure or friction:** The retired Python router's `documentation`
+  prompt template (removed in session 3; git history keeps it) is shaped for
   "document this code" work (purpose / public API / usage examples /
   caveats). When the content is narrative meta-prose like a change log,
   the wrapped prompt can produce `Gemini Pro 400 Bad Request` on every

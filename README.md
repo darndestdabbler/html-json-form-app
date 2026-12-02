@@ -11,12 +11,12 @@ This project provides a renderer and an associated schema for a flexible, human-
 - `renderer/` — Single-file HTML form renderer (`index.html`) and sample `.form.json` files
 - `schemas/form-schema.json` — JSON Schema describing `.form.json` files
 - `tests/` — Playwright E2E specs
-- `ai-router/` — Python router for delegated AI reasoning tasks and cross-provider verification
-- `scripts/` — Maintenance scripts (e.g. `update-dompurify.ps1` / `.sh` for refreshing the inlined sanitizer; see Contributing)
-- `docs/ai-led-session-workflow.md` — The AI-led session-set workflow
+- `scripts/` — Maintenance scripts (`update-dompurify.ps1` / `.sh` for refreshing the inlined sanitizer; see Contributing)
 - `docs/form-author-guide.md` — Author-facing guidance (attachment naming convention, pointers to external services)
 - `docs/planning/` — Durable principles, lessons learned, the strategic proposal driving the current direction, and the PDF/A archival upgrade design stub
-- `docs/session-sets/` — Per-feature session plans, activity logs, and verifier reviews
+- `docs/sessions/` — The session plan and the records the dabbler framework keeps for each session
+- `docs/transcripts/` — Session transcripts
+- `dabbler.yaml` — The test suites and the paths each one covers
 
 ## Accessibility commitment
 
@@ -43,15 +43,9 @@ To run E2E tests:
 npx playwright test
 ```
 
-To set up the Python router:
-```bash
-python -m venv .venv
-.venv/Scripts/pip install -r ai-router/requirements.txt
-```
-
 ## Contributing
 
-Work is planned and executed in session sets under `docs/session-sets/`, following `docs/ai-led-session-workflow.md`. Each session set includes orchestrator instruction files (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`). The inlined DOMPurify (currently version 3.4.5, SHA-256 `10d5177ae761d2095c7f5225e46803471a46e52a51b238299722791490911eb4`) is refreshed quarterly or on any DOMPurify security advisory by running `scripts/update-dompurify.ps1` (Windows) or `scripts/update-dompurify.sh` (POSIX), which downloads a pinned release, verifies its SHA-256, and re-inlines it between `<!-- BEGIN DOMPurify -->` / `<!-- END DOMPurify -->` sentinels in `renderer/index.html`. The maintenance scripts are the authority for the pinned DOMPurify version and SHA-256; if the README and scripts ever drift, the scripts govern.
+Work is planned and executed in numbered sessions under `docs/sessions/`, driven by the dabbler framework; the orchestrator instruction files (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`) say how. The inlined DOMPurify (currently version 3.4.5, SHA-256 `10d5177ae761d2095c7f5225e46803471a46e52a51b238299722791490911eb4`) is refreshed quarterly or on any DOMPurify security advisory by running `scripts/update-dompurify.ps1` (Windows) or `scripts/update-dompurify.sh` (POSIX), which downloads a pinned release, verifies its SHA-256, and re-inlines it between `<!-- BEGIN DOMPurify -->` / `<!-- END DOMPurify -->` sentinels in `renderer/index.html`. The maintenance scripts are the authority for the pinned DOMPurify version and SHA-256; if the README and scripts ever drift, the scripts govern.
 
 ## License
 

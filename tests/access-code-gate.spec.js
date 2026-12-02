@@ -9,9 +9,8 @@ const SAMPLE_SOURCE_PATH = path.resolve(
 );
 
 // The unhashed GUID whose SHA-256 is embedded in the fixture above.
-// Kept here (and in docs/session-sets/access-code-gate/activity-log.json
-// per the session-1 record) so manual review and automated tests can
-// exercise the unlock path with a known-good value.
+// Kept here so manual review and automated tests can exercise the
+// unlock path with a known-good value.
 const SAMPLE_CODE = 'b3a8c5f6-2d7e-4f1a-9b0c-5e2d8a1f3b04';
 const SAMPLE_HASH = 'b8810dd487ebbb401fcf351cb8658f26565d68e1e7feb93ce68c27f9cb1cccb4';
 

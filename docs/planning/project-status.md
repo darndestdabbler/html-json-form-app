@@ -15,11 +15,10 @@ consumes. The renderer (`renderer/index.html`) opens a `.form.json`
 file, renders the form, validates input, lets the user save or submit,
 and emits the result as `.form.json` — making the same JSON both
 input and output, and therefore an archival format. There is no
-backend and no build step. Development follows an AI-led session
-workflow (spec → sessions → cross-provider verification → commit →
-E2E tests → change log → lessons learned) backed by a Python AI
-router that delegates reasoning tasks to cheaper external models and
-runs cross-provider verification at the end of every session.
+backend and no build step. Development runs in numbered sessions
+driven by the dabbler framework, which plans each session, runs its
+checks and the Playwright suite, and has every session's work
+reviewed by a model from a different provider before it commits.
 
 ---
 
@@ -33,11 +32,10 @@ Everything below is the authoritative source for its topic.
 | Durable strategic commitments (principles, conventions) | `docs/planning/project-guidance.md` |
 | Practical lessons from execution | `docs/planning/lessons-learned.md` |
 | Lessons retired by the rework (preserved, not deleted) | `docs/planning/lessons-learned-archive.md` |
-| Session-set workflow — procedure, rules, router usage, cross-provider verification, Step 7 disagreement, Step 9 reorganization, mandatory rules list | `docs/ai-led-session-workflow.md` |
-| Manifest of hard-deleted / closed session sets | `docs/session-sets/_superseded.md` |
-| Orchestrator bootstrap (API keys, import snippets) | `CLAUDE.md`, `AGENTS.md`, `GEMINI.md` |
-| Router design rationale (rules-first verifier selection, per-task `on_disagreement`, complexity-heuristic stopping point) | Comment blocks inline in `ai-router/router-config.yaml` |
-| LLM instructions used for every routed task | `ai-router/prompt-templates/system-prompts.md`, `task-prompts.md`, `verification.md` |
+| Session plan and session records (written by the dabbler framework) | `docs/sessions/` (`session-plan.md`) |
+| Session transcripts | `docs/transcripts/` |
+| Orchestrator instructions | `CLAUDE.md`, `AGENTS.md`, `GEMINI.md` |
+| Test suites and what they cover | `dabbler.yaml` |
 | Form schema contract | `schemas/form-schema.json` (and its `README.md`) |
 | Renderer entry point | `renderer/index.html` |
 | Sample form data | `renderer/samples/*.form.json` |
@@ -69,27 +67,7 @@ than reconstructing it from conversation history.
 ├── scripts/
 │   ├── update-dompurify.ps1
 │   └── update-dompurify.sh
-├── ai-router/
-│   ├── __init__.py
-│   ├── config.py
-│   ├── metrics.py
-│   ├── models.py
-│   ├── notifications.py
-│   ├── prompting.py
-│   ├── providers.py
-│   ├── report.py
-│   ├── requirements.txt
-│   ├── router-config.yaml
-│   ├── router-metrics.jsonl            (runtime log, not checked in fresh)
-│   ├── session_log.py
-│   ├── utils.py
-│   ├── verification.py
-│   └── prompt-templates/
-│       ├── system-prompts.md
-│       ├── task-prompts.md
-│       └── verification.md
 └── docs/
-    ├── ai-led-session-workflow.md
     ├── form-author-guide.md
     ├── planning/
     │   ├── project-status.md           (this file)
@@ -98,8 +76,8 @@ than reconstructing it from conversation history.
     │   ├── lessons-learned-archive.md
     │   ├── rework-proposal.md
     │   └── pdf-archival-upgrade.md
-    └── session-sets/                   (per-session-set specs + logs)
-        └── _superseded.md
+    ├── sessions/                       (session plan + framework records)
+    └── transcripts/                    (session transcripts)
 ```
 
 UAT execution lives in the sibling `uat-checklist-editor` repo;
@@ -117,17 +95,12 @@ uploaded project knowledge is the source of truth for durable workflow
 and governance context. A compact upload set is usually sufficient:
 
 - The three orchestrator instruction files (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`)
-- `docs/ai-led-session-workflow.md`
 - `docs/planning/project-status.md` (this file)
 - `docs/planning/project-guidance.md`
 - `docs/planning/lessons-learned.md`
 - `docs/planning/rework-proposal.md`
-- `ai-router/router-config.yaml`
-- The three prompt-template files
+- `docs/sessions/session-plan.md`
 - `schemas/form-schema.json` (when schema-relevant)
-
-Python router modules are uploaded only when a session actually edits
-them.
 
 ---
 
