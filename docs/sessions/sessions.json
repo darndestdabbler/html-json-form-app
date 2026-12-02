@@ -114,9 +114,9 @@
     {
       "number": 6,
       "title": "Upgrade Playwright and pin the CI runner to Ubuntu 26.04",
-      "status": "in-progress",
+      "status": "complete",
       "startedAt": "2026-12-02T04:53:27.443000-05:00",
-      "completedAt": null,
+      "completedAt": "2026-12-02T04:56:27.228000-05:00",
       "orchestrator": {
         "engine": "claude-code",
         "provider": "anthropic",
