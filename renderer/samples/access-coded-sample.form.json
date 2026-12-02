@@ -1,0 +1,78 @@
+{
+  "formTitle": "Access-Coded Sample Form",
+  "formDescription": "Sample form demonstrating the optional access-code gate. The intro section is visible without unlocking; the private-details section is gated.",
+  "formVersion": "1.0",
+  "createdBy": "html-json-form-app sample",
+  "createdDate": "2026-05-19T09:00:00Z",
+  "submittedBy": "",
+  "submittedDate": "",
+  "status": "blank",
+  "configuration": {
+    "activeTabs": {}
+  },
+  "accessCode": {
+    "hashAlgorithm": "SHA-256",
+    "hash": "b8810dd487ebbb401fcf351cb8658f26565d68e1e7feb93ce68c27f9cb1cccb4",
+    "unlockMessage": "Please enter the access code we emailed you to view the private section.",
+    "lockedSections": ["private-details"]
+  },
+  "navigation": {
+    "navigationTitle": "Access Sample",
+    "groups": [
+      {
+        "groupId": "intro",
+        "groupLabel": "Intro",
+        "target": {
+          "sectionId": "intro",
+          "fieldId": "intro-note"
+        }
+      },
+      {
+        "groupId": "private-details",
+        "groupLabel": "Private Details",
+        "target": {
+          "sectionId": "private-details",
+          "fieldId": "full-name"
+        }
+      }
+    ]
+  },
+  "sections": [
+    {
+      "sectionId": "intro",
+      "sectionTitle": "Introduction",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "intro-note",
+          "fieldLabel": "Welcome",
+          "fieldType": "label",
+          "helpText": "This sample demonstrates the access-code gate. The private-details section is locked until you supply the access code from the unlock prompt below."
+        }
+      ]
+    },
+    {
+      "sectionId": "private-details",
+      "sectionTitle": "Private Details",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "full-name",
+          "fieldLabel": "Full Name",
+          "fieldType": "text",
+          "required": true,
+          "placeholder": "Jane Doe",
+          "value": ""
+        },
+        {
+          "fieldId": "private-note",
+          "fieldLabel": "Private Note",
+          "fieldType": "textarea",
+          "rows": 4,
+          "placeholder": "Anything you would not want strangers to see.",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}

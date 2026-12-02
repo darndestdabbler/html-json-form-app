@@ -1,0 +1,71 @@
+# Project work plan — sessions
+
+**Written by `dabbler` as a fold of `activity-log.json`.**
+Hand edits are overwritten by the next append. The record is the log;
+this page is one view of it.
+
+---
+
+## Sessions
+
+The numbered sessions are declared from `session-plan.md`; each one's task is what its own plan step declared.
+
+| # | Session | Releasable | Declared |
+| ---: | --- | --- | --- |
+| 1 | Author or import the change plan | no | 2026-12-02 |
+| 2 | Break the change plan into numbered sessions | no | 2026-12-02 |
+| 3 | Fit the suite and retire the old framework | no | 2026-12-02 |
+| 4 | Restrict the sample loader | no | 2026-12-02 |
+| 5 | Continuous integration and GitHub Pages | no | 2026-12-02 |
+| 6 | Upgrade Playwright and pin the CI runner to Ubuntu 26.04 | no | 2026-12-02 |
+| 7 | Say the renderer is for AI-authored forms, and point AI to how | no | 2026-12-02 |
+
+### Session 1 — Author or import the change plan
+
+**Releasable: no.**
+
+Record the person's brief and write the change plan for this repository. The brief: the repository was built under an old version of dabbler-ai-orchestration (the Python ai-router, docs/ai-led-session-workflow.md, docs/session-sets/, per-session scripts and old engine bootstraps in CLAUDE.md, AGENTS.md and GEMINI.md); it is to be converted to the new dabbler framework and made ready for production as soon as possible, including hosting the form renderer on GitHub. This session writes docs/planning/brief.md with the person's words and docs/planning/solution-plan.md: one paragraph on the repository as found (a static single-file renderer in renderer/, its JSON Schema in schemas/, a Playwright + axe-core suite in tests/ run by npm test, no build step) and one section per change -- fit dabbler.yaml's suite to the Playwright specs, retire the old orchestration framework, run the suite in GitHub Actions CI, deploy renderer/ to GitHub Pages, and restrict the ?sample= loader to same-origin sample paths now that the renderer is public -- each saying what changes, where, and how it is shown to work, and naming the session that declares the Playwright suite. It changes no code, test, build file, dabbler.yaml suite or packaging.
+
+### Session 2 — Break the change plan into numbered sessions
+
+**Releasable: no.**
+
+Break the five changes in docs/planning/solution-plan.md into numbered work sessions appended to docs/sessions/session-plan.md, each a `### Session <N>: <title>` heading whose steps are a top-level ordered list: step 1 registers and three to six work steps follow. Session 3 fits dabbler.yaml's node suite to the Playwright specs and retires the old dabbler-ai-orchestration framework (changes 1 and 2, joined because change 1 is a single edit and must land in the first work session); Session 4 restricts the renderer's ?sample= loader to relative same-origin paths under samples/, test first (change 5, placed before hosting so the renderer is never public with an open loader); Session 5 adds the GitHub Actions CI workflow and the GitHub Pages deploy job and puts the public URL in README.md (changes 3 and 4, which share .github/workflows/ci.yml), with the person's prerequisite -- make the repository public or confirm a paid plan, and set Pages to deploy from GitHub Actions -- stated before it. No release session is planned, as the solution plan says: nothing is published to a feed and production is the Pages deployment from master. No session restructures, retargets or reformats a project, and no step says to run tests without naming the run. This session writes the plan and nothing else: no code, project, build file, test, dabbler.yaml suite or packaging changes.
+
+### Session 3 — Fit the suite and retire the old framework
+
+**Releasable: no.**
+
+Fit the node test suite in dabbler.yaml to the Playwright specs (test_roots [tests], test_glob "*.spec.js", covers narrowed to renderer/, schemas/, tests/, playwright.config.js and package.json; command and runs_whole kept), then retire the old AI-led session framework: delete ai-router/, docs/ai-led-session-workflow.md, docs/session-sets/ and the per-session scripts (keeping update-dompurify.ps1/.sh), strip the old bootstrap sections outside the managed body from CLAUDE.md, AGENTS.md and GEMINI.md and the router lines from .gitignore, and fix the remaining references in README.md, docs/planning/*.md and tests/access-code-gate.spec.js, so a search of tracked files for ai-router, ai-led-session-workflow and session-sets finds only the archived history, the plan documents and the framework's own records.
+
+**Amended after acceptance:**
+
+- 2026-12-02 — step 'fit-node-suite': its checks: dabbler affected selects tests only by a changed test or a test named after the changed file (test_name), never by covers; renderer/index.html has neither, so no config the plan allows makes affected name the node suite for it. covers instead marks the node run of record stale for a renderer change. The check now proves the node suite owns the Playwright specs (a changed tests/smoke.spec.js is selected for node). (claude-code (anthropic, claude-opus-5-5))
+
+### Session 4 — Restrict the sample loader
+
+**Releasable: no.**
+
+Restrict the renderer's ?sample= loader (change 5 of the solution plan) before hosting, so the public renderer never fetches an arbitrary URL. Tests are added to tests/open-and-save.spec.js for an absolute cross-origin URL, a protocol-relative URL (//host/...) and a ../ path, each asserting the existing "Sample load failed" state with no request made; they are run alone and seen to fail against today's loader. The loader in renderer/index.html then accepts only a relative path under samples/ and rejects anything with a scheme, a leading / or //, a .. segment or a backslash, showing the "Sample load failed" state without fetching; the open-and-save and smoke specs are run alone to see the new tests pass and existing sample loading still work. Finally the empty-state tip (.sample-note) is reworded so it no longer speaks only of serving the folder locally, keeping the ?sample=samples/simple-contact.form.json example.
+
+### Session 5 — Continuous integration and GitHub Pages
+
+**Releasable: no.**
+
+Add continuous integration and GitHub Pages hosting (changes 3 and 4 of docs/planning/solution-plan.md). A new .github/workflows/ci.yml has a test job that runs on push and pull request to master on ubuntu-latest (checkout, setup Node, npm ci, npx playwright install --with-deps chromium, npm test) and a deploy job that needs test, runs only on a push to master, and publishes renderer/ to GitHub Pages with actions/configure-pages, actions/upload-pages-artifact and actions/deploy-pages under the pages: write and id-token: write permissions and the github-pages environment. The custom domain formapp.darndestdabbler.org is set in the repository's Pages settings, so no CNAME file is written. README.md gains the public URL https://formapp.darndestdabbler.org/ with a ?sample=samples/simple-contact.form.json example in place of the end-user local quick start, and keeps the contributor's local loop (npm run serve, npm test) under Contributing. The $id in schemas/form-schema.json is unchanged.
+
+### Session 6 — Upgrade Playwright and pin the CI runner to Ubuntu 26.04
+
+**Releasable: no.**
+
+Fix the CI workflow that failed on Session 5's first push: upgrade @playwright/test from 1.59.1 to 1.65.2 (which supports Ubuntu 26.04) in package.json and package-lock.json, install the matching Chromium locally and confirm the Playwright suite passes on the new version, then pin both jobs in .github/workflows/ci.yml to runs-on: ubuntu-26.04 instead of ubuntu-latest, changing nothing else in the workflow.
+
+### Session 7 — Say the renderer is for AI-authored forms, and point AI to how
+
+**Releasable: no.**
+
+Say that Form App is for forms an AI writes and people fill in, and point an AI to how to write one. README.md gains a `## For AI agents` section after Quick start: what Form App is for, how each person opens, fills in and saves their own copy at https://formapp.darndestdabbler.org/, the explicit instructions a person who passes a form along gives (and that an AI drafts for them), how the AI tells a finished copy by `status` "submitted", links to the schema and to each sample in renderer/samples/, where the answers sit in the saved file (each field's `value`, repeating rows, `status`, `submittedBy`, `submittedDate`), and one example prompt; the developer `?sample=` tip moves into Quick start. In renderer/index.html the empty state is rewritten as static HTML for its two readers -- a "Welcome to Form App!" heading with the person-facing text in short paragraphs, the existing Choose a Form File button, and a smaller "For AI" note linking "How to write a form" to the README anchor -- using the page's existing styles, and the page names itself "Form App" in its <title> and its default #app-name-heading. tests/smoke.spec.js asserts the new heading, the title and the AI link's href.
+
+**Amended after acceptance:**
+
+- 2026-12-02 — step 'smoke-test-empty-state': its files: The smoke check exposed that the longer empty state overflows its .content-area grid row (min-height lets the auto row shrink below content); a one-line grid-auto-rows fix in index.html and an overflow assertion belong with this test. (claude-code (anthropic, claude-opus-5-5))

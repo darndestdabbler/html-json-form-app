@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 001 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 001 transcript</h1>
+<p class="stamp">Rendered 2026-12-02T08:51:21.608Z by dabbler-ai-router 3.42.0 at cfea431e484f91843305bb1237ecedcb0601538d.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-02T03:45:28.869-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 1: Author or import the change plan</h3>
+<ol><li>Register.</li><li>The brief is the prompt this session was started with, or <code>docs/planning/brief.md</code>: what is to change in this repository and why -- the defects, the features or the upgrades wanted, and what is out of scope. With neither, ask the person who started the session for it and write their answer to that path before any work. The plan's substance is theirs: do not search neighbouring directories for one, and do not draft one from the code.</li><li>This repository already holds code, and <code>dabbler.yaml</code> says <code>posture: maintenance</code>. Read it before planning -- its projects, their target frameworks or JDKs, their project formats, their build tools, their test frameworks and their folders -- and take all of them as the plan's givens. Do not ask how production is split, and do not propose new boundaries between projects. Then create — or import — <code>docs/planning/solution-plan.md</code>, short: one paragraph on the repository as found, and one section per change, saying what changes, in which project, and how it is shown to work. A repository that already has <code>docs/planning/project-plan.md</code> amends that file instead.</li><li>Fit this framework's documents and suites to the projects that exist, and change nothing else: where <code>dabbler.yaml</code> declares no suite that runs the tests these projects have, say which session declares one. Restructuring, retargeting or reformatting a project is not a change this plan makes unless the person asks for it by name.</li></ol>
+<p>The framework then verifies the work cross-provider, runs the suites as the run of record and closes the session. These are the framework's, not steps to plan.</p>
+<p>This session writes the plan and nothing else: it creates, edits or deletes no code, project, build file, test, <code>dabbler.yaml</code> suite or packaging.</p>
+<p><strong>Creates:</strong> <code>docs/planning/solution-plan.md</code>. A later revision is just another plan session that amends the same file.</p>
+<h2>Work Plan</h2>
+<p>Record the person's brief and write the change plan for this repository. The brief: the repository was built under an old version of dabbler-ai-orchestration (the Python ai-router, docs/ai-led-session-workflow.md, docs/session-sets/, per-session scripts and old engine bootstraps in CLAUDE.md, AGENTS.md and GEMINI.md); it is to be converted to the new dabbler framework and made ready for production as soon as possible, including hosting the form renderer on GitHub. This session writes docs/planning/brief.md with the person's words and docs/planning/solution-plan.md: one paragraph on the repository as found (a static single-file renderer in renderer/, its JSON Schema in schemas/, a Playwright + axe-core suite in tests/ run by npm test, no build step) and one section per change -- fit dabbler.yaml's suite to the Playwright specs, retire the old orchestration framework, run the suite in GitHub Actions CI, deploy renderer/ to GitHub Pages, and restrict the ?sample= loader to same-origin sample paths now that the renderer is public -- each saying what changes, where, and how it is shown to work, and naming the session that declares the Playwright suite. It changes no code, test, build file, dabbler.yaml suite or packaging.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/html-json-form-app/commit/1d75dddaf9ec53e7572f257137c2b6ec9be971fb"><code>1d75dddaf9ec53e7572f257137c2b6ec9be971fb</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Record brief</td><td><p>Write docs/planning/brief.md recording the person's brief verbatim (convert this project from the old dabbler-ai-orchestration framework to the new one, then get it ready for production as soon as possible, including hosting the form on GitHub), with a short note of what is out of scope: new renderer features, the PDF/A companion CLI, and restructuring the projects.</p></td><td><span class="mono">docs/planning/brief.md</span></td><td><code>node -e const s=require('fs').readFileSync('docs/planning/brief.md','utf8');for(const w of ['dabbler-ai-orchestration','production','GitHub']){if(!s.includes(w)){console.error('brief lacks '+w);process.exit(1)}}</code></td><td>yes</td></tr>
+<tr><td>Write solution plan</td><td><p>Write docs/planning/solution-plan.md, short: one paragraph on the repository as found (renderer/index.html single-file renderer with samples, schemas/form-schema.json, Playwright + axe-core specs in tests/ run by npm test against http-server, no build step, private GitHub repo with no CI and no Pages site, old dabbler-ai-orchestration assets still present), then one section per change saying what changes, in which files, and how it is shown to work: (1) fit dabbler.yaml's node suite to the Playwright specs (test_roots tests, test_glob *.spec.js, covers narrowed to renderer/, schemas/, tests/, playwright.config.js, package.json; runs whole) -- declared by session 3, the first work session, since sessions 1 and 2 may not touch dabbler.yaml; (2) retire the old framework -- delete ai-router/, docs/ai-led-session-workflow.md, docs/session-sets/ (kept in git history), the per-session scripts and manual-review output under scripts/ (keeping update-dompurify.ps1/.sh), remove the old bootstrap sections from CLAUDE.md, AGENTS.md and GEMINI.md outside the managed body, the router lines in .gitignore, and fix references in README.md, docs/planning/*.md and the comment in tests/access-code-gate.spec.js; shown by a search finding no live reference and npm test staying green; (3) CI -- .github/workflows/ci.yml running npm ci, playwright install chromium and npm test on push and pull request to master; shown by a green run on the pushed commit; (4) GitHub Pages -- a deploy job publishing renderer/ after the tests pass on master, README gains the public URL; prerequisite for the person: the repository is private, so it must be made public (or be on a paid plan) and Pages set to deploy from GitHub Actions; shown by the URL serving index.html and loading ?sample=samples/simple-contact.form.json; (5) public-hosting hardening -- the ?sample= loader in renderer/index.html accepts only relative same-origin paths under samples/, shown by a new Playwright test rejecting an absolute cross-origin URL. State that no release session is planned: nothing is published to a feed, and production is the Pages deployment from master.</p></td><td><span class="mono">docs/planning/solution-plan.md</span></td><td><code>node -e const s=require('fs').readFileSync('docs/planning/solution-plan.md','utf8');const need=['dabbler.yaml','ai-router','.github/workflows/ci.yml','GitHub Pages','?sample=','Session 3'];const miss=need.filter(w=&gt;!s.includes(w));const secs=(s.match(/^## /gm)||[]).length;if(miss.length||secs&lt;6){console.error('missing: '+miss.join(', ')+' sections: '+secs);process.exit(1)}</code></td><td>yes</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[08:45:28]</span> <span class="muted">run-started</span> session=001 mode=pull</div>
+<div class="line"><span class="at">[08:45:28]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[08:48:06]</span> <span class="muted">run-resumed</span> session=001 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[08:48:06]</span> <span class="muted">answer-taken</span> steps=2</div>
+<div class="line"><span class="at">[08:48:06]</span> <span class="muted">plan-accepted</span> steps=[&quot;record-brief&quot;,&quot;write-solution-plan&quot;]</div>
+<div class="line"><span class="at">[08:48:06]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[08:48:06]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=record-brief</div>
+<div class="line"><span class="at">[08:48:21]</span> <span class="muted">run-resumed</span> session=001 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[08:48:21]</span> <span class="muted">answer-taken</span> seq=2 step=record-brief status=done notes=Recorded the person's brief verbatim with its reading and out-of-scope list</div>
+<div class="line"><span class="at">[08:48:22]</span> <span class="muted">check-started</span> step=record-brief argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const s=require('fs').readFileSync('docs/planning/brief.md','utf8');for(const w of ['dabbler-ai-orchestration','production','GitHub']){if(!s.includes(w)){console.error('brief lacks '+w);process.exit(1)}}&quot;]</div>
+<div class="line"><span class="at">[08:48:22]</span> <span class="muted">check-ended</span> step=record-brief argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const s=require('fs').readFileSync('docs/planning/brief.md','utf8');for(const w of ['dabbler-ai-orchestration','production','GitHub']){if(!s.includes(w)){console.error('brief lacks '+w);process.exit(1)}}&quot;] outcome=<span class="good">passed</span> seconds=0</div>
+<div class="line"><span class="at">[08:48:22]</span> <span class="muted">report-accepted</span> seq=2 step=record-brief files=[&quot;docs/planning/brief.md&quot;] notes=Recorded the person's brief verbatim with its reading and out-of-scope list</div>
+<div class="line"><span class="at">[08:48:22]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=write-solution-plan</div>
+<div class="line"><span class="at">[08:48:47]</span> <span class="muted">run-resumed</span> session=001 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[08:48:47]</span> <span class="muted">answer-taken</span> seq=3 step=write-solution-plan status=done notes=Wrote solution plan: as-found paragraph, five changes (suite fit in session 3, retire old framework, CI, Pages, ?sample= hardening), no release session</div>
+<div class="line"><span class="at">[08:48:48]</span> <span class="muted">check-started</span> step=write-solution-plan argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const s=require('fs').readFileSync('docs/planning/solution-plan.md','utf8');const need=['dabbler.yaml','ai-router','.github/workflows/ci.yml','GitHub Pages','?sample=','Session 3'];const miss=need.filter(w=&gt;!s.includes(w));const secs=(s.match(/^## /gm)||[]).length;if(miss.length||secs&lt;6){console.error('missing: '+miss.join(', ')+' sections: '+secs);process.exit(1)}&quot;]</div>
+<div class="line"><span class="at">[08:48:48]</span> <span class="muted">check-ended</span> step=write-solution-plan argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const s=require('fs').readFileSync('docs/planning/solution-plan.md','utf8');const need=['dabbler.yaml','ai-router','.github/workflows/ci.yml','GitHub Pages','?sample=','Session 3'];const miss=need.filter(w=&gt;!s.includes(w));const secs=(s.match(/^## /gm)||[]).length;if(miss.length||secs&lt;6){console.error('missing: '+miss.join(', ')+' sections: '+secs);process.exit(1)}&quot;] outcome=<span class="good">passed</span> seconds=0</div>
+<div class="line"><span class="at">[08:48:48]</span> <span class="muted">report-accepted</span> seq=3 step=write-solution-plan files=[&quot;docs/planning/solution-plan.md&quot;] notes=Wrote solution plan: as-found paragraph, five changes (suite fit in session 3, retire old framework, CI, Pages, ?sample= hardening), no release session</div>
+<div class="line"><span class="at">[08:48:48]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[08:48:48]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[08:48:49]</span> <span class="muted">job-started</span> name=verification pid=16268 log=.dabbler/runs/s1/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[08:49:57]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s1/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[08:49:57]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[08:49:57]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[08:49:57]</span> <span class="muted">run-of-record</span> suite=node stage=final-full why=node declares no select command=npm test</div>
+<div class="line"><span class="at">[08:49:57]</span> <span class="muted">job-started</span> name=run of record: node pid=41212 log=.dabbler/runs/s1/driver/jobs/run-of-record-node.log</div>
+<div class="line"><span class="at">[08:50:15]</span> <span class="muted">job-finished</span> name=run of record: node exit=<span class="bad">1</span> log=.dabbler/runs/s1/driver/jobs/run-of-record-node.log</div>
+<div class="line"><span class="at">[08:50:15]</span> <span class="muted">tests-failed</span> command=npm test</div>
+<div class="line"><span class="at">[08:50:15]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=fix-run-of-record</div>
+<div class="line"><span class="at">[08:50:39]</span> <span class="muted">run-resumed</span> session=001 phase=<span class="milestone">run-of-record</span> mode=pull</div>
+<div class="line"><span class="at">[08:50:39]</span> <span class="muted">answer-taken</span> seq=4 step=fix-run-of-record status=done notes=Cause outside the tree: Playwright chromium-headless-shell v1217 was missing from the machine cache; installed it with npx playwright install chromium. No file changed.</div>
+<div class="line"><span class="at">[08:50:39]</span> <span class="muted">check-started</span> step=fix-run-of-record argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const s=require('fs').readFileSync('docs/planning/brief.md','utf8');for(const w of ['dabbler-ai-orchestration','production','GitHub']){if(!s.includes(w)){console.error('brief lacks '+w);process.exit(1)}}&quot;] owner=record-brief</div>
+<div class="line"><span class="at">[08:50:39]</span> <span class="muted">check-ended</span> step=fix-run-of-record argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const s=require('fs').readFileSync('docs/planning/brief.md','utf8');for(const w of ['dabbler-ai-orchestration','production','GitHub']){if(!s.includes(w)){console.error('brief lacks '+w);process.exit(1)}}&quot;] owner=record-brief outcome=<span class="good">passed</span> seconds=0</div>
+<div class="line"><span class="at">[08:50:39]</span> <span class="muted">check-started</span> step=fix-run-of-record argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const s=require('fs').readFileSync('docs/planning/solution-plan.md','utf8');const need=['dabbler.yaml','ai-router','.github/workflows/ci.yml','GitHub Pages','?sample=','Session 3'];const miss=need.filter(w=&gt;!s.includes(w));const secs=(s.match(/^## /gm)||[]).length;if(miss.length||secs&lt;6){console.error('missing: '+miss.join(', ')+' sections: '+secs);process.exit(1)}&quot;] owner=write-solution-plan</div>
+<div class="line"><span class="at">[08:50:40]</span> <span class="muted">check-ended</span> step=fix-run-of-record argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const s=require('fs').readFileSync('docs/planning/solution-plan.md','utf8');const need=['dabbler.yaml','ai-router','.github/workflows/ci.yml','GitHub Pages','?sample=','Session 3'];const miss=need.filter(w=&gt;!s.includes(w));const secs=(s.match(/^## /gm)||[]).length;if(miss.length||secs&lt;6){console.error('missing: '+miss.join(', ')+' sections: '+secs);process.exit(1)}&quot;] owner=write-solution-plan outcome=<span class="good">passed</span> seconds=0</div>
+<div class="line"><span class="at">[08:50:40]</span> <span class="muted">report-accepted</span> seq=4 step=fix-run-of-record files=[] notes=Cause outside the tree: Playwright chromium-headless-shell v1217 was missing from the machine cache; installed it with npx playwright install chromium. No file changed.</div>
+<div class="line"><span class="at">[08:50:40]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[08:50:40]</span> <span class="muted">run-of-record</span> suite=node stage=final-full why=node declares no select command=npm test</div>
+<div class="line"><span class="at">[08:50:40]</span> <span class="muted">job-started</span> name=run of record: node pid=32644 log=.dabbler/runs/s1/driver/jobs/run-of-record-node.log</div>
+<div class="line"><span class="at">[08:51:13]</span> <span class="muted">job-finished</span> name=run of record: node exit=<span class="good">0</span> log=.dabbler/runs/s1/driver/jobs/run-of-record-node.log</div>
+<div class="line"><span class="at">[08:51:13]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[08:51:14]</span> <span class="muted">committing</span> subject=Session 1: Author or import the change plan</div>
+<div class="line"><span class="at">[08:51:14]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[08:51:16]</span> <span class="muted">landed</span> commit=1d75dddaf9ec53e7572f257137c2b6ec9be971fb</div>
+<div class="line"><span class="at">[08:51:16]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[08:51:16]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[08:51:16]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[08:51:16]</span> <span class="muted">job-started</span> name=close pid=13048 log=.dabbler/runs/s1/driver/jobs/close.log</div>
+<div class="line"><span class="at">[08:51:21]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s1/driver/jobs/close.log</div>
+<div class="line"><span class="at">[08:51:21]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[08:51:21]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gpt-6.1-terra</td><td>openai</td><td>api</td><td><details><summary>2 findings</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>The retirement search excludes only two archived files, but the brief and solution plan also intentionally name `ai-router` and other retired assets. **Location:** `docs/planning/solution-plan.md`, section 2; `docs/planning/brief.md`. **Fix:** Exclude historical planning records from the search while still checking active references.</td><td>not answered</td></tr>
+<tr><td>1</td><td><strong>minor</strong></td><td>The proposed suite `covers` list omits the lockfile consumed by `npm ci`, so a lockfile-only dependency change may not select the Playwright suite. **Location:** `docs/planning/solution-plan.md`, sections 1 and 3. **Fix:** Include the repository’s lockfile and verify suite selection for a lockfile-only change.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>node</td><td>final-full</td><td><span class="bad">failed</span></td><td>17s</td><td></td><td></td><td></td><td><span class="mono">npm test</span></td></tr>
+<tr><td>node</td><td>final-full</td><td><span class="good">passed</span></td><td>32s</td><td></td><td></td><td></td><td><span class="mono">npm test</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-node</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>
