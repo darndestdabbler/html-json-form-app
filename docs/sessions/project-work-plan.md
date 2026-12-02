@@ -1,0 +1,41 @@
+# Project work plan — sessions
+
+**Written by `dabbler` as a fold of `activity-log.json`.**
+Hand edits are overwritten by the next append. The record is the log;
+this page is one view of it.
+
+---
+
+## Sessions
+
+The numbered sessions are declared from `session-plan.md`; each one's task is what its own plan step declared.
+
+| # | Session | Releasable | Declared |
+| ---: | --- | --- | --- |
+| 1 | Author or import the change plan | no | 2026-12-02 |
+| 2 | Break the change plan into numbered sessions | no | 2026-12-02 |
+| 3 | Fit the suite and retire the old framework | no | 2026-12-02 |
+| 4 | Restrict the sample loader | — | not declared |
+| 5 | Continuous integration and GitHub Pages | — | not declared |
+
+### Session 1 — Author or import the change plan
+
+**Releasable: no.**
+
+Record the person's brief and write the change plan for this repository. The brief: the repository was built under an old version of dabbler-ai-orchestration (the Python ai-router, docs/ai-led-session-workflow.md, docs/session-sets/, per-session scripts and old engine bootstraps in CLAUDE.md, AGENTS.md and GEMINI.md); it is to be converted to the new dabbler framework and made ready for production as soon as possible, including hosting the form renderer on GitHub. This session writes docs/planning/brief.md with the person's words and docs/planning/solution-plan.md: one paragraph on the repository as found (a static single-file renderer in renderer/, its JSON Schema in schemas/, a Playwright + axe-core suite in tests/ run by npm test, no build step) and one section per change -- fit dabbler.yaml's suite to the Playwright specs, retire the old orchestration framework, run the suite in GitHub Actions CI, deploy renderer/ to GitHub Pages, and restrict the ?sample= loader to same-origin sample paths now that the renderer is public -- each saying what changes, where, and how it is shown to work, and naming the session that declares the Playwright suite. It changes no code, test, build file, dabbler.yaml suite or packaging.
+
+### Session 2 — Break the change plan into numbered sessions
+
+**Releasable: no.**
+
+Break the five changes in docs/planning/solution-plan.md into numbered work sessions appended to docs/sessions/session-plan.md, each a `### Session <N>: <title>` heading whose steps are a top-level ordered list: step 1 registers and three to six work steps follow. Session 3 fits dabbler.yaml's node suite to the Playwright specs and retires the old dabbler-ai-orchestration framework (changes 1 and 2, joined because change 1 is a single edit and must land in the first work session); Session 4 restricts the renderer's ?sample= loader to relative same-origin paths under samples/, test first (change 5, placed before hosting so the renderer is never public with an open loader); Session 5 adds the GitHub Actions CI workflow and the GitHub Pages deploy job and puts the public URL in README.md (changes 3 and 4, which share .github/workflows/ci.yml), with the person's prerequisite -- make the repository public or confirm a paid plan, and set Pages to deploy from GitHub Actions -- stated before it. No release session is planned, as the solution plan says: nothing is published to a feed and production is the Pages deployment from master. No session restructures, retargets or reformats a project, and no step says to run tests without naming the run. This session writes the plan and nothing else: no code, project, build file, test, dabbler.yaml suite or packaging changes.
+
+### Session 3 — Fit the suite and retire the old framework
+
+**Releasable: no.**
+
+Fit the node test suite in dabbler.yaml to the Playwright specs (test_roots [tests], test_glob "*.spec.js", covers narrowed to renderer/, schemas/, tests/, playwright.config.js and package.json; command and runs_whole kept), then retire the old AI-led session framework: delete ai-router/, docs/ai-led-session-workflow.md, docs/session-sets/ and the per-session scripts (keeping update-dompurify.ps1/.sh), strip the old bootstrap sections outside the managed body from CLAUDE.md, AGENTS.md and GEMINI.md and the router lines from .gitignore, and fix the remaining references in README.md, docs/planning/*.md and tests/access-code-gate.spec.js, so a search of tracked files for ai-router, ai-led-session-workflow and session-sets finds only the archived history, the plan documents and the framework's own records.
+
+**Amended after acceptance:**
+
+- 2026-12-02 — step 'fit-node-suite': its checks: dabbler affected selects tests only by a changed test or a test named after the changed file (test_name), never by covers; renderer/index.html has neither, so no config the plan allows makes affected name the node suite for it. covers instead marks the node run of record stale for a renderer change. The check now proves the node suite owns the Playwright specs (a changed tests/smoke.spec.js is selected for node). (claude-code (anthropic, claude-opus-5-5))
