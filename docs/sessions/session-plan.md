@@ -442,3 +442,83 @@ shows the workflow green, and `https://formapp.darndestdabbler.org/`
 in a desktop browser shows the wider welcome; with a sample loaded,
 the top bar shows Open Form, Save and Mark Feedback as Complete, and
 the form has no bottom Save card.
+
+### Session 10: Supported ways to call text out in authored HTML
+
+Reported by a downstream consumer after Session 9:
+
+- Authored HTML (`questionHtml`, `html-block`, `branding.footer.html`)
+  cannot carry inline styles: the sanitizer strips every `style`
+  attribute. To show text in red, the consumer borrows the
+  `required-badge` class, the renderer's style for the required-field
+  asterisk. That works only until the asterisk's style changes.
+- `schemas/README.md` says "CSS classes from the schema's design tokens
+  do styling", but no class is documented as one an author may rely
+  on.
+
+Bold, italics and code already have tags in the allowlist (`<strong>`,
+`<em>`, `<code>`, `<pre>`), and `<code>` is already styled in question
+HTML and `html-block`s, so they need nothing new. What is missing is a
+way to mark text as important, to highlight it, to make secondary text
+recede, and, for editing and review, to show text as removed or added.
+Each is named for what it means, not how it looks, so a later restyle
+breaks no form; there is no palette of colour classes. Where HTML
+already has a tag for the meaning (`<mark>`, `<del>`, `<ins>`), the tag
+is used rather than a class.
+
+1. Register.
+2. In `renderer/index.html`, using the page's existing styles and no
+   new CSS system:
+   - Add `mark`, `del` and `ins` to `SANITIZER_ALLOWED.tags`, with no
+     attributes beyond the existing `class` (`cite` and `datetime` stay
+     stripped). Nothing else in the allowlist changes.
+   - Style the three tags in authored HTML explicitly, rather than
+     relying on browser defaults, each passing WCAG AA contrast and kept
+     visible when printed:
+     - `<mark>`: a marker-style background with dark text.
+     - `<del>`: struck through, on a light red tint.
+     - `<ins>`: underlined, on a light green tint, so it does not read
+       as a link.
+   - Add two supported classes:
+     - `important`: bold text in the `--danger` colour, so a form's
+       `branding.colors.danger` still applies, and the meaning does not
+       rest on colour alone.
+     - `muted`: secondary text in the existing `--muted` colour, still
+       passing WCAG AA contrast.
+3. Use all five in `renderer/samples/ai-question-html.form.json`, so
+   the sample shows authors how they look, including a change written
+   as `<del>` followed by `<ins>`.
+4. Update the documents:
+   - In `schemas/README.md`, add `mark`, `del` and `ins` to the
+     allowlist baseline, and replace "CSS classes from the schema's
+     design tokens do styling" with the supported list: `<mark>` to
+     highlight, `<del>` and `<ins>` for removed and added text (a
+     modification is the pair), `class="important"` for important text,
+     `class="muted"` for secondary text, and `<strong>`, `<em>`,
+     `<code>`, `<pre>` as today. Say that every other class the renderer
+     uses, such as `required-badge`, is internal and may change without
+     notice.
+   - In `docs/form-author-guide.md`, add a short section on calling text
+     out, with an example of each. Say that screen readers do not
+     announce `<del>` and `<ins>` by default, so where the difference
+     matters the text says it in words too (for example, "Changed:
+     <del>30 days</del> <ins>45 days</ins>").
+   - `schemas/form-schema.json`: descriptions only, where they mention
+     what authored HTML may contain.
+5. Update the tests:
+   - `tests/sanitized-html.spec.js`: `<mark>`, `<del>`, `<ins>`,
+     `class="important"` and `class="muted"` survive sanitizing
+     unchanged; `style`, event-handler, `cite` and `datetime` attributes
+     on the new tags are stripped; the existing mutation-XSS tests still
+     pass with the wider allowlist.
+   - `tests/a11y.spec.js`: add `ai-question-html.form.json` to the
+     samples the axe scan covers, so the new tags and classes are
+     checked for contrast on screen; in print emulation, the `<mark>`,
+     `<del>` and `<ins>` treatments are still applied.
+
+**Shown to work by:** the run of record (the `node` suite, `npm test`),
+including the sanitizer and a11y suites; after the framework pushes,
+`gh run list` shows the workflow green, and
+`https://formapp.darndestdabbler.org/?sample=samples/ai-question-html.form.json`
+shows highlighted, important, muted, removed and added text in the
+sample.
