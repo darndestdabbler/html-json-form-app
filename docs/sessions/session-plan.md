@@ -366,3 +366,79 @@ pushes, `gh run list` shows the workflow green, and
 `https://formapp.darndestdabbler.org/` in a desktop browser shows the
 welcome as a centred column, a one-row status card, and the button
 without scrolling.
+
+### Session 9: One place to save and finish, and a wider welcome
+
+Seen on the live site after Session 8:
+
+- The welcome column, capped at `72ch` (about 600px), still leaves
+  wide empty margins on a desktop screen.
+- A form has two Save buttons: **Save** in the top bar, and a card at
+  the bottom of the form with **Save** and **Save & Mark Submitted**.
+  The top bar never scrolls away (only the area below it scrolls), so
+  the bottom card repeats what is already on screen.
+- **Print / Save as PDF** and **Export for archive** are not part of
+  the flow Form App is for: an AI asks, a person answers and saves.
+  Export for archive saves the JSON with an `archivedAt` timestamp and
+  then opens the print dialog, to keep a JSON and PDF pair for
+  records. The print button's tests check only that it is wired up,
+  not what the printed page looks like, and Ctrl+P prints the page
+  anyway.
+
+The top bar becomes the one place to save and finish:
+**Open Form**, **Save**, **Mark Feedback as Complete**. The saved
+file's data does not change: `status` is still `"submitted"` once the
+form is complete, and `submittedBy` and `submittedDate` are written
+as today.
+
+1. Register.
+2. In `renderer/index.html`, using the page's existing styles and no
+   new CSS system:
+   - Widen the welcome column from about `72ch` to about `100ch`, still
+     centred, left-aligned, and full width on a narrow screen.
+   - Add a **Mark Feedback as Complete** button to the top bar after
+     **Save**. It does exactly what **Save & Mark Submitted** does
+     today: it refuses, showing what is left, until every required
+     field is filled in, nothing fails validation and every pre-filled
+     value marked `requiresHumanReview` is confirmed; then it saves
+     with `status` `"submitted"`. It is disabled until a form loads,
+     and hidden when the renderer is embedded by a host, as the other
+     save buttons are today.
+   - Remove the bottom card (`.action-row`, with `#footer-save-button`
+     and `#footer-submit-button`). Its messages (`#action-meta`: the
+     download-fallback notice and the status hints) move to the status
+     card's `#canvas-meta` line, so none is lost.
+   - Remove **Print / Save as PDF** and **Export for archive**: both
+     buttons, the export dialog and the code that writes `archivedAt`.
+     Keep the print stylesheet and the printed footer, so Ctrl+P still
+     prints the form cleanly.
+   - In the welcome text, "click **Save & Mark Submitted**" becomes
+     "click **Mark Feedback as Complete**".
+3. Update the documents to match: in `README.md`, `renderer/README.md`,
+   `schemas/README.md`, `schemas/form-schema.json` (descriptions only)
+   and `docs/form-author-guide.md`, name **Mark Feedback as Complete**
+   wherever **Save & Mark Submitted** is named, and remove the
+   mentions of Export for archive, `archivedAt` and the print button.
+   Leave the historical planning notes under `docs/planning/` as they
+   are.
+4. Update the tests to match:
+   - Tests that drive `#footer-submit-button` drive the top-bar
+     **Mark Feedback as Complete** button instead; tests that drive
+     `#footer-save-button` use the top-bar **Save**.
+   - Remove the tests for the print button and for the Export for
+     archive flow from `tests/print-and-archive.spec.js`. Keep the
+     checksum tests and the printed-footer tests, which still apply
+     to Ctrl+P.
+   - The embedded-mode tests in `tests/postmessage-contract.spec.js`
+     assert the new button is hidden, and drop the removed buttons.
+   - In `tests/smoke.spec.js`, the 1366×768 fit assertions still hold
+     with the wider column; add that once a sample loads, the top bar
+     has **Mark Feedback as Complete**, and that no Print, Export for
+     archive or bottom Save button is on the page.
+
+**Shown to work by:** the run of record (the `node` suite, `npm test`),
+including the a11y suite; after the framework pushes, `gh run list`
+shows the workflow green, and `https://formapp.darndestdabbler.org/`
+in a desktop browser shows the wider welcome; with a sample loaded,
+the top bar shows Open Form, Save and Mark Feedback as Complete, and
+the form has no bottom Save card.
