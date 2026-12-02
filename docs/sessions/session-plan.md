@@ -148,10 +148,25 @@ and the run of record (the `node` suite, `npm test`) passing.
 Changes 3 and 4 of `docs/planning/solution-plan.md`. They share
 `.github/workflows/ci.yml`.
 
-> **Prerequisite for the person, before this session starts:** the
-> repository is private. Make it public, or confirm a paid plan that
-> allows Pages on a private repository. The site is public either way.
-> Then set GitHub Pages to deploy from GitHub Actions.
+The site is served at the custom domain `formapp.darndestdabbler.org`,
+from the domain root. The domain is set in the repository's Pages
+settings, so the workflow writes no `CNAME` file.
+
+> **Prerequisites for the person, before this session starts:**
+>
+> - The repository is private. Make it public, or confirm a paid plan
+>   that allows Pages on a private repository. The site is public
+>   either way.
+> - At the DNS host for `darndestdabbler.org` (DreamHost), add a `CNAME`
+>   record for `formapp` pointing to `darndestdabbler.github.io`.
+> - In the repository's Pages settings, set the source to GitHub
+>   Actions and the custom domain to `formapp.darndestdabbler.org`.
+>   Tick "Enforce HTTPS" once the certificate is issued.
+>
+> `darndestdabbler.org` is already verified for GitHub Pages on the
+> account (the `_github-pages-challenge-darndestdabbler` TXT record,
+> added for `clock.darndestdabbler.org`), so no new verification
+> record is needed.
 
 1. Register.
 2. Write `.github/workflows/ci.yml` with a `test` job. It runs on push
@@ -164,16 +179,20 @@ Changes 3 and 4 of `docs/planning/solution-plan.md`. They share
    `actions/deploy-pages`. It has the `pages: write` and
    `id-token: write` permissions and the `github-pages` environment.
 4. Update `README.md`:
-   - Add the public URL,
-     `https://darndestdabbler.github.io/html-json-form-app/`, with a
-     `?sample=samples/simple-contact.form.json` example.
+   - Add the public URL, `https://formapp.darndestdabbler.org/`, with
+     a `?sample=samples/simple-contact.form.json` example.
    - Replace the end-user local quick start with that URL.
    - Keep the contributor's local loop (`npm run serve`, `npm test`)
      under Contributing.
 
 **Shown to work by:** after the framework pushes, `gh run list` shows
-the workflow green on the pushed commit, and the Pages URL serves
-`index.html` and loads the sample.
+the workflow green on the pushed commit, and
+`https://formapp.darndestdabbler.org/` serves `index.html` over HTTPS
+and loads the sample.
+
+The `$id` in `schemas/form-schema.json` keeps its `github.io` URL. It
+is an identifier, not a served address, and this session does not
+change it.
 
 No release session is planned. Nothing is published to a package feed:
 production is the GitHub Pages deployment from `master`, made by

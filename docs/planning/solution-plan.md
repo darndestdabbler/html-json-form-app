@@ -71,17 +71,30 @@ pushed commit is green (`gh run list`).
 
 **What changes:** a deploy job in `.github/workflows/ci.yml` publishes
 `renderer/` to GitHub Pages after the tests pass on `master`.
-`README.md` gains the public URL and drops its local-only quick start
-for end users.
+The site is served at the custom domain `formapp.darndestdabbler.org`,
+from the domain root, so the renderer has an origin of its own rather
+than sharing `darndestdabbler.github.io` with other project sites.
+`README.md` gains the public URL, `https://formapp.darndestdabbler.org/`,
+and drops its local-only quick start for end users. The `$id` in
+`schemas/form-schema.json` is an identifier and stays as it is.
 
-**Prerequisite for the person:** the repository is private, and GitHub
+**Prerequisites for the person:** the repository is private, and GitHub
 Pages on a private repository needs a paid plan. The site is public
-either way. Before this session runs, the person makes the repository
-public (or confirms a paid plan) and sets Pages to deploy from GitHub
-Actions.
+either way. Before this session runs, the person:
 
-**How it is shown to work:** the Pages URL serves `index.html` and
-loads `?sample=samples/simple-contact.form.json`.
+- makes the repository public (or confirms a paid plan);
+- adds a `CNAME` record for `formapp` pointing to
+  `darndestdabbler.github.io` at the domain's DNS host (DreamHost);
+- sets Pages to deploy from GitHub Actions, sets the custom domain to
+  `formapp.darndestdabbler.org`, and enforces HTTPS once the
+  certificate is issued.
+
+`darndestdabbler.org` is already verified for GitHub Pages on the
+account, so no new verification record is needed.
+
+**How it is shown to work:** `https://formapp.darndestdabbler.org/`
+serves `index.html` over HTTPS and loads
+`?sample=samples/simple-contact.form.json`.
 
 ## 5. Harden the renderer for public hosting
 
