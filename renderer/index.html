@@ -610,6 +610,60 @@
             font-size: 0.95em;
         }
 
+        /* Supported ways to call text out in authored HTML (questionHtml,
+           html-block, branding.footer.html). Named for meaning, not look;
+           documented in schemas/README.md. Tints keep printing. */
+        .field-question-html mark,
+        .html-block mark,
+        .branding-footer mark,
+        .field-question-html del,
+        .html-block del,
+        .branding-footer del,
+        .field-question-html ins,
+        .html-block ins,
+        .branding-footer ins {
+            padding: 0 2px;
+            border-radius: 3px;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        .field-question-html mark,
+        .html-block mark,
+        .branding-footer mark {
+            background: #fde68a;
+            color: #1c1917;
+        }
+
+        .field-question-html del,
+        .html-block del,
+        .branding-footer del {
+            background: #fee2e2;
+            color: #7f1d1d;
+            text-decoration: line-through;
+        }
+
+        .field-question-html ins,
+        .html-block ins,
+        .branding-footer ins {
+            background: #dcfce7;
+            color: #14532d;
+            text-decoration: underline;
+        }
+
+        .field-question-html .important,
+        .html-block .important,
+        .branding-footer .important {
+            font-weight: 700;
+            color: var(--danger);
+        }
+
+        .field-question-html .muted,
+        .html-block .muted,
+        .branding-footer .muted {
+            color: var(--muted);
+        }
+
         .richtext-editor {
             display: block;
             min-height: 7em;
@@ -1596,7 +1650,7 @@
             tags: Object.freeze([
                 "p", "br", "ul", "ol", "li", "strong", "em", "code", "pre",
                 "a", "span", "div", "table", "thead", "tbody", "tr", "th", "td",
-                "blockquote", "h3", "h4", "hr", "img"
+                "blockquote", "h3", "h4", "hr", "img", "mark", "del", "ins"
             ]),
             attrs: Object.freeze([
                 "href", "class", "src", "alt", "width", "height"

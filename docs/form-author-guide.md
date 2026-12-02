@@ -84,13 +84,40 @@ belong.
 
 ---
 
+## Calling text out in authored HTML
+
+Authored HTML (`questionHtml`, `html-block`, `branding.footer.html`)
+cannot carry inline `style` attributes: the sanitizer strips them.
+Use these instead. Each is named for what it means, so a later
+restyle of the renderer breaks no form.
+
+| To show | Write |
+| --- | --- |
+| Highlighted text | `Due <mark>within 45 days</mark>.` |
+| Removed text | `<del>30 days</del>` |
+| Added text | `<ins>45 days</ins>` |
+| A change (removed, then added) | `Changed: <del>30 days</del> <ins>45 days</ins>` |
+| Important text | `<span class="important">Report every household member.</span>` |
+| Secondary text | `<p class="muted">Rules are updated each January.</p>` |
+
+`<strong>`, `<em>`, `<code>` and `<pre>` work as before. Every other
+class the renderer uses, such as `required-badge`, is internal and may
+change without notice; do not borrow one to get a look.
+
+`<del>` and `<ins>` are not announced by screen readers by default,
+so where the difference matters, say it in words too — "Changed:
+<del>30 days</del> <ins>45 days</ins>" rather than the two tags
+alone. Likewise `important` is bold as well as coloured, but the
+words themselves should carry the urgency.
+
+`renderer/samples/ai-question-html.form.json` shows all of these.
+
+---
+
 ## What this guide will cover later
 
 Future session sets will add author-facing guidance for:
 
-- Authoring sanitized AI-emitted question HTML (set 6 will land
-  the `questionHtml` per-field property and the `html-block` field
-  type, both gated behind an inlined DOMPurify sanitizer).
 - Brand-color contrast and footer/favicon authoring (set 7).
 - The access-code gate's hashed-secret schema block, including
   the explicit security boundary statement (set 5).

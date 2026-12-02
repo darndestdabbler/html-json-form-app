@@ -8,6 +8,7 @@ const {
 } = require('./utils/focus-contrast');
 
 const SAMPLES = [
+  'ai-question-html.form.json',
   'branded-contact.form.json',
   'broken-prefill.form.json',
   'employee-onboarding.form.json',
@@ -502,5 +503,34 @@ test.describe('Print-mode a11y', () => {
         `${probe.kind} (${probe.selector}) in print: ${m.color} on ${m.backgroundColor} at ${m.fontSize} measured ${ratio.toFixed(2)}:1; required >= ${probe.minContrast}:1.`,
       ).toBeGreaterThanOrEqual(probe.minContrast);
     }
+  });
+
+  test('print: <mark>, <del> and <ins> keep their treatments — ai-question-html', async ({ page }) => {
+    await openFormWithFallback(page, samplePath('ai-question-html.form.json'));
+    await expect(page.locator('#form-sections')).toBeVisible();
+    await page.emulateMedia({ media: 'print' });
+
+    const block = page.locator('[data-field-id="reporting-changes"] .html-block');
+    const styles = {};
+    for (const tag of ['mark', 'del', 'ins']) {
+      const el = block.locator(tag).first();
+      await expect(el, `<${tag}> visible in print`).toBeVisible();
+      styles[tag] = await el.evaluate((node) => {
+        const cs = window.getComputedStyle(node);
+        return {
+          background: cs.backgroundColor,
+          decoration: cs.textDecorationLine,
+          printColorAdjust: cs.printColorAdjust || cs.webkitPrintColorAdjust,
+        };
+      });
+    }
+
+    for (const tag of ['mark', 'del', 'ins']) {
+      const bg = parseCssColor(styles[tag].background);
+      expect(bg && bg[3] > 0, `<${tag}> keeps a background tint in print (${styles[tag].background})`).toBe(true);
+      expect(styles[tag].printColorAdjust, `<${tag}> tint is printed`).toBe('exact');
+    }
+    expect(styles.del.decoration).toContain('line-through');
+    expect(styles.ins.decoration).toContain('underline');
   });
 });

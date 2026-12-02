@@ -326,7 +326,7 @@
         },
         "html": {
           "type": "string",
-          "description": "Optional HTML footer content. Sanitized through the renderer's shared sanitizer (same allowlist as questionHtml). When both 'text' and 'html' are present, 'html' is the rendered output."
+          "description": "Optional HTML footer content. Sanitized through the renderer's shared sanitizer (same allowlist as questionHtml, including the supported call-out tags mark, del, ins and classes important, muted). When both 'text' and 'html' are present, 'html' is the rendered output."
         }
       },
       "anyOf": [
@@ -585,7 +585,7 @@
         "questionHtml": {
           "type": "string",
           "minLength": 1,
-          "description": "Optional AI-authorable HTML that replaces the standard fieldLabel + helpText rendering for this field's question text. The renderer routes every surfacing path through DOMPurify's sanitizer (RETURN_DOM_FRAGMENT + appendChild). Sanitization is the security boundary; the schema validates shape only and cannot prove an HTML string is safe. fieldLabel remains required as a plain-text fallback for accessibility tools and for the validation summary listing."
+          "description": "Optional AI-authorable HTML that replaces the standard fieldLabel + helpText rendering for this field's question text. The renderer routes every surfacing path through DOMPurify's sanitizer (RETURN_DOM_FRAGMENT + appendChild). Sanitization is the security boundary; the schema validates shape only and cannot prove an HTML string is safe. style attributes are stripped; to call text out use <mark>, <del>/<ins>, class=\"important\" or class=\"muted\" (every other renderer class is internal; see schemas/README.md). fieldLabel remains required as a plain-text fallback for accessibility tools and for the validation summary listing."
         },
         "defaultValue": {},
         "placeholder": {
@@ -1063,7 +1063,7 @@
         "questionHtml": {
           "type": "string",
           "minLength": 1,
-          "description": "Sanitized HTML displayed in place of the field. Surfaced via DOMPurify with RETURN_DOM_FRAGMENT + appendChild; sanitization is the security boundary, not this schema."
+          "description": "Sanitized HTML displayed in place of the field. Surfaced via DOMPurify with RETURN_DOM_FRAGMENT + appendChild; sanitization is the security boundary, not this schema. Same allowlist and supported call-outs as questionHtml on other fields (<mark>, <del>/<ins>, class=\"important\", class=\"muted\")."
         },
         "visible": {
           "type": "boolean"

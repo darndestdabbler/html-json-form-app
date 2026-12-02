@@ -207,10 +207,17 @@ The sanitizer's allowlist starts from the proposal §5a baseline and is the sing
 ```
 p br ul ol li strong em code pre a[href] span[class]
 div[class] table thead tbody tr th td blockquote h3 h4 hr
-img[src, alt, width, height]
+img[src, alt, width, height] mark del ins
 ```
 
-- All `style` attributes are blocked — CSS classes from the schema's design tokens do styling.
+- All `style` attributes are blocked. To call text out, use the supported tags and classes, each named for what it means rather than how it looks:
+  - `<strong>`, `<em>`, `<code>`, `<pre>` for bold, emphasis and code, as before.
+  - `<mark>` to highlight text.
+  - `<del>` and `<ins>` for removed and added text; a modification is the pair, `<del>` followed by `<ins>`. Their `cite` and `datetime` attributes are stripped.
+  - `class="important"` for important text (bold, in the form's danger colour).
+  - `class="muted"` for secondary text.
+
+  Every other class the renderer uses, such as `required-badge`, is internal and may change without notice. See `docs/form-author-guide.md` → *Calling text out* for examples.
 - `<script>`, event-handler attributes (`onclick=`, `onerror=`, …), `javascript:` URIs in `href`, and `data:` URIs in `href` are blocked.
 - `<img>` is allowed for AI-emitted illustrations, restricted to `src`, `alt`, `width`, and `height`. `srcset` and tracking-pixel-friendly attributes are blocked.
 - The renderer collects DOMPurify's per-call `removed` array and emits a `console.warn` when the dev flag (`?dev=1`) is on, so AI-engine flagrant emissions are visible to authors during testing. Off by default; never surfaced to end users.

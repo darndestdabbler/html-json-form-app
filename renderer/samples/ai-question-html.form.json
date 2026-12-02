@@ -23,6 +23,12 @@
           "questionHtml": "<p>Report each <strong>income source</strong> separately. The table below lists the codes the agency expects; copy-paste the matching code into the source field for each row you add.</p><table><thead><tr><th>Source</th><th>Code</th></tr></thead><tbody><tr><td>Wages, salaries, tips</td><td><code>W</code></td></tr><tr><td>Self-employment</td><td><code>SE</code></td></tr><tr><td>Investments</td><td><code>INV</code></td></tr></tbody></table>"
         },
         {
+          "fieldId": "reporting-changes",
+          "fieldLabel": "What changed this year",
+          "fieldType": "html-block",
+          "questionHtml": "<p><span class=\"important\">Report income from every household member aged 18 or over.</span></p><p>New this year: amounts are due <mark>within 45 days of the notice date</mark>.</p><p>Changed: the reporting window went from <del>30 days</del> <ins>45 days</ins>.</p><p class=\"muted\">The agency updates these rules each January; earlier notices may show the old window.</p>"
+        },
+        {
           "fieldId": "preferred-contact-channel",
           "fieldLabel": "Preferred contact channel",
           "fieldType": "dropdown",

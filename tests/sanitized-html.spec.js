@@ -124,6 +124,31 @@ test.describe('sanitized-html: SANITIZER_ALLOWED + sanitizeAndAppend', () => {
     await expect(img).not.toHaveAttribute('onerror', /./);
   });
 
+  test('supported call-outs (<mark>, <del>, <ins>, class="important", class="muted") survive unchanged', async ({ page }) => {
+    const html = '<p><mark>due soon</mark> Changed: <del>30 days</del> <ins>45 days</ins></p>'
+      + '<p><span class="important">Read this.</span></p><p class="muted">Updated each January.</p>';
+    const removed = await sanitizeInto(page, html);
+    // DOMPurify logs its own <body> wrapper when returning a DOM fragment.
+    expect(removed.filter((r) => !(r.kind === 'element' && r.name === 'body'))).toEqual([]);
+    const out = await page.locator('#sanitizer-sandbox').evaluate((el) => el.innerHTML);
+    expect(out).toBe(html);
+  });
+
+  test('style, event-handler, cite and datetime attributes are stripped from <mark>, <del>, <ins>', async ({ page }) => {
+    for (const tag of ['mark', 'del', 'ins']) {
+      await sanitizeInto(
+        page,
+        `<${tag} style="color: red" onclick="alert(1)" onmouseover="alert(2)" `
+          + `cite="https://example.com/why" datetime="2026-01-01" class="important">x</${tag}>`
+      );
+      const el = page.locator(`#sanitizer-sandbox ${tag}`);
+      await expect(el, `<${tag}> survives`).toHaveCount(1);
+      await expect(el).toHaveText('x');
+      const attrs = await el.evaluate((node) => node.getAttributeNames().sort());
+      expect(attrs, `<${tag}> keeps only class`).toEqual(['class']);
+    }
+  });
+
   test('mutation-XSS via the classic noscript template-parsing trick is neutralized', async ({ page }) => {
     const payload = '<noscript><p title="</noscript><img src=x onerror=alert(1)>">';
     await sanitizeInto(page, payload);
