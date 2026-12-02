@@ -490,6 +490,8 @@
 
         .empty-state {
             display: grid;
+            grid-template-columns: minmax(0, 72ch);
+            justify-content: center;
             gap: 16px;
             align-content: center;
             justify-items: start;
@@ -510,7 +512,6 @@
         }
 
         .empty-state p {
-            max-width: 54ch;
             margin: 0;
             color: var(--muted);
         }
@@ -1539,7 +1540,7 @@
                         <strong id="file-name">No file loaded</strong>
                         <span id="canvas-subtitle">Everything stays client-side. Open a form definition to begin.</span>
                     </div>
-                    <div class="canvas-form-meta">
+                    <div id="canvas-form-meta" class="canvas-form-meta" hidden>
                         <div id="status-pill" class="status-pill" data-status="blank" aria-live="polite">
                             <span class="status-dot" aria-hidden="true"></span>
                             <span id="status-text">Blank</span>
@@ -1550,7 +1551,7 @@
                         </div>
                     </div>
                 </div>
-                <div id="canvas-meta" class="canvas-meta">No unsaved changes.</div>
+                <div id="canvas-meta" class="canvas-meta" hidden>No unsaved changes.</div>
             </section>
 
             <section id="empty-state" class="empty-state">
@@ -1910,6 +1911,7 @@
         const fileNameElement = document.getElementById("file-name");
         const canvasSubtitle = document.getElementById("canvas-subtitle");
         const canvasMeta = document.getElementById("canvas-meta");
+        const canvasFormMeta = document.getElementById("canvas-form-meta");
         const actionMeta = document.getElementById("action-meta");
         const statusPill = document.getElementById("status-pill");
         const statusText = document.getElementById("status-text");
@@ -2566,6 +2568,8 @@
             document.title = `${formData.formTitle || "Form"} | Form App`;
 
             emptyState.hidden = true;
+            canvasFormMeta.hidden = false;
+            canvasMeta.hidden = false;
             formSections.hidden = false;
             formSections.replaceChildren();
 

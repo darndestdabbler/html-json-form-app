@@ -2,6 +2,9 @@
 const { test, expect } = require('@playwright/test');
 
 test.describe('renderer smoke', () => {
+  // A common laptop window: the welcome should fit it without scrolling.
+  test.use({ viewport: { width: 1366, height: 768 } });
+
   test('loads with empty state and no console errors', async ({ page }) => {
     const consoleErrors = [];
     page.on('console', (msg) => {
@@ -26,6 +29,15 @@ test.describe('renderer smoke', () => {
     const overflow = await page.locator('#empty-state').evaluate((el) => el.scrollHeight - el.clientHeight);
     expect(overflow).toBeLessThanOrEqual(1);
 
+    // The button and the AI note fit the window, and the status card holds
+    // only "No file loaded" until a form is open.
+    await expect(page.locator('#empty-open-button')).toBeInViewport();
+    await expect(
+      page.locator('#empty-state').getByRole('link', { name: 'How to write a form' })
+    ).toBeInViewport();
+    await expect(page.locator('#status-pill')).toBeHidden();
+    await expect(page.locator('#submitted-by-input')).toBeHidden();
+
     expect(consoleErrors, consoleErrors.join('\n')).toEqual([]);
   });
 
@@ -35,5 +47,7 @@ test.describe('renderer smoke', () => {
     await expect(page.locator('#file-name')).toContainText('simple-contact.form.json');
     await expect(page.locator('#empty-state')).toBeHidden();
     await expect(page.locator('#navigation-list')).toBeVisible();
+    await expect(page.locator('#status-pill')).toBeVisible();
+    await expect(page.locator('#submitted-by-input')).toBeVisible();
   });
 });

@@ -19,6 +19,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 5 | Continuous integration and GitHub Pages | no | 2026-12-02 |
 | 6 | Upgrade Playwright and pin the CI runner to Ubuntu 26.04 | no | 2026-12-02 |
 | 7 | Say the renderer is for AI-authored forms, and point AI to how | no | 2026-12-02 |
+| 8 | Fit the welcome page to a desktop window | no | 2026-12-02 |
 
 ### Session 1 — Author or import the change plan
 
@@ -69,3 +70,9 @@ Say that Form App is for forms an AI writes and people fill in, and point an AI 
 **Amended after acceptance:**
 
 - 2026-12-02 — step 'smoke-test-empty-state': its files: The smoke check exposed that the longer empty state overflows its .content-area grid row (min-height lets the auto row shrink below content); a one-line grid-auto-rows fix in index.html and an overflow assertion belong with this test. (claude-code (anthropic, claude-opus-5-5))
+
+### Session 8 — Fit the welcome page to a desktop window
+
+**Releasable: no.**
+
+Fit the welcome page to a desktop window. In renderer/index.html, using the page's existing styles and no new CSS system, the empty state's content becomes one left-aligned column up to 72ch wide centred in its card (a single `minmax(0, 72ch)` grid track with `justify-content: center`, replacing the 54ch paragraph cap), which takes the full width on a narrow screen; and while no form is loaded the status pill, Submitted By and the #canvas-meta line are hidden by starting them `hidden` in the markup and un-hiding them in renderForm, so the status card is one short row ("No file loaded" and its subtitle). Together these bring Choose a Form File and the "For AI" note into view in a 1366x768 window. tests/smoke.spec.js asserts at 1366x768 that on the empty state Choose a Form File and the "How to write a form" link are in the viewport and the status pill and Submitted By are hidden, and that after a ?sample= load the status pill and Submitted By are visible.
