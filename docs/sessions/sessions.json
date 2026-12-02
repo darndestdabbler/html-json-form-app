@@ -202,9 +202,9 @@
     {
       "number": 10,
       "title": "Supported ways to call text out in authored HTML",
-      "status": "in-progress",
+      "status": "complete",
       "startedAt": "2026-12-02T07:06:59.878000-05:00",
-      "completedAt": null,
+      "completedAt": "2026-12-02T07:14:27.195000-05:00",
       "orchestrator": {
         "engine": "claude-code",
         "provider": "anthropic",
