@@ -1555,7 +1555,7 @@
             <section id="empty-state" class="empty-state">
                 <h2>Bring a form to life.</h2>
                 <p>The renderer opens standalone <code>.form.json</code> files, displays the form, and writes values back into the same JSON structure when you save.</p>
-                <p class="sample-note">Tip: when serving this folder locally for testing, you can load a sample automatically with <code>?sample=samples/simple-contact.form.json</code>.</p>
+                <p class="sample-note">Tip: add <code>?sample=samples/simple-contact.form.json</code> to this page's address to load one of the bundled sample forms automatically.</p>
                 <button id="empty-open-button" class="button" type="button">Choose a Form File</button>
             </section>
 
@@ -2285,6 +2285,15 @@
 
             if (samplePath) {
                 try {
+                    // Only a relative path under samples/: no scheme, no leading
+                    // "/" or "//", no ".." segment, no backslash, and no "%" so an
+                    // encoded ".." cannot slip past the segment check.
+                    if (!samplePath.startsWith("samples/")
+                        || /[:\\%]/.test(samplePath)
+                        || samplePath.split("/").includes("..")) {
+                        throw new Error("Sample path is not under samples/.");
+                    }
+
                     const response = await fetch(samplePath, { cache: "no-store" });
                     if (!response.ok) {
                         throw new Error("Sample request failed.");

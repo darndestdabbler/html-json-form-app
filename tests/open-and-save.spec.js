@@ -131,3 +131,28 @@ test.describe('Open and Save Workflow', () => {
     await expect(page.locator('#submitted-by-input')).toHaveValue(TEST_DATA.editedValues.submittedBy);
   });
 });
+
+test.describe('Sample loader restriction', () => {
+  const REJECTED_SAMPLES = [
+    { label: 'an absolute cross-origin URL', value: 'https://example.invalid/evil.form.json', marker: 'example.invalid' },
+    { label: 'a protocol-relative URL', value: '//example.invalid/evil.form.json', marker: 'example.invalid' },
+    { label: 'a ../ path', value: '../samples/simple-contact.form.json', marker: 'simple-contact.form.json' },
+  ];
+
+  for (const sample of REJECTED_SAMPLES) {
+    test(`rejects ${sample.label} without fetching it`, async ({ page }) => {
+      const requested = [];
+      page.on('request', (request) => {
+        if (!request.isNavigationRequest()) {
+          requested.push(request.url());
+        }
+      });
+
+      await page.goto(`/index.html?sample=${encodeURIComponent(sample.value)}`);
+
+      await expect(page.locator('#file-name')).toHaveText('Sample load failed');
+      await expect(page.locator('#empty-state')).toBeVisible();
+      expect(requested.filter((url) => url.includes(sample.marker))).toEqual([]);
+    });
+  }
+});

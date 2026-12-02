@@ -15,7 +15,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 1 | Author or import the change plan | no | 2026-12-02 |
 | 2 | Break the change plan into numbered sessions | no | 2026-12-02 |
 | 3 | Fit the suite and retire the old framework | no | 2026-12-02 |
-| 4 | Restrict the sample loader | — | not declared |
+| 4 | Restrict the sample loader | no | 2026-12-02 |
 | 5 | Continuous integration and GitHub Pages | — | not declared |
 
 ### Session 1 — Author or import the change plan
@@ -39,3 +39,9 @@ Fit the node test suite in dabbler.yaml to the Playwright specs (test_roots [tes
 **Amended after acceptance:**
 
 - 2026-12-02 — step 'fit-node-suite': its checks: dabbler affected selects tests only by a changed test or a test named after the changed file (test_name), never by covers; renderer/index.html has neither, so no config the plan allows makes affected name the node suite for it. covers instead marks the node run of record stale for a renderer change. The check now proves the node suite owns the Playwright specs (a changed tests/smoke.spec.js is selected for node). (claude-code (anthropic, claude-opus-5-5))
+
+### Session 4 — Restrict the sample loader
+
+**Releasable: no.**
+
+Restrict the renderer's ?sample= loader (change 5 of the solution plan) before hosting, so the public renderer never fetches an arbitrary URL. Tests are added to tests/open-and-save.spec.js for an absolute cross-origin URL, a protocol-relative URL (//host/...) and a ../ path, each asserting the existing "Sample load failed" state with no request made; they are run alone and seen to fail against today's loader. The loader in renderer/index.html then accepts only a relative path under samples/ and rejects anything with a scheme, a leading / or //, a .. segment or a backslash, showing the "Sample load failed" state without fetching; the open-and-save and smoke specs are run alone to see the new tests pass and existing sample loading still work. Finally the empty-state tip (.sample-note) is reworded so it no longer speaks only of serving the folder locally, keeping the ?sample=samples/simple-contact.form.json example.
