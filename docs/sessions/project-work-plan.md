@@ -16,7 +16,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 2 | Break the change plan into numbered sessions | no | 2026-12-02 |
 | 3 | Fit the suite and retire the old framework | no | 2026-12-02 |
 | 4 | Restrict the sample loader | no | 2026-12-02 |
-| 5 | Continuous integration and GitHub Pages | — | not declared |
+| 5 | Continuous integration and GitHub Pages | no | 2026-12-02 |
 
 ### Session 1 — Author or import the change plan
 
@@ -45,3 +45,9 @@ Fit the node test suite in dabbler.yaml to the Playwright specs (test_roots [tes
 **Releasable: no.**
 
 Restrict the renderer's ?sample= loader (change 5 of the solution plan) before hosting, so the public renderer never fetches an arbitrary URL. Tests are added to tests/open-and-save.spec.js for an absolute cross-origin URL, a protocol-relative URL (//host/...) and a ../ path, each asserting the existing "Sample load failed" state with no request made; they are run alone and seen to fail against today's loader. The loader in renderer/index.html then accepts only a relative path under samples/ and rejects anything with a scheme, a leading / or //, a .. segment or a backslash, showing the "Sample load failed" state without fetching; the open-and-save and smoke specs are run alone to see the new tests pass and existing sample loading still work. Finally the empty-state tip (.sample-note) is reworded so it no longer speaks only of serving the folder locally, keeping the ?sample=samples/simple-contact.form.json example.
+
+### Session 5 — Continuous integration and GitHub Pages
+
+**Releasable: no.**
+
+Add continuous integration and GitHub Pages hosting (changes 3 and 4 of docs/planning/solution-plan.md). A new .github/workflows/ci.yml has a test job that runs on push and pull request to master on ubuntu-latest (checkout, setup Node, npm ci, npx playwright install --with-deps chromium, npm test) and a deploy job that needs test, runs only on a push to master, and publishes renderer/ to GitHub Pages with actions/configure-pages, actions/upload-pages-artifact and actions/deploy-pages under the pages: write and id-token: write permissions and the github-pages environment. The custom domain formapp.darndestdabbler.org is set in the repository's Pages settings, so no CNAME file is written. README.md gains the public URL https://formapp.darndestdabbler.org/ with a ?sample=samples/simple-contact.form.json example in place of the end-user local quick start, and keeps the contributor's local loop (npm run serve, npm test) under Contributing. The $id in schemas/form-schema.json is unchanged.
