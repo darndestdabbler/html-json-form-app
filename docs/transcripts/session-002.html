@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 002 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 002 transcript</h1>
+<p class="stamp">Rendered 2026-12-02T08:56:13.755Z by dabbler-ai-router 3.42.0 at 206d4bf0b3d5a3a1043a3e69a38c9fb7aa4da812.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-02T03:52:50.057-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 2: Break the change plan into numbered sessions</h3>
+<ol><li>Register.</li><li>Read <code>docs/planning/solution-plan.md</code> (or <code>docs/planning/project-plan.md</code> where that is the file this repository keeps its plan in) and break each change into numbered sessions appended to this file, each of three to six work steps: one <code>### Session &lt;N&gt;: &lt;title&gt;</code> heading, and its steps as a top-level ordered list. Step 1 registers the session and the rest are the work: cross-provider verification, the run of record and the close are the framework's, never steps to plan. Never write a step that says &quot;run the tests&quot; without saying which run it means.</li><li>No session writes a skeleton, and none proposes restructuring, retargeting or reformatting a project: the projects stay as they are, and a step that adds a file to a non-SDK project lists it in that project's <code>.csproj</code>. A release is a session with no steps, headed <code>### Session &lt;N&gt;: Release &lt;version&gt; (release: &lt;version&gt;)</code>; propose its version -- patch, minor or major -- for the person to approve with the plan.</li></ol>
+<p>The framework then verifies the work cross-provider, runs the suites as the run of record and closes the session. These are the framework's, not steps to plan.</p>
+<p>This session writes the plan and nothing else: it creates, edits or deletes no code, project, build file, test, <code>dabbler.yaml</code> suite or packaging.</p>
+<p><strong>Creates:</strong> the numbered session list the rest of this repository runs.</p>
+<p>&gt; Do NOT hand-author <code>sessions.json</code>. The first <code>session start</code> &gt; bootstraps it from this plan — state files are the writers' job.</p>
+<h2>Work Plan</h2>
+<p>Break the five changes in docs/planning/solution-plan.md into numbered work sessions appended to docs/sessions/session-plan.md, each a <code>### Session &lt;N&gt;: &lt;title&gt;</code> heading whose steps are a top-level ordered list: step 1 registers and three to six work steps follow. Session 3 fits dabbler.yaml's node suite to the Playwright specs and retires the old dabbler-ai-orchestration framework (changes 1 and 2, joined because change 1 is a single edit and must land in the first work session); Session 4 restricts the renderer's ?sample= loader to relative same-origin paths under samples/, test first (change 5, placed before hosting so the renderer is never public with an open loader); Session 5 adds the GitHub Actions CI workflow and the GitHub Pages deploy job and puts the public URL in README.md (changes 3 and 4, which share .github/workflows/ci.yml), with the person's prerequisite -- make the repository public or confirm a paid plan, and set Pages to deploy from GitHub Actions -- stated before it. No release session is planned, as the solution plan says: nothing is published to a feed and production is the Pages deployment from master. No session restructures, retargets or reformats a project, and no step says to run tests without naming the run. This session writes the plan and nothing else: no code, project, build file, test, dabbler.yaml suite or packaging changes.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/html-json-form-app/commit/bfa2a2e4f72166964542925a64a15d6709c42a9a"><code>bfa2a2e4f72166964542925a64a15d6709c42a9a</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Append work sessions</td><td><p>Append Sessions 3, 4 and 5 to docs/sessions/session-plan.md after Session 2, leaving Sessions 1 and 2 as they are. Session 3 (Fit the suite and retire the old framework): register; set dabbler.yaml's node suite to test_roots [tests], test_glob *.spec.js and covers renderer/, schemas/, tests/, playwright.config.js, package.json, keeping npm test and runs_whole; delete ai-router/, docs/ai-led-session-workflow.md and docs/session-sets/; delete the per-session scripts and manual-review output in scripts/, keeping update-dompurify.ps1 and .sh; remove the old bootstrap sections outside the managed body from CLAUDE.md, AGENTS.md and GEMINI.md and the router lines from .gitignore; fix the remaining references in README.md, docs/planning/*.md and the comment in tests/access-code-gate.spec.js, so a search of tracked files finds none outside the archived history, the plan documents and the framework's own records. Session 4 (Restrict the sample loader): register; add tests to tests/open-and-save.spec.js that an absolute cross-origin URL, a protocol-relative URL and a ../ path given to ?sample= each end in the Sample load failed state; change the loader in renderer/index.html to accept only a relative path under samples/; reword the empty-state tip in renderer/index.html so it no longer speaks only of serving locally. Session 5 (Continuous integration and GitHub Pages), headed by the person's prerequisite: register; write .github/workflows/ci.yml with a test job (npm ci, npx playwright install --with-deps chromium, npm test) on push and pull request to master; add a deploy job to the same file that publishes renderer/ to GitHub Pages after the test job passes on a push to master; put the Pages URL in README.md and replace the end-user local quick start, keeping the contributor's local loop. State that no release session is planned.</p></td><td><span class="mono">docs/sessions/session-plan.md</span></td><td><code>node -e const s=require('fs').readFileSync('docs/sessions/session-plan.md','utf8');const parts=s.split(/^### Session (\d+): .*$/m);const nums=[];const bodies={};for(let i=1;i&lt;parts.length;i+=2){nums.push(+parts[i]);bodies[+parts[i]]=parts[i+1]}if(nums.join()!=='1,2,3,4,5'){console.error('sessions: '+nums.join());process.exit(1)}for(const n of [3,4,5]){const items=bodies[n].match(/^\d+\. .*/gm)||[];if(items.length&lt;4||items.length&gt;7||!/^1\. Register/.test(items[0])){console.error('session '+n+' has '+items.length+' list items');process.exit(1)}if(/run the tests/i.test(bodies[n])){console.error('session '+n+' says run the tests');process.exit(1)}}const need=[[3,'dabbler.yaml'],[3,'ai-router/'],[4,'?sample='],[5,'.github/workflows/ci.yml'],[5,'GitHub Pages']];for(const [n,w] of need){if(!bodies[n].includes(w)){console.error('session '+n+' lacks '+w);process.exit(1)}}</code></td><td>yes</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[08:52:50]</span> <span class="muted">run-started</span> session=002 mode=pull</div>
+<div class="line"><span class="at">[08:52:50]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[08:54:06]</span> <span class="muted">run-resumed</span> session=002 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[08:54:06]</span> <span class="muted">answer-taken</span> steps=1</div>
+<div class="line"><span class="at">[08:54:06]</span> <span class="muted">plan-accepted</span> steps=[&quot;append-work-sessions&quot;]</div>
+<div class="line"><span class="at">[08:54:06]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[08:54:06]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=append-work-sessions</div>
+<div class="line"><span class="at">[08:54:36]</span> <span class="muted">run-resumed</span> session=002 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[08:54:36]</span> <span class="muted">answer-taken</span> seq=2 step=append-work-sessions status=done notes=Appended Sessions 3-5 (suite fit + retire old framework; restrict ?sample= loader; CI + GitHub Pages with the person's prerequisite) and stated no release session is planned.</div>
+<div class="line"><span class="at">[08:54:36]</span> <span class="muted">check-started</span> step=append-work-sessions argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const s=require('fs').readFileSync('docs/sessions/session-plan.md','utf8');const parts=s.split(/^### Session (\\d+): .*$/m);const nums=[];const bodies={};for(let i=1;i&lt;parts.length;i+=2){nums.push(+parts[i]);bodies[+parts[i]]=parts[i+1]}if(nums.join()!=='1,2,3,4,5'){console.error('sessions: '+nums.join());process.exit(1)}for(const n of [3,4,5]){const items=bodies[n].match(/^\\d+\\. .*/gm)||[];if(items.length&lt;4||items.length&gt;7||!/^1\\. Register/.test(items[0])){console.error('session '+n+' has '+items.length+' list items');process.exit(1)}if(/run the tests/i.test(bodies[n])){console.error('session '+n+' says run the tests');process.exit(1)}}const need=[[3,'dabbler.yaml'],[3,'ai-router/'],[4,'?sample='],[5,'.github/workflows/ci.yml'],[5,'GitHub Pages']];for(const [n,w] of need){if(!bodies[n].includes(w)){console.error('session '+n+' lacks '+w);process.exit(1)}}&quot;]</div>
+<div class="line"><span class="at">[08:54:36]</span> <span class="muted">check-ended</span> step=append-work-sessions argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const s=require('fs').readFileSync('docs/sessions/session-plan.md','utf8');const parts=s.split(/^### Session (\\d+): .*$/m);const nums=[];const bodies={};for(let i=1;i&lt;parts.length;i+=2){nums.push(+parts[i]);bodies[+parts[i]]=parts[i+1]}if(nums.join()!=='1,2,3,4,5'){console.error('sessions: '+nums.join());process.exit(1)}for(const n of [3,4,5]){const items=bodies[n].match(/^\\d+\\. .*/gm)||[];if(items.length&lt;4||items.length&gt;7||!/^1\\. Register/.test(items[0])){console.error('session '+n+' has '+items.length+' list items');process.exit(1)}if(/run the tests/i.test(bodies[n])){console.error('session '+n+' says run the tests');process.exit(1)}}const need=[[3,'dabbler.yaml'],[3,'ai-router/'],[4,'?sample='],[5,'.github/workflows/ci.yml'],[5,'GitHub Pages']];for(const [n,w] of need){if(!bodies[n].includes(w)){console.error('session '+n+' lacks '+w);process.exit(1)}}&quot;] outcome=<span class="good">passed</span> seconds=0</div>
+<div class="line"><span class="at">[08:54:37]</span> <span class="muted">report-accepted</span> seq=2 step=append-work-sessions files=[&quot;docs/sessions/session-plan.md&quot;] notes=Appended Sessions 3-5 (suite fit + retire old framework; restrict ?sample= loader; CI + GitHub Pages with the person's prerequisite) and stated no release session is planned.</div>
+<div class="line"><span class="at">[08:54:37]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[08:54:37]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[08:54:37]</span> <span class="muted">job-started</span> name=verification pid=47576 log=.dabbler/runs/s2/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[08:55:34]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s2/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[08:55:34]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[08:55:34]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[08:55:34]</span> <span class="muted">run-of-record</span> suite=node stage=final-full why=node declares no select command=npm test</div>
+<div class="line"><span class="at">[08:55:34]</span> <span class="muted">job-started</span> name=run of record: node pid=39568 log=.dabbler/runs/s2/driver/jobs/run-of-record-node.log</div>
+<div class="line"><span class="at">[08:56:04]</span> <span class="muted">job-finished</span> name=run of record: node exit=<span class="good">0</span> log=.dabbler/runs/s2/driver/jobs/run-of-record-node.log</div>
+<div class="line"><span class="at">[08:56:04]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[08:56:05]</span> <span class="muted">committing</span> subject=Session 2: Break the change plan into numbered sessions</div>
+<div class="line"><span class="at">[08:56:06]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[08:56:08]</span> <span class="muted">landed</span> commit=bfa2a2e4f72166964542925a64a15d6709c42a9a</div>
+<div class="line"><span class="at">[08:56:08]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[08:56:08]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[08:56:08]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[08:56:08]</span> <span class="muted">job-started</span> name=close pid=43136 log=.dabbler/runs/s2/driver/jobs/close.log</div>
+<div class="line"><span class="at">[08:56:13]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s2/driver/jobs/close.log</div>
+<div class="line"><span class="at">[08:56:13]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[08:56:13]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gpt-6.1-terra</td><td>openai</td><td>api</td><td><details><summary>2 findings</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>Session 5’s deploy job does not explicitly include its own checkout. **Location:** `docs/sessions/session-plan.md`, Session 5, step 3. **Fix:** Specify a checkout and `contents: read`; jobs do not share workspaces, and the permitted private-repository configuration needs read access.</td><td>not answered</td></tr>
+<tr><td>1</td><td><strong>minor</strong></td><td>Literal traversal checks alone can miss encoded dot segments. **Location:** `docs/sessions/session-plan.md`, Session 4, step 3. **Fix:** Explicitly require validation of the resolved path. For example, `?sample=samples/%252e%252e/private.json` can resolve outside `samples/` after decoding and URL normalization.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>node</td><td>final-full</td><td><span class="good">passed</span></td><td>29s</td><td></td><td></td><td></td><td><span class="mono">npm test</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-node</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>
