@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Access Form JSON Renderer</title>
+    <title>Form App</title>
     <style>
         :root {
             --page-bg: linear-gradient(180deg, #f3efe4 0%, #e5ebef 100%);
@@ -418,6 +418,7 @@
             gap: 20px;
             padding: 20px 24px;
             align-content: start;
+            grid-auto-rows: max-content;
         }
 
         .mobile-jump {
@@ -1490,7 +1491,7 @@
 <body>
     <header id="topbar" class="topbar">
         <img id="brand-logo" class="brand-logo" src="" alt="" hidden>
-        <h1 id="app-name-heading" class="app-name">Form Workspace</h1>
+        <h1 id="app-name-heading" class="app-name">Form App</h1>
         <div class="topbar-controls">
             <button id="prefill-issues-badge"
                     class="prefill-issues-badge"
@@ -1553,10 +1554,14 @@
             </section>
 
             <section id="empty-state" class="empty-state">
-                <h2>Bring a form to life.</h2>
-                <p>The renderer opens standalone <code>.form.json</code> files, displays the form, and writes values back into the same JSON structure when you save.</p>
-                <p class="sample-note">Tip: add <code>?sample=samples/simple-contact.form.json</code> to this page's address to load one of the bundled sample forms automatically.</p>
+                <h2>Welcome to Form App!</h2>
+                <p>Form App allows artificial intelligence to create forms that collect feedback from human beings. If you are working with AI on a particular project, AI may want to get structured feedback from you. Form App makes the feedback process easier.</p>
+                <p>To get started, you need to open a .json file created for you by AI. That JSON file tells Form App how to make the right kind of form to collect your feedback.</p>
+                <p>Once the form loads, you complete the form as you would any online form. Then you save the form back to a .json file on your local computer. No data is ever saved on a server.</p>
+                <p>Also, you can complete part of a form, save it, reload it, and complete the rest of the form.</p>
+                <p>When you have finished your feedback, click <strong>Save &amp; Mark Submitted</strong>, then please let your AI know that you finished your feedback. If a person sent you the form, follow their instructions for sending it back.</p>
                 <button id="empty-open-button" class="button" type="button">Choose a Form File</button>
+                <p class="sample-note">For AI: this page renders forms you write as <code>.form.json</code>. <a id="empty-ai-link" href="https://github.com/darndestdabbler/html-json-form-app#for-ai-agents">How to write a form</a></p>
             </section>
 
             <section id="prefill-issues" class="prefill-issues" aria-live="polite" aria-labelledby="prefill-issues-title" hidden>
@@ -2558,7 +2563,7 @@
             state.navigationEntries = flattenNavigationGroups(formData.navigation && Array.isArray(formData.navigation.groups) ? formData.navigation.groups : []);
             state.sectionVisibility.clear();
 
-            document.title = `${formData.formTitle || "Form"} | Access Form JSON Renderer`;
+            document.title = `${formData.formTitle || "Form"} | Form App`;
 
             emptyState.hidden = true;
             formSections.hidden = false;
@@ -5524,7 +5529,7 @@
 
             appNameEl.textContent = (branding && typeof branding.appName === "string" && branding.appName)
                 ? branding.appName
-                : "Form Workspace";
+                : "Form App";
 
             if (branding && typeof branding.logoUrl === "string" && branding.logoUrl) {
                 brandLogoEl.src = branding.logoUrl;

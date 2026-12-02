@@ -10,11 +10,21 @@ test.describe('renderer smoke', () => {
 
     await page.goto('/index.html');
 
-    await expect(page).toHaveTitle(/Form/);
+    await expect(page).toHaveTitle('Form App');
     await expect(page.locator('#app-name-heading')).toBeVisible();
     await expect(page.locator('#open-button')).toBeVisible();
     await expect(page.locator('#save-button')).toBeDisabled();
     await expect(page.locator('#empty-state')).toBeVisible();
+    await expect(
+      page.locator('#empty-state').getByRole('heading', { name: 'Welcome to Form App!' })
+    ).toBeVisible();
+    await expect(
+      page.locator('#empty-state').getByRole('link', { name: 'How to write a form' })
+    ).toHaveAttribute('href', 'https://github.com/darndestdabbler/html-json-form-app#for-ai-agents');
+    // The empty state's text fits inside its own box rather than spilling
+    // over the cards above and below it.
+    const overflow = await page.locator('#empty-state').evaluate((el) => el.scrollHeight - el.clientHeight);
+    expect(overflow).toBeLessThanOrEqual(1);
 
     expect(consoleErrors, consoleErrors.join('\n')).toEqual([]);
   });

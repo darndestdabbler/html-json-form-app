@@ -18,6 +18,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 4 | Restrict the sample loader | no | 2026-12-02 |
 | 5 | Continuous integration and GitHub Pages | no | 2026-12-02 |
 | 6 | Upgrade Playwright and pin the CI runner to Ubuntu 26.04 | no | 2026-12-02 |
+| 7 | Say the renderer is for AI-authored forms, and point AI to how | no | 2026-12-02 |
 
 ### Session 1 — Author or import the change plan
 
@@ -58,3 +59,13 @@ Add continuous integration and GitHub Pages hosting (changes 3 and 4 of docs/pla
 **Releasable: no.**
 
 Fix the CI workflow that failed on Session 5's first push: upgrade @playwright/test from 1.59.1 to 1.65.2 (which supports Ubuntu 26.04) in package.json and package-lock.json, install the matching Chromium locally and confirm the Playwright suite passes on the new version, then pin both jobs in .github/workflows/ci.yml to runs-on: ubuntu-26.04 instead of ubuntu-latest, changing nothing else in the workflow.
+
+### Session 7 — Say the renderer is for AI-authored forms, and point AI to how
+
+**Releasable: no.**
+
+Say that Form App is for forms an AI writes and people fill in, and point an AI to how to write one. README.md gains a `## For AI agents` section after Quick start: what Form App is for, how each person opens, fills in and saves their own copy at https://formapp.darndestdabbler.org/, the explicit instructions a person who passes a form along gives (and that an AI drafts for them), how the AI tells a finished copy by `status` "submitted", links to the schema and to each sample in renderer/samples/, where the answers sit in the saved file (each field's `value`, repeating rows, `status`, `submittedBy`, `submittedDate`), and one example prompt; the developer `?sample=` tip moves into Quick start. In renderer/index.html the empty state is rewritten as static HTML for its two readers -- a "Welcome to Form App!" heading with the person-facing text in short paragraphs, the existing Choose a Form File button, and a smaller "For AI" note linking "How to write a form" to the README anchor -- using the page's existing styles, and the page names itself "Form App" in its <title> and its default #app-name-heading. tests/smoke.spec.js asserts the new heading, the title and the AI link's href.
+
+**Amended after acceptance:**
+
+- 2026-12-02 — step 'smoke-test-empty-state': its files: The smoke check exposed that the longer empty state overflows its .content-area grid row (min-height lets the auto row shrink below content); a one-line grid-auto-rows fix in index.html and an overflow assertion belong with this test. (claude-code (anthropic, claude-opus-5-5))

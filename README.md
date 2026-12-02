@@ -32,6 +32,56 @@ The renderer is hosted at <https://formapp.darndestdabbler.org/>. Open it and lo
 
 <https://formapp.darndestdabbler.org/?sample=samples/simple-contact.form.json>
 
+Tip for developers: add `?sample=samples/<file>.form.json` to the page's address to load any of the bundled samples in `renderer/samples/` automatically.
+
+## For AI agents
+
+Form App is meant to be used by an AI to collect structured feedback from people. The AI writes a `.form.json` file and gives each person their own copy. Each person opens <https://formapp.darndestdabbler.org/>, clicks **Choose a Form File**, and fills the form in — in one sitting, or by saving and reopening it to finish later. They save it to their own computer and tell the AI they are done. Nothing is stored on a server.
+
+### When a person passes the form along
+
+Form App cannot know how a given form travels. When a person passes the form along — a developer who shares the file by OneDrive or email, for example — that person gives the people filling it in explicit instructions:
+
+1. Download the `.json` file.
+2. Open <https://formapp.darndestdabbler.org/>, click **Choose a Form File**, and pick the file.
+3. Fill it in.
+4. Click **Save & Mark Submitted**.
+5. Send the saved file back (by email, for example).
+
+An AI that writes a form for someone to pass along drafts those instructions with it.
+
+### Telling a finished copy
+
+A finished copy has a top-level `status` of `"submitted"`. **Save & Mark Submitted** sets it, and only once every required field is filled in, no field fails its validation, and the person has confirmed every value the AI pre-filled with `requiresHumanReview`. Plain **Save** leaves `"in-progress"`. A copy nobody has edited yet stays `"blank"`.
+
+### Writing a form
+
+The schema is [`schemas/form-schema.json`](https://github.com/darndestdabbler/html-json-form-app/blob/master/schemas/form-schema.json); it is the field reference. These samples are working examples:
+
+- [`simple-contact.form.json`](renderer/samples/simple-contact.form.json) — a short form with required fields and validation
+- [`employee-onboarding.form.json`](renderer/samples/employee-onboarding.form.json) — a longer, multi-section form
+- [`expense-report.form.json`](renderer/samples/expense-report.form.json) — an expense report
+- [`richtext-and-repeating.form.json`](renderer/samples/richtext-and-repeating.form.json) — rich text and a repeating section with row bounds
+- [`ai-question-html.form.json`](renderer/samples/ai-question-html.form.json) — question text written as sanitized HTML
+- [`access-coded-sample.form.json`](renderer/samples/access-coded-sample.form.json) — a section behind an access code
+- [`branded-contact.form.json`](renderer/samples/branded-contact.form.json), [`branded-footer-favicon.form.json`](renderer/samples/branded-footer-favicon.form.json), [`branded-text-footer.form.json`](renderer/samples/branded-text-footer.form.json) — branding, footers and favicon
+- [`broken-prefill.form.json`](renderer/samples/broken-prefill.form.json) — pre-filled values that fail validation, shown in the pre-fill issues panel
+- [`contrast-failing.form.json`](renderer/samples/contrast-failing.form.json) — a brand palette that fails the contrast checks
+- [`xss-regression.form.json`](renderer/samples/xss-regression.form.json) — malicious payloads the sanitizer strips; a test fixture, not a model to copy
+
+### Reading the answers
+
+The saved file is the same JSON the AI wrote, with the answers filled in:
+
+- Each field's answer is its `value`, at `sections[].fields[].value`.
+- A repeating section's answers are its `rows`: one object per row, keyed by `fieldId`.
+- `status` is `"blank"`, `"in-progress"` or `"submitted"`.
+- `submittedBy` is what the person typed in **Submitted By**, and `submittedDate` is when the file was last saved (with either button), as an ISO 8601 timestamp.
+
+### Example prompt
+
+> I need feedback from three people on the new onboarding checklist. Write a `.form.json` for Form App (<https://github.com/darndestdabbler/html-json-form-app#for-ai-agents>) that asks each of them to rate every checklist step and say what is missing. I will email the file to them, so also draft the instructions I should send with it. When they send their saved files back, read each one and summarize the answers.
+
 ## Contributing
 
 To work on the renderer locally, install the dependencies, then serve it and run the E2E tests:
