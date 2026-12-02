@@ -1,0 +1,52 @@
+{
+  "formTitle": "Acme Onboarding — Branded",
+  "formDescription": "Demonstrates the controls-and-branding-polish session 2 additions: colors.secondary / colors.danger, sanitized HTML footer, plain-text footer fallback, and favicon injection.",
+  "formVersion": "1.0",
+  "createdBy": "html-json-form-app sample",
+  "createdDate": "2026-05-20T00:00:00Z",
+  "submittedBy": "",
+  "submittedDate": "",
+  "status": "blank",
+  "configuration": {
+    "activeTabs": {}
+  },
+  "branding": {
+    "appName": "Acme Forms",
+    "colors": {
+      "primary": "#1d4ed8",
+      "surface": "#1e3a8a",
+      "onSurface": "#dbeafe",
+      "secondary": "#0ea5e9",
+      "danger": "#dc2626"
+    }
+  },
+  "footer": {
+    "text": "© 2026 Acme Corp. All rights reserved. Contact legal@acme.example for questions.",
+    "html": "<p>&copy; 2026 <strong>Acme Corp</strong>. All rights reserved. Contact <a href=\"mailto:legal@acme.example\">legal@acme.example</a> for questions.</p>"
+  },
+  "favicon": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231d4ed8'/%3E%3Ctext x='8' y='12' font-family='sans-serif' font-size='10' font-weight='700' fill='white' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E",
+  "sections": [
+    {
+      "sectionId": "applicant",
+      "sectionTitle": "Applicant Details",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "full-name",
+          "fieldLabel": "Full Name",
+          "fieldType": "text",
+          "required": true,
+          "placeholder": "Jane Doe",
+          "helpText": "Required; the red asterisk and any invalid-state styling use colors.danger."
+        },
+        {
+          "fieldId": "email-address",
+          "fieldLabel": "Email Address",
+          "fieldType": "email",
+          "required": true,
+          "placeholder": "jane@example.com"
+        }
+      ]
+    }
+  ]
+}

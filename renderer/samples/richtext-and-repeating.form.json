@@ -1,0 +1,95 @@
+{
+  "formTitle": "Richtext and Repeating Bounds Sample",
+  "formDescription": "Exercises the richtext field type and the minRows/maxRows inline error on a repeating section.",
+  "formVersion": "1.0",
+  "createdBy": "controls-and-branding-polish session 1",
+  "createdDate": "2026-05-20T00:00:00Z",
+  "submittedBy": "",
+  "submittedDate": "",
+  "status": "blank",
+  "configuration": {},
+  "navigation": {
+    "navigationTitle": "Sample Navigation",
+    "groups": [
+      {
+        "groupId": "narrative",
+        "groupLabel": "Narrative",
+        "target": {
+          "sectionId": "narrative",
+          "fieldId": "summary"
+        }
+      },
+      {
+        "groupId": "references",
+        "groupLabel": "References",
+        "target": {
+          "sectionId": "references",
+          "fieldId": "reference-title"
+        }
+      }
+    ]
+  },
+  "sections": [
+    {
+      "sectionId": "narrative",
+      "sectionTitle": "Narrative",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "summary",
+          "fieldLabel": "Summary",
+          "fieldType": "richtext",
+          "required": true,
+          "placeholder": "Type a short summary. Ctrl+B for bold, Ctrl+I for italic, Ctrl+Shift+L for a bulleted list.",
+          "helpText": "Plain-text length is what counts against the limit; empty markup does not.",
+          "value": "<p>This <strong>summary</strong> already has <em>some</em> formatting.</p>",
+          "validation": {
+            "minLength": 5,
+            "maxLength": 600
+          }
+        },
+        {
+          "fieldId": "notes",
+          "fieldLabel": "Optional Notes",
+          "fieldType": "richtext",
+          "required": false,
+          "value": "",
+          "validation": {
+            "maxLength": 300
+          }
+        }
+      ]
+    },
+    {
+      "sectionId": "references",
+      "sectionTitle": "References (minimum 2, maximum 4)",
+      "sectionType": "repeating",
+      "minRows": 2,
+      "maxRows": 4,
+      "fields": [
+        {
+          "fieldId": "reference-title",
+          "fieldLabel": "Reference Title",
+          "fieldType": "text",
+          "required": true,
+          "validation": {
+            "maxLength": 120
+          }
+        },
+        {
+          "fieldId": "reference-url",
+          "fieldLabel": "Reference URL",
+          "fieldType": "text",
+          "required": false,
+          "placeholder": "https://example.com/reference"
+        }
+      ],
+      "rows": [
+        {
+          "reference-title": "First reference",
+          "reference-url": "https://example.com/first"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "formTitle": "AI Question HTML Demonstration",
+  "formDescription": "Benign demonstration of questionHtml on typed fields and a standalone html-block between fields. Open with ?dev=1 to surface DOMPurify's per-call removal log in the browser console.",
+  "formVersion": "1.0",
+  "createdBy": "html-json-form-app sample",
+  "createdDate": "2026-05-19T00:00:00Z",
+  "submittedBy": "",
+  "submittedDate": "",
+  "status": "blank",
+  "configuration": {
+    "activeTabs": {}
+  },
+  "sections": [
+    {
+      "sectionId": "intake",
+      "sectionTitle": "Intake",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "intake-instructions",
+          "fieldLabel": "Income reporting instructions",
+          "fieldType": "html-block",
+          "questionHtml": "<p>Report each <strong>income source</strong> separately. The table below lists the codes the agency expects; copy-paste the matching code into the source field for each row you add.</p><table><thead><tr><th>Source</th><th>Code</th></tr></thead><tbody><tr><td>Wages, salaries, tips</td><td><code>W</code></td></tr><tr><td>Self-employment</td><td><code>SE</code></td></tr><tr><td>Investments</td><td><code>INV</code></td></tr></tbody></table>"
+        },
+        {
+          "fieldId": "preferred-contact-channel",
+          "fieldLabel": "Preferred contact channel",
+          "fieldType": "dropdown",
+          "required": true,
+          "questionHtml": "<p>Pick the patient's <strong>preferred contact channel</strong> for the follow-up appointment. Per the agency's <a href=\"https://example.org/contact-policy\">contact policy</a>, calls are preferred only when the patient explicitly elects them; otherwise email is the default.</p>",
+          "options": [
+            { "value": "phone", "label": "Phone" },
+            { "value": "email", "label": "Email" },
+            { "value": "mail", "label": "Postal mail" }
+          ],
+          "value": ""
+        },
+        {
+          "fieldId": "weekly-income",
+          "fieldLabel": "Weekly income",
+          "fieldType": "currency",
+          "required": true,
+          "questionHtml": "<p>Enter the applicant's <em>average</em> weekly take-home income for the last three months.</p><p>Include tips, commissions, and overtime; <strong>exclude</strong> one-time bonuses. Use the source code <code>W</code> for standard wages.</p>",
+          "value": null,
+          "validation": {
+            "min": 0,
+            "max": 50000
+          }
+        },
+        {
+          "fieldId": "additional-notes",
+          "fieldLabel": "Additional notes",
+          "fieldType": "textarea",
+          "rows": 4,
+          "helpText": "Plain helpText still works on fields without questionHtml.",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}
