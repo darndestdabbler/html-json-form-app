@@ -44,6 +44,13 @@
       "dateTime": "2026-12-02T04:42:14.820000-05:00",
       "task": "Add continuous integration and GitHub Pages hosting (changes 3 and 4 of docs/planning/solution-plan.md). A new .github/workflows/ci.yml has a test job that runs on push and pull request to master on ubuntu-latest (checkout, setup Node, npm ci, npx playwright install --with-deps chromium, npm test) and a deploy job that needs test, runs only on a push to master, and publishes renderer/ to GitHub Pages with actions/configure-pages, actions/upload-pages-artifact and actions/deploy-pages under the pages: write and id-token: write permissions and the github-pages environment. The custom domain formapp.darndestdabbler.org is set in the repository's Pages settings, so no CNAME file is written. README.md gains the public URL https://formapp.darndestdabbler.org/ with a ?sample=samples/simple-contact.form.json example in place of the end-user local quick start, and keeps the contributor's local loop (npm run serve, npm test) under Contributing. The $id in schemas/form-schema.json is unchanged.",
       "releasable": false
+    },
+    {
+      "kind": "task-declaration",
+      "sessionNumber": 6,
+      "dateTime": "2026-12-02T04:53:51.724000-05:00",
+      "task": "Fix the CI workflow that failed on Session 5's first push: upgrade @playwright/test from 1.59.1 to 1.65.2 (which supports Ubuntu 26.04) in package.json and package-lock.json, install the matching Chromium locally and confirm the Playwright suite passes on the new version, then pin both jobs in .github/workflows/ci.yml to runs-on: ubuntu-26.04 instead of ubuntu-latest, changing nothing else in the workflow.",
+      "releasable": false
     }
   ]
 }
