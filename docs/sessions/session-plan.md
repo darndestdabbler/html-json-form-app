@@ -325,3 +325,44 @@ which includes the new smoke assertion and the a11y suite on the empty
 state; after the framework pushes, `gh run list` shows the workflow
 green, and `https://formapp.darndestdabbler.org/` shows the statement
 and the link, and the link opens the README section.
+
+### Session 8: Fit the welcome page to a desktop window
+
+Seen on the live site after Session 7, on a desktop browser:
+
+- The welcome text sits in a narrow column on the left (paragraphs
+  are capped at `54ch`), leaving most of the card empty.
+- **Choose a Form File** and the "For AI" note fall below the fold.
+- The status card above the welcome is tall and mostly empty before a
+  form is loaded: the status pill ("Blank"), **Submitted By** and "No
+  unsaved changes." mean nothing until a form is open.
+
+Forms are mostly filled in on a desktop or laptop, so lay the page out
+for that first, and keep it working on a narrow screen. **Choose a Form
+File** stays at the bottom of the welcome: **Open Form** is in the top
+bar.
+
+1. Register.
+2. In `renderer/index.html`, using the page's existing styles and no
+   new CSS system:
+   - Lay the empty state's content out as one column up to about
+     `72ch` wide, centred in the card, with the text still
+     left-aligned. On a narrow screen the column takes the full width.
+   - While no form is loaded, hide the status pill, **Submitted By**
+     and the `#canvas-meta` line, so the status card is one short row
+     ("No file loaded" and its subtitle). They show as today once a
+     form loads.
+   - Together, these bring **Choose a Form File** and the "For AI"
+     note into view without scrolling in a 1366×768 laptop window.
+3. In `tests/smoke.spec.js`, at a 1366×768 viewport, assert that on
+   the empty state **Choose a Form File** and the "How to write a
+   form" link are in the viewport, and the status pill and
+   **Submitted By** are hidden; and that once a sample loads through
+   `?sample=`, the status pill and **Submitted By** are visible.
+
+**Shown to work by:** the run of record (the `node` suite, `npm test`),
+including the smoke assertions and the a11y suite; after the framework
+pushes, `gh run list` shows the workflow green, and
+`https://formapp.darndestdabbler.org/` in a desktop browser shows the
+welcome as a centred column, a one-row status card, and the button
+without scrolling.
