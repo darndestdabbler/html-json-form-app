@@ -194,6 +194,38 @@ The `$id` in `schemas/form-schema.json` keeps its `github.io` URL. It
 is an identifier, not a served address, and this session does not
 change it.
 
+### Session 6: Upgrade Playwright and pin the CI runner to Ubuntu 26.04
+
+Session 5's workflow failed on its first push. `ubuntu-latest` now
+resolves to Ubuntu 26.04, and the locked Playwright (1.59.1) refuses
+`npx playwright install --with-deps chromium` there ("Playwright does
+not support chromium on ubuntu26.04-x64"). The tests and the deploy
+never ran. Playwright 1.65.2 supports Ubuntu 26.04. Pinning the runner
+keeps a later move of `ubuntu-latest` from breaking CI the same way.
+
+Other projects on this machine are not affected: each pins its own
+Playwright, and the browser cache keeps builds side by side.
+
+1. Register.
+2. Upgrade `@playwright/test` to `1.65.2` in `package.json` and
+   `package-lock.json` (`npm install -D @playwright/test@1.65.2`). Then
+   download the matching browser locally with
+   `npx playwright install chromium`, which writes only to
+   `%LOCALAPPDATA%\ms-playwright`, and run `npm test` to see the suite
+   pass on the new version.
+3. In `.github/workflows/ci.yml`, change `runs-on` from `ubuntu-latest`
+   to `ubuntu-26.04` in both the `test` and `deploy` jobs. Change
+   nothing else in the workflow.
+
+After pulling this session, each developer runs
+`npx playwright install chromium` once.
+
+**Shown to work by:** the run of record (the `node` suite, `npm test`)
+passing on Playwright 1.65.2; after the framework pushes, `gh run list`
+shows the workflow green on the pushed commit, with the `deploy` job
+succeeding; and `https://formapp.darndestdabbler.org/` serves
+`index.html` over HTTPS and loads the sample.
+
 No release session is planned. Nothing is published to a package feed:
 production is the GitHub Pages deployment from `master`, made by
 Session 5's workflow.
