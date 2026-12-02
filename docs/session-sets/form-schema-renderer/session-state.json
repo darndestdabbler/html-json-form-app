@@ -1,12 +1,13 @@
 {
   "schemaVersion": 2,
   "sessionSetName": "form-schema-renderer",
-  "currentSession": null,
-  "totalSessions": null,
+  "currentSession": 4,
+  "totalSessions": 4,
+  "completedSessions": [1, 2, 3, 4],
   "status": "complete",
-  "lifecycleState": "closed",
-  "startedAt": null,
+  "lifecycleState": "complete",
+  "startedAt": "2026-04-17T09:30:54.531206+00:00",
   "completedAt": "2026-04-19T07:38:04.647Z",
-  "verificationVerdict": null,
-  "orchestrator": null
+  "verificationVerdict": "VERIFIED",
+  "orchestrator": "Claude (Opus 4.7)"
 }

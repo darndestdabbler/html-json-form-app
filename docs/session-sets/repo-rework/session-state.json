@@ -3,10 +3,11 @@
   "sessionSetName": "repo-rework",
   "currentSession": 3,
   "totalSessions": 3,
+  "completedSessions": [1, 2, 3],
   "status": "complete",
   "lifecycleState": "complete",
   "startedAt": "2026-05-18T09:32:42.202543+00:00",
-  "completedAt": "2026-05-18T00:00:00+00:00",
+  "completedAt": "2026-05-18T10:35:49.174736+00:00",
   "verificationVerdict": "VERIFIED",
   "orchestrator": "claude-opus-4-7"
 }

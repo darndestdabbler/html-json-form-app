@@ -1,0 +1,30 @@
+{
+  "solution": {
+    "name": "html-json-form-app",
+    "title": "html-json-form-app",
+    "ecosystem": null,
+    "projectCount": 1
+  },
+  "projects": [
+    {
+      "name": "html-json-form-app",
+      "path": ".",
+      "kind": "application",
+      "dependsOn": [],
+      "usedBy": []
+    }
+  ],
+  "external": [],
+  "members": [
+    {
+      "id": "(this repository)",
+      "self": true,
+      "root": "d:\\Projects\\html-json-form-app",
+      "remote": null,
+      "provides": [],
+      "consumes": [],
+      "shell": false,
+      "reason": ""
+    }
+  ]
+}
