@@ -353,6 +353,9 @@ test.describe('axe-core scans of the states a person reaches', () => {
   test('axe-core state: a repeating section after Add Row', async ({ page }) => {
     await openFormWithFallback(page, samplePath('expense-report.form.json'));
     const section = page.locator('#section-expense-lines');
+    // Count the rows only once the section has rendered: Firefox lets the
+    // count run before the form is drawn, which counted none.
+    await expect(section.getByRole('button', { name: 'Add Row' })).toBeVisible();
     const rowsBefore = await section.locator('.field[data-field-id="expense-date"]').count();
     await section.getByRole('button', { name: 'Add Row' }).click();
     await expect(section.locator('.field[data-field-id="expense-date"]')).toHaveCount(rowsBefore + 1);

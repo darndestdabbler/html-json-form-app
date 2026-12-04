@@ -43,11 +43,18 @@ test.describe('Reflow (SC 1.4.10, 1.4.4)', () => {
 
 test.describe('Keyboard (SC 2.1.1, 2.1.2, 2.4.3)', () => {
   for (const sample of SAMPLES) {
-    test(`keyboard: Tab from the top reaches and leaves every control in document order — ${sample}`, async ({ page }) => {
+    test(`keyboard: Tab from the top reaches and leaves every control in document order — ${sample}`, async ({ page, browserName }) => {
       await page.setViewportSize({ width: 1280, height: 900 });
       await openSample(page, sample);
 
-      const walk = await keyboardWalk(page);
+      // WebKit leaves links off Tab, as Safari does by default. Safari reaches
+      // them with Option+Tab; Playwright's WebKit (the Windows and Linux
+      // builds) has no such key, so there a link is held to staying in the
+      // tab order (tabIndex >= 0) and every other control to the full walk.
+      // Reaching links in real Safari is the manual checklist's Safari pass.
+      const tabsToLinks = browserName !== 'webkit';
+      const walk = await keyboardWalk(page, { tabsToLinks });
+      expect(walk.links.filter((link) => link.tabIndex < 0), `${sample}: links taken out of the tab order`).toEqual([]);
       expect(walk.expected.length, `${sample} has controls to reach`).toBeGreaterThan(0);
       // 2.1.2: focus never stays on one control.
       expect(walk.traps, `${sample}: focus trapped`).toEqual([]);

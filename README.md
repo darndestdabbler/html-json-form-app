@@ -20,7 +20,7 @@ This project provides a renderer and an associated schema for a flexible, human-
 
 ## Accessibility commitment
 
-The renderer is held to WCAG 2.1 Level AA, the durable principle in `docs/planning/project-guidance.md` (UI Philosophy / Accessibility baseline). What the automated suite proves, on every sample in `renderer/samples/`:
+The renderer is held to WCAG 2.1 Level AA, the durable principle in `docs/planning/project-guidance.md` (UI Philosophy / Accessibility baseline). What the automated suite proves, on every sample in `renderer/samples/` and in each of Chromium, Firefox and WebKit:
 
 - **axe-core** (`tests/a11y.spec.js`) finds no WCAG 2.1 A or AA violation of any impact, and nothing it cannot decide, on each sample and on the states a person reaches: the welcome page, the access-code gate, validation errors, the pre-fill issues panel, each tab, a repeating section after Add Row, a completed form and the narrow layout. The one sample allowed to fail, `contrast-failing.form.json`, fails only on colour contrast, which is what it exists to show.
 - **What axe does not check** (`tests/wcag-checks.spec.js` and the focus checks in `tests/a11y.spec.js`): reflow at 320 and 640 px, text spacing, Tab reaching and leaving every control in document order, focus rings and input borders of at least 3:1, errors tied to their fields in a status summary, visible labels contained in accessible names, and `autocomplete` reaching its control.
@@ -33,6 +33,8 @@ The suite cannot judge everything: a screen-reader pass, the page at 200% zoom, 
 True PDF/A archival is not implemented today. Printing the page from the browser (Ctrl+P, including to PDF) uses the renderer's print stylesheet, which adds a printed footer with a deterministic SHA-256 checksum of the form's state. For the planned path to a full PDF/A-2b companion CLI, including its design stub (Python + WeasyPrint candidate), refer to [`docs/planning/pdf-archival-upgrade.md`](docs/planning/pdf-archival-upgrade.md). This future CLI would reuse the same `deterministicStringify` checksum to ensure footer consistency, but its development is intentionally deferred until a real consumer surfaces a regulated-archival requirement.
 
 ## Quick start
+
+Supported browsers: current Chrome, Edge, Firefox and Safari ([details](renderer/README.md#browser-requirements)).
 
 The renderer is hosted at <https://formapp.darndestdabbler.org/>. Open it and load a `.form.json` file, or open a sample directly:
 
@@ -118,6 +120,11 @@ To work on the renderer locally, install the dependencies, then serve it and run
 npm ci
 npm run serve   # http://localhost:8080/index.html
 npm test
+```
+
+`npm test` runs every spec in three engines: Chromium (for Chrome and Edge), Firefox and WebKit (Safari's engine). To run one engine while you work:
+```bash
+npx playwright test --project=chromium
 ```
 
 A change to `schemas/form-schema.json`, or a new or changed sample in `renderer/samples/`, is checked by `npm test`: `tests/schema.spec.js` validates every sample against the schema. To run that check alone:

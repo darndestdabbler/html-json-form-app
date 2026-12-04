@@ -25,7 +25,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 11 | Follow-ups an AI can ask for, and a navigation that shows what is left | no | 2026-12-04 |
 | 12 | Validate every sample against the schema | no | 2026-12-04 |
 | 13 | Hold the renderer to WCAG 2.1 Level AA | no | 2026-12-04 |
-| 14 | Support Chrome, Edge, Safari and Firefox, and test each engine | — | not declared |
+| 14 | Support Chrome, Edge, Safari and Firefox, and test each engine | no | 2026-12-04 |
 
 ### Session 1 — Author or import the change plan
 
@@ -124,3 +124,14 @@ Hold the renderer to WCAG 2.1 Level AA as far as an automated suite can prove it
 **Amended after acceptance:**
 
 - 2026-12-04 — step 'errors-label-purpose': its files: The 2.5.3 check found the pre-fill badge's aria-label does not contain its visible text and questionHtml controls are named by the hidden fieldLabel instead of the visible question; batch-validation.spec.js and sanitized-html.spec.js assert those old names and must follow the fix. (claude-code (anthropic, claude-opus-5-5))
+
+### Session 14 — Support Chrome, Edge, Safari and Firefox, and test each engine
+
+**Releasable: no.**
+
+Support Chrome, Edge, Safari and Firefox, and prove it by running the whole Playwright suite, the accessibility suite of Session 13 included, in all three engines. playwright.config.js gains the projects firefox (devices['Desktop Firefox']) and webkit (devices['Desktop Safari']) beside chromium, which speaks for Chrome and Edge, and both builds are installed locally with npx playwright install firefox webkit; the version of @playwright/test does not change. The suite is run in Firefox and then in WebKit and every failure is fixed: a renderer misbehaving in that engine is fixed in renderer/index.html with its existing styles and tokens and no browser sniffing, and a failure from how a test drives the browser (Tab focus, date typing, download capture) is fixed in the test or its helper without weakening what it asserts in Chromium; no test is skipped by engine, and where a browser really behaves differently the test asserts what it does and the difference is written down. The CI install step becomes npx playwright install --with-deps chromium firefox webkit and nothing else in the workflow changes. docs/planning/lessons-learned.md gains an entry for each engine difference a later session would trip on. renderer/README.md names current Chrome, Edge, Firefox and Safari as supported, with Open using a file picker and Save downloading a file in Firefox and Safari for want of the File System Access API; README.md lists the four in one line linking there and says under Contributing that npm test runs three engines and npx playwright test --project=chromium runs one; docs/accessibility-conformance.md says the automated rows are proved in all three engines, that Playwright's WebKit is Safari's engine and not Safari, and gains a manual pass in real Safari with VoiceOver with its own sign-off row. The renderer stays one file with no dependency.
+
+**Amended after acceptance:**
+
+- 2026-12-04 — step 'firefox-pass': its files: The only Firefox failure is a race in the Add Row test of tests/a11y.spec.js (rows counted before the form rendered); the fix is in that spec, and no renderer or helper change was needed. (claude-code (anthropic, claude-opus-5-5))
+- 2026-12-04 — step 'webkit-pass': its files: WebKit's only failures were the keyboard walk on the two samples with links (WebKit keeps links off Tab); the fix is in the walk helper and its spec, and no renderer or focus-contrast change was needed. (claude-code (anthropic, claude-opus-5-5))

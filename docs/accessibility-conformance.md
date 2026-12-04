@@ -16,6 +16,14 @@ results fail the gate. The one sample allowed to fail is
 `contrast-failing.form.json`, and only on `color-contrast`, because it
 exists to show the brand-contrast warning.
 
+Every automated row is proved in three engines: Chromium (for Chrome and
+Edge), Firefox and WebKit. WebKit is Safari's engine, not Safari itself
+(on CI it is the Linux build), so the manual checklist adds a pass in real
+Safari. One difference is asserted rather than hidden: WebKit leaves links
+off Tab, as Safari does by default, so there the keyboard walk holds each
+link to staying in the tab order and every other control to the full walk;
+reaching links with Option+Tab is checked in real Safari.
+
 Scope: the renderer and the forms it draws. What a form's author writes
 (labels, question HTML, brand colours, which fields set `autocomplete`)
 is the author's; the [author's part](#what-an-author-is-responsible-for)
@@ -152,12 +160,32 @@ manual above.
    (2.2.1, 2.2.2, 2.3.1, 2.4.5).
 9. **Images of text and language.** Confirm the samples carry no images
    of text and are written in English (1.4.5, 3.1.2).
+10. **Real Safari with VoiceOver.** On a Mac with current Safari, or an
+    iPhone with Safari, turn VoiceOver on and use the hosted renderer:
+    - open `employee-onboarding.form.json` with **Open** (a file picker in
+      Safari) and complete it to Mark Feedback as Complete: every field is
+      announced with its label, type and whether it is required, the tabs
+      announce as tabs, and errors and the validation summary are
+      announced (1.3.1, 3.3.1, 4.1.2, 4.1.3);
+    - on a Mac, the links in `ai-question-html.form.json` and
+      `branded-footer-favicon.form.json` are reached with Option+Tab and
+      announced as links; on an iPhone, swiping reaches every control and
+      link (2.1.1, 2.4.4);
+    - **Save** downloads a file that, opened again, shows the answers.
 
 ## Sign-off
 
 Record last revised 2026-12-04. Each release adds a row once the automated
-suite passes and the manual checklist has been run.
+suite passes and the manual checklist has been run. The real Safari pass
+(item 10) needs a Mac or an iPhone, and may be run by another person, so
+each release signs it in its own row of the second table.
 
-| Date | Renderer version or commit | Reviewer | Automated suite | Manual checklist (items passed) | Findings and follow-ups |
+| Date | Renderer version or commit | Reviewer | Automated suite (Chromium, Firefox, WebKit) | Manual checklist (items passed) | Findings and follow-ups |
+| --- | --- | --- | --- | --- | --- |
+| | | | | | |
+
+Real Safari pass (item 10):
+
+| Date | Renderer version or commit | Reviewer | Device, Safari and OS version | Passed | Findings and follow-ups |
 | --- | --- | --- | --- | --- | --- |
 | | | | | | |

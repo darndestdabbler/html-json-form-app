@@ -426,3 +426,42 @@ intentionally because the router configuration and behavior is shared.
     `task_type_params` block in `router-config.yaml` is the
     highest-precedence surface and the most common source of
     these errors.
+
+## WebKit Keeps Links Off Tab, And Playwright's WebKit Has No Option+Tab
+
+- **Context:** Session 14, running the keyboard walk of
+  `tests/wcag-checks.spec.js` (SC 2.1.1, 2.4.3) under the `webkit` project.
+- **Failure or friction:** The walk reported every `<a href>` as "Tab never
+  reaches" on the samples with links (`ai-question-html`,
+  `branded-footer-favicon`), then never stopped, because it ends only once
+  it has seen as many stops as it expected. Pressing `Alt+Tab` (Safari's
+  Option+Tab) did not help: the Windows and Linux WebKit builds Playwright
+  runs have no key that puts links on Tab.
+- **Lesson:** This is WebKit behaving as Safari does by default, not a
+  renderer fault. No test in this repo can show a link being reached by
+  keyboard in WebKit; only real Safari on a Mac can.
+- **Action for future sessions:** A Tab-walk test passes
+  `keyboardWalk(page, { tabsToLinks: browserName !== 'webkit' })`: under
+  WebKit links are left out of the expected stops and each is held to
+  `tabIndex >= 0` instead, and every other control still gets the full
+  in-order walk. Never fix this by adding `tabindex` to links, by skipping
+  the test in WebKit, or with `Alt+Tab`. Reaching links in real Safari is
+  the Safari + VoiceOver item of the manual checklist in
+  `docs/accessibility-conformance.md`.
+
+## Firefox Exposes Tests That Read The Form Before It Has Rendered
+
+- **Context:** Session 14, running `tests/a11y.spec.js` under the `firefox`
+  project.
+- **Failure or friction:** "a repeating section after Add Row" counted the
+  rows straight after opening the form, read 0, and after Add Row found 2
+  where it expected 1. Chromium had always drawn the form before the count
+  ran, so the race never showed there.
+- **Lesson:** Opening a form returns before the sections are drawn in every
+  engine; only Chromium's timing hid it. A one-shot read (`count()`,
+  `getAttribute()`, `evaluate()`) does not wait, unlike an `expect`
+  assertion.
+- **Action for future sessions:** Before a one-shot read of rendered form
+  content, wait with an `expect(...).toBeVisible()` on an element the read
+  depends on (the section's Add Row button here), and run a new spec under
+  `--project=firefox` as well as `chromium` before reporting it.

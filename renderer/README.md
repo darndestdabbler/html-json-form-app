@@ -13,11 +13,23 @@ everything runs client-side.
 
 ## Browser Requirements
 
-- **Chrome or Edge (recent versions)** for the full experience. These
-  browsers implement the File System Access API so Open and Save round-trip
-  directly against the original file.
-- Other modern browsers still work: Open uses a file picker and Save
-  downloads a fresh JSON file.
+Supported: current releases of **Chrome, Edge, Firefox and Safari**. All
+four do everything the renderer offers; the one difference is how a file
+is opened and saved.
+
+| Browser | Open | Save |
+| --- | --- | --- |
+| Chrome, Edge | File System Access API: the file is opened in place | Writes back to the same file |
+| Firefox, Safari | A file picker | Downloads a new `.form.json` file |
+
+Firefox and Safari have no File System Access API, so there the renderer
+falls back to a file picker and a download, by design.
+
+The test suite runs in three engines: Chromium (which speaks for Chrome
+and Edge), Firefox and WebKit. WebKit is Safari's engine, not Safari
+itself, and on CI it is the Linux build; the manual checklist in
+[`docs/accessibility-conformance.md`](../docs/accessibility-conformance.md)
+adds a pass in real Safari. Older browser releases are not supported.
 
 ## Usage
 
@@ -108,7 +120,8 @@ the user gets a chance to fill in the form.
 ## Testing
 
 End-to-end tests live in `tests/` and run under Playwright
-(`npx playwright test` from the repo root). Manual smoke-testing is
-useful in addition: open each sample form in Chrome or Edge, fill in
+(`npx playwright test` from the repo root), in Chromium, Firefox and
+WebKit. Manual smoke-testing is useful in addition: open each sample form
+in a supported browser, fill in
 every field, trigger validation errors, save, and reopen to confirm
 the JSON round-trips cleanly.

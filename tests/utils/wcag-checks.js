@@ -194,15 +194,19 @@ async function overlappingText(page) {
 // Stops at elements that are not controls (a scroll container the browser
 // makes focusable) are allowed and not counted.
 const MAX_PRESSES_ON_ONE_CONTROL = 8;
-
-async function keyboardWalk(page) {
-  const expected = await page.evaluate(() => {
+//
+// With `tabsToLinks: false` (WebKit, which leaves links off Tab as Safari does
+// by default) links are not expected stops; each is returned in `links` with
+// its tabIndex, so a link taken out of the tab order is still caught.
+async function keyboardWalk(page, { tabsToLinks = true } = {}) {
+  const { keys: expected, links } = await page.evaluate((tabsToLinks) => {
     const interactiveRoles = ['button', 'link', 'checkbox', 'radio', 'switch', 'tab', 'textbox', 'combobox', 'listbox', 'slider', 'spinbutton', 'menuitem'];
     // A control made from a role alone (<div role="button">) is a candidate
     // too, with or without a tabindex.
     const selector = ['a[href]', 'button', 'input:not([type="hidden"])', 'select', 'textarea', '[contenteditable="true"]', '[tabindex]',
       ...interactiveRoles.map((role) => `[role="${role}"]`)].join(', ');
     const keys = [];
+    const links = [];
     let index = 0;
     for (const el of document.querySelectorAll(selector)) {
       el.removeAttribute('data-kbd-key');
@@ -230,7 +234,8 @@ async function keyboardWalk(page) {
       const key = isRadio ? `radio[name="${el.name}"]` : `${el.tagName.toLowerCase()}${el.id ? `#${el.id}` : ''}@${index}`;
       index += 1;
       el.setAttribute('data-kbd-key', key);
-      if (keys[keys.length - 1] !== key) keys.push(key);
+      if (!tabsToLinks && el.matches('a[href]')) links.push({ key, tabIndex: el.tabIndex });
+      else if (keys[keys.length - 1] !== key) keys.push(key);
     }
     // Start from the top of the page: focusing the body moves the browser's
     // sequential-navigation starting point there (a blur alone leaves it on
@@ -239,8 +244,8 @@ async function keyboardWalk(page) {
     document.body.setAttribute('tabindex', '-1');
     document.body.focus();
     document.body.removeAttribute('tabindex');
-    return keys;
-  });
+    return { keys, links };
+  }, tabsToLinks);
 
   const visited = [];
   const traps = [];
@@ -277,7 +282,7 @@ async function keyboardWalk(page) {
   }
 
   const unreached = expected.filter((key) => !visited.includes(key));
-  return { expected, visited, unreached, traps };
+  return { expected, visited, unreached, traps, links };
 }
 
 module.exports = {
