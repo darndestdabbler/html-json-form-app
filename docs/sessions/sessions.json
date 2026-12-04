@@ -246,9 +246,9 @@
     {
       "number": 12,
       "title": "Validate every sample against the schema",
-      "status": "in-progress",
+      "status": "complete",
       "startedAt": "2026-12-04T05:41:05.064000-05:00",
-      "completedAt": null,
+      "completedAt": "2026-12-04T05:50:18.854000-05:00",
       "orchestrator": {
         "engine": "claude-code",
         "provider": "anthropic",
