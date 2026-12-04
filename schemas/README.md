@@ -147,6 +147,65 @@ repeating sections. A repeating-section field with
 `requiresHumanReview: true` flags the column as a whole, and clearing
 it confirms every existing row value for that column at once.
 
+## Follow-ups — `followUp`
+
+When an AI reads a saved form and wants the person to come back to a
+field, it writes a `followUp` on that field and hands the file back.
+`followUp` is an optional object on any field that takes an answer:
+
+| Property | Type | Written by | Meaning |
+| --- | --- | --- | --- |
+| `note` | non-empty `string` (required) | the AI | Why the person should revisit the field. Plain text, shown as typed |
+| `addressed` | `boolean` (optional, absent means `false`) | the renderer | Whether the person has dealt with it |
+
+The renderer shows the note on the field as **Follow-up:** *note* with
+a **No change needed** button while it is open, and as **Addressed:**
+*note* with a **Reopen** button once it is addressed. The two lead-ins
+differ so a browser search for "Follow-up:" finds only the open ones.
+
+| Action | Effect on `followUp` |
+| --- | --- |
+| Field receives an edit (input/change event) | `addressed` set to `true` |
+| **No change needed** clicked | `addressed` set to `true` |
+| **Reopen** clicked | `addressed` set back to `false` |
+| Plain `Save` (draft) | Written as it stands, `note` and `addressed` |
+| `Mark Feedback as Complete` | Written as it stands. **Not purged**: the AI reads it on the next round |
+
+```jsonc
+{
+  "fieldId": "service-summary",
+  "fieldLabel": "What will you supply?",
+  "fieldType": "textarea",
+  "value": "Office paper, toner and regional delivery.",
+  "followUp": {
+    "note": "Which regions? Name them so we can check coverage."
+  }
+}
+```
+
+How it differs from `requiresHumanReview`:
+
+- `requiresHumanReview` means "I filled this in, check my value". It
+  applies to a populated field, carries no reason, blocks **Mark
+  Feedback as Complete**, and is purged on completion.
+- `followUp` means "come back to this one, and here is why". It may sit
+  on a blank optional field, carries the reason in `note`, **never
+  blocks** completion, and is kept on completion so the AI can see which
+  follow-ups the person addressed and which were left open. Open
+  follow-ups are counted in the validation summary ("N follow-ups still
+  open.") and in the navigation's **Needs attention** counts, not in
+  `renderer.validationBlocked`.
+
+The note is plain text: it is written with `textContent`, never through
+the HTML sanitizer, so markup in it shows as typed. Use `questionHtml`
+for formatted question text.
+
+Like `requiresHumanReview`, `followUp` lives on the field definition,
+so in a repeating section it covers the column as a whole: it is
+addressed once, by an edit in any row or by any row's button, and
+counted once. A `followUp` on a `label` or `html-block` field is
+ignored.
+
 ## AI-authored question presentation — `questionHtml` and `html-block`
 
 Forms arriving from an AI engine that prefilled a `.form.json` may also tailor each field's *question framing* — embed a definition, link a citation, show an example with `<code>`, or surface a small `<table>` of reference values. Two additive surfaces let the schema carry that AI-authored presentation, both gated by the same renderer-side sanitizer.
@@ -301,4 +360,5 @@ Sample `.form.json` files live under `renderer/samples/`:
 - `branded-contact.form.json` — `simple-contact` plus a `branding` block demonstrating logo, appName, instructionalText, and all three color overrides
 - `access-coded-sample.form.json` — a small form with an `accessCode` block; the visible intro section stays in the open while a gated `private-details` section requires the access code
 - `ai-question-html.form.json` — benign demonstration of `questionHtml` on typed fields and a standalone `html-block` between fields
+- `follow-up-review.form.json` — a second-round form: open and addressed `followUp`s (one in a tab that is not the first, one on a blank optional field), a `requiresHumanReview` value, and navigation whose counts and **Needs attention** filter show what is left
 - `xss-regression.form.json` — deliberately malicious sample for regression testing; surfaces `<script>`, `onerror=`, `javascript:` URIs, and a mutation-XSS template-parsing payload that the sanitizer must strip

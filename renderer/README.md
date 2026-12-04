@@ -57,6 +57,18 @@ everything runs client-side.
   cross-field `customRule` expressions.
 - Conditional visibility via `visibleWhen`.
 - Optional left-panel navigation with tab and repeating-row targeting.
+  Each entry shows how many of its fields still need attention (required
+  and empty, failing validation, an unconfirmed `requiresHumanReview`, or
+  an open `followUp`), and **All** / **Needs attention (N)** buttons — in
+  the pane, and beside **Jump to Section** on narrow screens — narrow the
+  list to the entries with something left. The filter is view state: it
+  is not saved, and every load starts on **All**.
+- Follow-ups: a field's `followUp.note` shows on the field as
+  "Follow-up: …" with a **No change needed** button; editing the field or
+  clicking the button marks it addressed ("Addressed: …", with
+  **Reopen**). `followUp` is saved as it stands on **Save** and on **Mark
+  Feedback as Complete**, never blocks completion, and is counted in the
+  validation summary.
 - Keyboard and screen-reader friendly: form controls have real labels,
   required fields announce via `aria-required`, invalid fields announce
   via `aria-invalid`, error text is linked through `aria-describedby`,

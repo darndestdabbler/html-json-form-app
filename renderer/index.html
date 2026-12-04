@@ -373,6 +373,74 @@
             background: rgba(255, 255, 255, 0.88);
         }
 
+        .mobile-jump-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .mobile-jump-row .jump-select {
+            flex: 1 1 12rem;
+        }
+
+        .nav-filter {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .nav-pane .nav-filter {
+            padding: 2px 16px 8px;
+        }
+
+        .nav-filter-button {
+            min-height: 32px;
+            padding: 0 12px;
+            border: 1px solid var(--border-strong);
+            border-radius: 999px;
+            background: #ffffff;
+            color: var(--text);
+            font: inherit;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .nav-filter-button[aria-pressed="true"] {
+            border-color: var(--accent-strong);
+            background: var(--accent-strong);
+            color: #ffffff;
+        }
+
+        .nav-filter-button:focus-visible {
+            outline: 3px solid var(--accent-strong);
+            outline-offset: 2px;
+        }
+
+        .nav-empty {
+            margin: 0;
+            padding: 6px 16px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .nav-button[hidden],
+        .nav-count[hidden] {
+            display: none;
+        }
+
+        .nav-count {
+            min-width: 20px;
+            padding: 1px 6px;
+            border-radius: 999px;
+            background: var(--accent-strong);
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 700;
+            text-align: center;
+        }
+
         .canvas-header {
             display: flex;
             flex-direction: column;
@@ -1102,7 +1170,9 @@
             padding: 4px 4px 4px 14px;
             border: 1px solid rgba(180, 83, 9, 0.4);
             border-radius: 999px;
-            background: rgba(180, 83, 9, 0.12);
+            /* Opaque: the badge sits on the dark topbar, and a translucent
+               tint there left the dark text at 1.33:1. */
+            background: #fff7ed;
             color: #7c2d12;
             font-size: 0.9rem;
             font-weight: 600;
@@ -1194,6 +1264,60 @@
 
         .field-review-accept:focus-visible {
             outline: 2px solid rgba(180, 83, 9, 0.45);
+            outline-offset: 2px;
+        }
+
+        /* followUp callout: the lead-in text ("Follow-up:" / "Addressed:")
+           carries the state; the colours only reinforce it. */
+        .field-follow-up {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px 12px;
+            margin: 4px 0 0 0;
+            padding: 8px 12px;
+            border-left: 4px solid var(--accent);
+            border-radius: var(--radius-sm);
+            background: var(--accent-soft);
+            color: var(--accent-strong);
+            font-size: 0.86rem;
+        }
+
+        .field-follow-up.is-addressed {
+            border-left-color: var(--border-strong);
+            background: var(--panel-muted);
+            color: var(--muted);
+        }
+
+        .field-follow-up-text {
+            flex: 1 1 16rem;
+            margin: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .field-follow-up-lead {
+            font-weight: 700;
+        }
+
+        .field-follow-up-action {
+            min-height: 32px;
+            padding: 0 12px;
+            border: 1px solid var(--accent);
+            border-radius: 999px;
+            background: #ffffff;
+            color: var(--accent-strong);
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .field-follow-up-action:hover:enabled,
+        .field-follow-up-action:focus-visible {
+            background: var(--accent-soft);
+        }
+
+        .field-follow-up-action:focus-visible {
+            outline: 2px solid var(--accent-strong);
             outline-offset: 2px;
         }
 
@@ -1305,6 +1429,15 @@
 
             .field-error {
                 color: #7f1d1d;
+            }
+
+            .field-follow-up {
+                background: #ffffff;
+                color: #111111;
+            }
+
+            .field-follow-up-action {
+                display: none;
             }
 
             .tab-panel[hidden] {
@@ -1478,15 +1611,26 @@
     <div class="workspace">
         <aside id="navigation-pane" class="nav-pane" aria-label="Form navigation">
             <h2 id="navigation-title">Form Navigation</h2>
+            <div class="nav-filter" role="group" aria-label="Show sections">
+                <button type="button" class="nav-filter-button" data-filter="all" aria-pressed="true">All</button>
+                <button type="button" class="nav-filter-button" data-filter="attention" aria-pressed="false">Needs attention (<span class="nav-filter-total">0</span>)</button>
+            </div>
+            <p id="navigation-empty" class="nav-empty" hidden>Nothing needs attention.</p>
             <div id="navigation-list" class="nav-list"></div>
         </aside>
 
         <main class="content-area">
             <div class="mobile-jump" id="mobile-jump">
                 <label for="jump-select">Jump to Section</label>
-                <select id="jump-select" class="jump-select">
-                    <option value="">Select a section</option>
-                </select>
+                <div class="mobile-jump-row">
+                    <select id="jump-select" class="jump-select">
+                        <option value="">Select a section</option>
+                    </select>
+                    <div class="nav-filter" role="group" aria-label="Show sections">
+                        <button type="button" class="nav-filter-button" data-filter="all" aria-pressed="true">All</button>
+                        <button type="button" class="nav-filter-button" data-filter="attention" aria-pressed="false">Needs attention (<span class="nav-filter-total">0</span>)</button>
+                    </div>
+                </div>
             </div>
 
             <section class="canvas-header" aria-live="polite">
@@ -1594,6 +1738,9 @@
             fileName: "",
             hasUnsavedChanges: false,
             activeGroupId: "",
+            // View state only: never written to the file; every load starts on "all".
+            navigationFilter: "all",
+            navigationCounts: new Map(),
             activeTabs: new Map(),
             fieldRegistry: new Map(),
             registryEntries: [],
@@ -1860,6 +2007,8 @@
         const navigationList = document.getElementById("navigation-list");
         const mobileJump = document.getElementById("mobile-jump");
         const jumpSelect = document.getElementById("jump-select");
+        const navigationEmpty = document.getElementById("navigation-empty");
+        const navigationFilterButtons = [...document.querySelectorAll(".nav-filter-button")];
         const validationSummary = document.getElementById("validation-summary");
         const validationSummaryHeadline = document.getElementById("validation-summary-headline");
         const validationSummaryDetail = document.getElementById("validation-summary-detail");
@@ -1892,6 +2041,8 @@
         prefillIssuesBadge.addEventListener("click", focusPrefillIssuesPanel);
         formSections.addEventListener("input", handleFieldEditForReviewFlag);
         formSections.addEventListener("change", handleFieldEditForReviewFlag);
+        formSections.addEventListener("input", handleFieldEditForFollowUp);
+        formSections.addEventListener("change", handleFieldEditForFollowUp);
         fallbackFileInput.addEventListener("change", handleFallbackFileOpen);
         accessCodeGateForm.addEventListener("submit", handleAccessCodeFormSubmit);
         accessCodeInput.addEventListener("keydown", handleAccessCodeKeydown);
@@ -1900,6 +2051,12 @@
                 activateNavigationTarget(jumpSelect.value);
             }
         });
+        for (const button of navigationFilterButtons) {
+            button.addEventListener("click", function handleNavigationFilterClick() {
+                state.navigationFilter = button.dataset.filter;
+                applyNavigationFilter();
+            });
+        }
         submittedByInput.addEventListener("input", () => {
             if (!state.formData) {
                 return;
@@ -2136,6 +2293,14 @@
                 if (Object.prototype.hasOwnProperty.call(source, "requiresHumanReview")) {
                     target.requiresHumanReview = source.requiresHumanReview;
                 }
+                // followUp.addressed is renderer-written runtime state; the
+                // note stays the definition's. Carry addressed only for the
+                // same note, so a new note from the AI asks again.
+                if (target.followUp && source.followUp &&
+                    typeof source.followUp.addressed === "boolean" &&
+                    source.followUp.note === target.followUp.note) {
+                    target.followUp.addressed = source.followUp.addressed;
+                }
             }
 
             function applyEmbeddedToolbarSuppression() {
@@ -2279,6 +2444,7 @@
             state.fileName = sourceName;
             state.hasUnsavedChanges = false;
             state.activeGroupId = "";
+            state.navigationFilter = "all";
             state.activeTabs.clear();
             state.fieldsBlurred = new Set();
             state.hasAttemptedSubmit = false;
@@ -2883,11 +3049,13 @@
                 valueRef,
                 entryKey: buildEntryKey(context, field),
                 isConditionallyHidden: false,
-                reviewElement: null
+                reviewElement: null,
+                followUpElement: null
             };
 
             registerField(entry);
             applyReviewFlagPresentation(entry);
+            applyFollowUpPresentation(entry);
 
             return fieldWrapper;
         }
@@ -3436,16 +3604,24 @@
             valueRef.write(control.value);
         }
 
+        function getNavigationChildren(groupId) {
+            return state.navigationEntries.filter((entry) => entry.parentGroupId === groupId);
+        }
+
+        // An entry with a target shows when its section is unlocked; an entry
+        // with only children shows when any child does.
+        function isNavigationEntryRenderable(entry) {
+            if (entry.target) {
+                return Boolean(entry.target.sectionId) && !isSectionLocked(entry.target.sectionId);
+            }
+            return getNavigationChildren(entry.groupId).some(isNavigationEntryRenderable);
+        }
+
         function renderNavigation() {
             navigationList.replaceChildren();
-            jumpSelect.replaceChildren();
-
-            const defaultOption = document.createElement("option");
-            defaultOption.value = "";
-            defaultOption.textContent = "Select a section";
-            jumpSelect.appendChild(defaultOption);
 
             if (state.navigationEntries.length === 0) {
+                jumpSelect.replaceChildren();
                 navigationPane.classList.remove("is-visible");
                 mobileJump.classList.remove("is-visible");
                 return;
@@ -3456,11 +3632,7 @@
                 : "Form Navigation";
 
             for (const entry of state.navigationEntries) {
-                if (!entry.target || !entry.target.sectionId) {
-                    continue;
-                }
-
-                if (isSectionLocked(entry.target.sectionId)) {
+                if (!isNavigationEntryRenderable(entry)) {
                     continue;
                 }
 
@@ -3474,29 +3646,196 @@
                 label.className = "nav-label";
                 label.textContent = entry.groupLabel;
 
+                const count = document.createElement("span");
+                count.className = "nav-count";
+                count.hidden = true;
+
                 const arrow = document.createElement("span");
                 arrow.className = "nav-arrow";
                 arrow.setAttribute("aria-hidden", "true");
                 arrow.textContent = "›";
 
                 button.appendChild(label);
+                button.appendChild(count);
                 button.appendChild(arrow);
                 button.addEventListener("click", () => activateNavigationTarget(entry.groupId));
                 navigationList.appendChild(button);
-
-                const option = document.createElement("option");
-                option.value = entry.groupId;
-                option.textContent = `${entry.depth > 0 ? " ".repeat(entry.depth * 2) : ""}${entry.groupLabel}`;
-                jumpSelect.appendChild(option);
             }
 
             navigationPane.classList.add("is-visible");
             mobileJump.classList.add("is-visible");
+            applyNavigationFilter();
+        }
+
+        // ---------------------------------------------------------------
+        // What is left: collectAttentionItems is the single source for the
+        // navigation counts and the Needs attention filter. It is pure: it
+        // takes plain descriptors and returns data, so it is exercised from
+        // tests through window.__navigationAttention.
+        // ---------------------------------------------------------------
+        function collectAttentionItems(fieldEntries, repeatingErrors = []) {
+            const items = new Map();
+
+            for (const entry of fieldEntries || []) {
+                if (!entry || !entry.field || entry.isConditionallyHidden || entry.isLocked) continue;
+                if (isDisplayOnlyField(entry.field)) continue;
+
+                const reasons = [];
+                if (entry.field.required && isValueEmpty(entry.field.fieldType, entry.value)) {
+                    reasons.push("required");
+                } else if (entry.error) {
+                    reasons.push("invalid");
+                }
+                if (entry.field.requiresHumanReview === true) {
+                    reasons.push("review");
+                }
+                if (isFollowUpOpen(entry.field)) {
+                    reasons.push("followUp");
+                }
+                if (reasons.length === 0) continue;
+
+                // A repeating column is one item however many rows it has.
+                const key = `${entry.sectionId}|${entry.tabId || ""}|${entry.fieldId}`;
+                const item = items.get(key) || {
+                    sectionId: entry.sectionId,
+                    tabId: entry.tabId || "",
+                    fieldId: entry.fieldId,
+                    reasons: []
+                };
+                for (const reason of reasons) {
+                    if (!item.reasons.includes(reason)) item.reasons.push(reason);
+                }
+                items.set(key, item);
+            }
+
+            // A repeating section's row-count error is one item for the section.
+            for (const error of repeatingErrors || []) {
+                if (!error || error.isLocked) continue;
+                items.set(`${error.sectionId}||#rows`, {
+                    sectionId: error.sectionId,
+                    tabId: "",
+                    fieldId: "",
+                    reasons: ["invalid"]
+                });
+            }
+
+            return [...items.values()];
+        }
+
+        if (typeof window !== "undefined") {
+            window.__navigationAttention = { collectAttentionItems };
+        }
+
+        function updateNavigationAttention() {
+            state.navigationCounts = new Map(state.navigationEntries.map((entry) => [entry.groupId, 0]));
+            if (state.navigationEntries.length === 0) {
+                return;
+            }
+
+            const descriptors = state.registryEntries.map((entry) => ({
+                sectionId: entry.sectionId,
+                tabId: entry.tabId || "",
+                fieldId: entry.fieldId,
+                rowIndex: entry.rowIndex ?? null,
+                field: entry.field,
+                value: entry.valueRef.read(),
+                error: state.validationErrors.get(entry.entryKey) || null,
+                isConditionallyHidden: entry.isConditionallyHidden,
+                isLocked: isSectionLocked(entry.sectionId)
+            }));
+
+            for (const item of collectAttentionItems(descriptors, [...state.repeatingErrors.values()])) {
+                const match = findNavigationMatch(item.sectionId, item.fieldId, item.tabId);
+                if (match) {
+                    state.navigationCounts.set(match.groupId, state.navigationCounts.get(match.groupId) + 1);
+                }
+            }
+
+            // Flattened in pre-order, so walking backwards settles every child
+            // before its parent. An entry with only children sums them.
+            for (let index = state.navigationEntries.length - 1; index >= 0; index -= 1) {
+                const entry = state.navigationEntries[index];
+                if (entry.target) continue;
+                const sum = getNavigationChildren(entry.groupId)
+                    .reduce((total, child) => total + state.navigationCounts.get(child.groupId), 0);
+                state.navigationCounts.set(entry.groupId, sum);
+            }
+
+            applyNavigationFilter();
+        }
+
+        function isNavigationEntryShown(entry) {
+            if (!isNavigationEntryRenderable(entry)) {
+                return false;
+            }
+            if (state.navigationFilter !== "attention") {
+                return true;
+            }
+            // The active entry stays until another becomes active, so the entry
+            // a person is working in does not vanish as they finish it.
+            return (state.navigationCounts.get(entry.groupId) || 0) > 0 ||
+                entry.groupId === state.activeGroupId ||
+                getNavigationChildren(entry.groupId).some(isNavigationEntryShown);
+        }
+
+        function applyNavigationFilter() {
+            const total = state.navigationEntries
+                .filter((entry) => entry.target && isNavigationEntryRenderable(entry))
+                .reduce((sum, entry) => sum + (state.navigationCounts.get(entry.groupId) || 0), 0);
+
+            for (const button of navigationFilterButtons) {
+                button.setAttribute("aria-pressed", button.dataset.filter === state.navigationFilter ? "true" : "false");
+                const totalElement = button.querySelector(".nav-filter-total");
+                if (totalElement) {
+                    totalElement.textContent = String(total);
+                }
+            }
+
+            const entriesById = new Map(state.navigationEntries.map((entry) => [entry.groupId, entry]));
+            for (const button of navigationList.querySelectorAll(".nav-button")) {
+                const entry = entriesById.get(button.dataset.groupId);
+                const count = state.navigationCounts.get(button.dataset.groupId) || 0;
+                const countElement = button.querySelector(".nav-count");
+                countElement.textContent = count > 0 ? String(count) : "";
+                countElement.hidden = count === 0;
+                if (count > 0) {
+                    const phrase = count === 1 ? "needs attention" : "need attention";
+                    button.setAttribute("aria-label", `${entry.groupLabel}, ${count} ${phrase}`);
+                } else {
+                    button.removeAttribute("aria-label");
+                }
+                button.hidden = !isNavigationEntryShown(entry);
+            }
+
+            navigationEmpty.hidden = !(state.navigationFilter === "attention" && total === 0);
+
+            jumpSelect.replaceChildren();
+            const defaultOption = document.createElement("option");
+            defaultOption.value = "";
+            defaultOption.textContent = "Select a section";
+            jumpSelect.appendChild(defaultOption);
+            for (const entry of state.navigationEntries) {
+                if (!isNavigationEntryShown(entry)) continue;
+                const count = state.navigationCounts.get(entry.groupId) || 0;
+                const option = document.createElement("option");
+                option.value = entry.groupId;
+                option.textContent = `${entry.depth > 0 ? " ".repeat(entry.depth * 2) : ""}${entry.groupLabel}${count > 0 ? ` (${count})` : ""}`;
+                jumpSelect.appendChild(option);
+            }
+            jumpSelect.value = state.activeGroupId;
         }
 
         function activateNavigationTarget(groupId) {
             const entry = state.navigationEntries.find((item) => item.groupId === groupId);
-            if (!entry || !entry.target) {
+            if (!entry) {
+                return;
+            }
+
+            if (!entry.target) {
+                const firstChild = getNavigationChildren(entry.groupId).find(isNavigationEntryRenderable);
+                if (firstChild) {
+                    activateNavigationTarget(firstChild.groupId);
+                }
                 return;
             }
 
@@ -3534,10 +3873,16 @@
                 return;
             }
 
+            const changed = state.activeGroupId !== matchingEntry.groupId;
             state.activeGroupId = matchingEntry.groupId;
 
             for (const button of navigationList.querySelectorAll(".nav-button")) {
                 button.classList.toggle("is-active", button.dataset.groupId === state.activeGroupId);
+            }
+
+            if (changed && state.navigationFilter === "attention") {
+                // The previously active entry may now drop out of the filter.
+                applyNavigationFilter();
             }
 
             jumpSelect.value = state.activeGroupId;
@@ -3821,6 +4166,118 @@
             clearReviewFlagForEntry(entry);
         }
 
+        // followUp: the AI writes note, the renderer writes addressed. The
+        // object sits on the field definition, so in a repeating section one
+        // followUp covers the whole column. Display-only fields ignore it.
+        function hasFollowUp(field) {
+            return Boolean(field) &&
+                !isDisplayOnlyField(field) &&
+                Boolean(field.followUp) &&
+                typeof field.followUp === "object" &&
+                typeof field.followUp.note === "string" &&
+                field.followUp.note.length > 0;
+        }
+
+        function isFollowUpOpen(field) {
+            return hasFollowUp(field) && field.followUp.addressed !== true;
+        }
+
+        function applyFollowUpPresentation(entry) {
+            if (!entry || !hasFollowUp(entry.field)) {
+                return;
+            }
+
+            if (!entry.followUpElement) {
+                const callout = document.createElement("div");
+                callout.className = "field-follow-up";
+                callout.id = entry.errorElement.id.replace(/-error$/, "-follow-up");
+
+                const text = document.createElement("p");
+                text.className = "field-follow-up-text";
+                const lead = document.createElement("span");
+                lead.className = "field-follow-up-lead";
+                const note = document.createElement("span");
+                note.className = "field-follow-up-note";
+                text.appendChild(lead);
+                text.appendChild(note);
+                callout.appendChild(text);
+
+                const action = document.createElement("button");
+                action.type = "button";
+                action.className = "field-follow-up-action";
+                action.addEventListener("click", function handleFollowUpAction() {
+                    setFollowUpAddressed(entry.field, isFollowUpOpen(entry.field));
+                });
+                callout.appendChild(action);
+
+                entry.wrapper.insertBefore(callout, entry.errorElement);
+                entry.followUpElement = callout;
+
+                if (entry.focusElement && entry.focusElement.setAttribute) {
+                    entry.focusElement.setAttribute("aria-describedby",
+                        [entry.focusElement.getAttribute("aria-describedby"), callout.id]
+                            .filter(Boolean)
+                            .join(" "));
+                }
+            }
+
+            const open = isFollowUpOpen(entry.field);
+            const callout = entry.followUpElement;
+            callout.classList.toggle("is-addressed", !open);
+            callout.querySelector(".field-follow-up-lead").textContent = open ? "Follow-up: " : "Addressed: ";
+            callout.querySelector(".field-follow-up-note").textContent = entry.field.followUp.note;
+            callout.querySelector(".field-follow-up-action").textContent = open ? "No change needed" : "Reopen";
+        }
+
+        function setFollowUpAddressed(field, addressed) {
+            if (!hasFollowUp(field) || (field.followUp.addressed === true) === addressed) {
+                return;
+            }
+
+            field.followUp.addressed = addressed;
+            for (const entry of state.registryEntries) {
+                if (entry.field === field) {
+                    applyFollowUpPresentation(entry);
+                }
+            }
+            markFormDirty();
+        }
+
+        function handleFieldEditForFollowUp(event) {
+            const target = event.target;
+            if (!state.formData || !target || !target.closest || target.closest(".field-follow-up")) {
+                return;
+            }
+
+            const fieldWrapper = target.closest(".field");
+            if (!fieldWrapper) {
+                return;
+            }
+
+            const rowIndex = fieldWrapper.dataset.rowIndex !== undefined
+                ? Number(fieldWrapper.dataset.rowIndex)
+                : null;
+            const entry = findRegistryEntry(
+                fieldWrapper.dataset.sectionId || "",
+                fieldWrapper.dataset.fieldId || "",
+                fieldWrapper.dataset.tabId || "",
+                rowIndex
+            );
+
+            if (entry && isFollowUpOpen(entry.field)) {
+                setFollowUpAddressed(entry.field, true);
+            }
+        }
+
+        function countOpenFollowUps() {
+            const seenFieldIdentities = new Set();
+            for (const entry of state.registryEntries) {
+                if (entry.isConditionallyHidden || !isFollowUpOpen(entry.field)) continue;
+                seenFieldIdentities.add(`${entry.sectionId}|${entry.tabId || ""}|${entry.fieldId}`);
+            }
+            return seenFieldIdentities.size;
+        }
+
         function countAiSuggestedFields() {
             let count = 0;
             const seenFieldIdentities = new Set();
@@ -3977,17 +4434,18 @@
             });
         }
 
-        function flattenNavigationGroups(groups, depth = 0, collection = []) {
+        function flattenNavigationGroups(groups, depth = 0, collection = [], parentGroupId = "") {
             for (const group of groups) {
                 collection.push({
                     groupId: group.groupId,
                     groupLabel: group.groupLabel,
                     target: group.target || null,
+                    parentGroupId: parentGroupId,
                     depth
                 });
 
                 if (Array.isArray(group.children)) {
-                    flattenNavigationGroups(group.children, depth + 1, collection);
+                    flattenNavigationGroups(group.children, depth + 1, collection, group.groupId);
                 }
             }
 
@@ -4801,6 +5259,13 @@
             const aiSuggestedClause = hasAiSuggested
                 ? ` ${aiSuggestedCount} AI-suggested field${aiSuggestedCount === 1 ? "" : "s"} still need${aiSuggestedCount === 1 ? "s" : ""} review.`
                 : "";
+            // Open follow-ups never block completion; the clause is carried
+            // in every summary state so a form without navigation still says
+            // how many are left.
+            const openFollowUpCount = countOpenFollowUps();
+            const followUpClause = openFollowUpCount > 0
+                ? ` ${openFollowUpCount} follow-up${openFollowUpCount === 1 ? "" : "s"} still open.`
+                : "";
             const contrastClause = hasContrastWarnings
                 ? ` ${contrastWarningCount} brand-contrast warning${contrastWarningCount === 1 ? "" : "s"} (non-blocking).`
                 : "";
@@ -4808,27 +5273,28 @@
             if (hasErrors) {
                 validationSummaryHeadline.textContent = `${errorCount} validation ${errorCount === 1 ? "issue" : "issues"} to resolve.`;
                 validationSummaryDetail.textContent = hasMissing
-                    ? `Save draft anytime. Resolve these errors and complete the ${remaining} required field${remaining === 1 ? "" : "s"} before marking submitted.${aiSuggestedClause}${contrastClause}`
-                    : `Save draft anytime. Fix validation errors before marking submitted.${aiSuggestedClause}${contrastClause}`;
+                    ? `Save draft anytime. Resolve these errors and complete the ${remaining} required field${remaining === 1 ? "" : "s"} before marking submitted.${aiSuggestedClause}${followUpClause}${contrastClause}`
+                    : `Save draft anytime. Fix validation errors before marking submitted.${aiSuggestedClause}${followUpClause}${contrastClause}`;
             } else if (hasMissing) {
                 validationSummaryHeadline.textContent = `${remaining} required field${remaining === 1 ? "" : "s"} remaining.`;
-                validationSummaryDetail.textContent = `Save draft anytime — complete required fields before marking submitted.${aiSuggestedClause}${contrastClause}`;
+                validationSummaryDetail.textContent = `Save draft anytime — complete required fields before marking submitted.${aiSuggestedClause}${followUpClause}${contrastClause}`;
             } else if (hasAiSuggested) {
                 validationSummaryHeadline.textContent = `${aiSuggestedCount} AI-suggested field${aiSuggestedCount === 1 ? "" : "s"} still need${aiSuggestedCount === 1 ? "s" : ""} review.`;
-                validationSummaryDetail.textContent = `Save draft anytime. Confirm or edit each AI-suggested value before marking submitted.${contrastClause}`;
+                validationSummaryDetail.textContent = `Save draft anytime. Confirm or edit each AI-suggested value before marking submitted.${followUpClause}${contrastClause}`;
             } else if (isSubmitted) {
                 validationSummaryHeadline.textContent = "Form submitted.";
-                validationSummaryDetail.textContent = `No validation issues remain. Save again if you need to write an updated copy.${contrastClause}`;
+                validationSummaryDetail.textContent = `No validation issues remain. Save again if you need to write an updated copy.${followUpClause}${contrastClause}`;
             } else if (hasContrastWarnings) {
                 validationSummaryHeadline.textContent = `Brand contrast: ${contrastWarningCount} non-blocking warning${contrastWarningCount === 1 ? "" : "s"}.`;
-                validationSummaryDetail.textContent = "All required fields complete. The form can be saved or submitted; the contrast warnings are advisory.";
+                validationSummaryDetail.textContent = `All required fields complete. The form can be saved or submitted; the contrast warnings are advisory.${followUpClause}`;
             } else {
                 validationSummaryHeadline.textContent = "All required fields complete.";
-                validationSummaryDetail.textContent = "No validation errors detected.";
+                validationSummaryDetail.textContent = `No validation errors detected.${followUpClause}`;
             }
 
             markCompleteButton.disabled = !canSubmit;
 
+            updateNavigationAttention();
             updatePrefillIssuesPanel();
             updateReviewBadge();
         }

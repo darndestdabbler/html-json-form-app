@@ -582,6 +582,25 @@
           "type": "boolean",
           "description": "When true on a populated field, the renderer treats the value as AI-suggested until the human either edits the field or explicitly confirms it. Preserved in drafts on plain Save; purged on Mark Feedback as Complete because submission is the human certification."
         },
+        "followUp": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "note"
+          ],
+          "description": "A request from the AI that the person revisit this field. The AI writes note; the renderer writes addressed, setting it true when the person edits the field or chooses No change needed, and false again on Reopen. Kept as it stands on Save and on Mark Feedback as Complete so the AI reads it on the next round. An open follow-up never blocks completion. Ignored on label and html-block fields. In a repeating section it covers the whole column.",
+          "properties": {
+            "note": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Plain text written by the AI, shown on the field as typed. Never interpreted as HTML."
+            },
+            "addressed": {
+              "type": "boolean",
+              "description": "Written by the renderer. True once the person has addressed the follow-up; absent means false."
+            }
+          }
+        },
         "questionHtml": {
           "type": "string",
           "minLength": 1,

@@ -13,6 +13,7 @@ const SAMPLES = [
   'broken-prefill.form.json',
   'employee-onboarding.form.json',
   'expense-report.form.json',
+  'follow-up-review.form.json',
   'simple-contact.form.json',
 ];
 
@@ -114,39 +115,54 @@ test.describe('axe-core a11y scan', () => {
     await assertNoConsoleErrors(page);
   });
 
+  async function expectNoSeriousAxeViolations(page, label) {
+    const results = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+      .analyze();
+
+    const violations = results.violations;
+    const seriousOrCritical = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
+    const minorOrModerate = violations.filter((v) => v.impact === 'minor' || v.impact === 'moderate');
+
+    if (minorOrModerate.length > 0) {
+      const summary = minorOrModerate
+        .map((v) => `${v.id} (${v.impact}, ${v.nodes.length} node${v.nodes.length === 1 ? '' : 's'})`)
+        .join(', ');
+      console.warn(`axe-core ${label}: ${minorOrModerate.length} minor/moderate violation(s): ${summary}`);
+    }
+
+    const failureSummary = seriousOrCritical
+      .map((v) => {
+        const targets = v.nodes.map((n) => n.target.join(' ')).join('; ');
+        return `  - ${v.id} [${v.impact}] (${v.nodes.length} node${v.nodes.length === 1 ? '' : 's'}): ${v.help} — targets: ${targets}`;
+      })
+      .join('\n');
+    const failureMessage = seriousOrCritical.length > 0
+      ? `axe-core found serious/critical violations on ${label}:\n${failureSummary}`
+      : '';
+
+    expect(seriousOrCritical, failureMessage).toEqual([]);
+  }
+
   for (const sampleName of SAMPLES) {
     test(`axe-core scan: ${sampleName}`, async ({ page }) => {
       await openFormWithFallback(page, samplePath(sampleName));
       await expect(page.locator('#form-sections')).toBeVisible();
 
-      const results = await new AxeBuilder({ page })
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-        .analyze();
-
-      const violations = results.violations;
-      const seriousOrCritical = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
-      const minorOrModerate = violations.filter((v) => v.impact === 'minor' || v.impact === 'moderate');
-
-      if (minorOrModerate.length > 0) {
-        const summary = minorOrModerate
-          .map((v) => `${v.id} (${v.impact}, ${v.nodes.length} node${v.nodes.length === 1 ? '' : 's'})`)
-          .join(', ');
-        console.warn(`axe-core ${sampleName}: ${minorOrModerate.length} minor/moderate violation(s): ${summary}`);
-      }
-
-      const failureSummary = seriousOrCritical
-        .map((v) => {
-          const targets = v.nodes.map((n) => n.target.join(' ')).join('; ');
-          return `  - ${v.id} [${v.impact}] (${v.nodes.length} node${v.nodes.length === 1 ? '' : 's'}): ${v.help} — targets: ${targets}`;
-        })
-        .join('\n');
-      const failureMessage = seriousOrCritical.length > 0
-        ? `axe-core found serious/critical violations on ${sampleName}:\n${failureSummary}`
-        : '';
-
-      expect(seriousOrCritical, failureMessage).toEqual([]);
+      await expectNoSeriousAxeViolations(page, sampleName);
     });
   }
+
+  test('axe-core scan: follow-up-review.form.json with Needs attention on', async ({ page }) => {
+    await openFormWithFallback(page, samplePath('follow-up-review.form.json'));
+    await expect(page.locator('#form-sections')).toBeVisible();
+
+    const attention = page.locator('#navigation-pane .nav-filter-button[data-filter="attention"]');
+    await attention.click();
+    await expect(attention).toHaveAttribute('aria-pressed', 'true');
+
+    await expectNoSeriousAxeViolations(page, 'follow-up-review.form.json (Needs attention)');
+  });
 });
 
 test.describe('Region-level focus and tab order', () => {
@@ -332,6 +348,29 @@ test.describe('Focus-visibility custom contrast assertion', () => {
     for (const target of targets) {
       await expectFocusIndicatorContrast(page, target.locator, { minContrast: 3 });
     }
+  });
+
+  test('focus indicator >= 3:1 contrast for the navigation filter and the follow-up callout (follow-up-review)', async ({ page }) => {
+    await openFormWithFallback(page, samplePath('follow-up-review.form.json'));
+    await expect(page.locator('#form-sections')).toBeVisible();
+
+    const all = page.locator('#navigation-pane .nav-filter-button[data-filter="all"]');
+    const attention = page.locator('#navigation-pane .nav-filter-button[data-filter="attention"]');
+
+    // The helper measures the ring against the first opaque background it
+    // finds, starting at the element itself, so each filter button is
+    // measured while it is the unpressed one of the pair.
+    await expectFocusIndicatorContrast(page, attention, { minContrast: 3 });
+    await attention.click();
+    await expectFocusIndicatorContrast(page, all, { minContrast: 3 });
+
+    const openCallout = page.locator('.field[data-field-id="service-summary"] .field-follow-up-action');
+    await expect(openCallout).toHaveText('No change needed');
+    await expectFocusIndicatorContrast(page, openCallout, { minContrast: 3 });
+
+    const addressedCallout = page.locator('.field[data-field-id="iso-certified"] .field-follow-up-action');
+    await expect(addressedCallout).toHaveText('Reopen');
+    await expectFocusIndicatorContrast(page, addressedCallout, { minContrast: 3 });
   });
 });
 
@@ -532,5 +571,21 @@ test.describe('Print-mode a11y', () => {
     }
     expect(styles.del.decoration).toContain('line-through');
     expect(styles.ins.decoration).toContain('underline');
+  });
+
+  test('print: follow-up callouts keep their note and drop their buttons — follow-up-review', async ({ page }) => {
+    await openFormWithFallback(page, samplePath('follow-up-review.form.json'));
+    await expect(page.locator('#form-sections')).toBeVisible();
+    await page.emulateMedia({ media: 'print' });
+
+    const callouts = page.locator('.field-follow-up');
+    await expect(callouts).toHaveCount(4);
+    for (let index = 0; index < 4; index += 1) {
+      const callout = callouts.nth(index);
+      // Every tab panel prints, so the callout in the second tab shows too.
+      await expect(callout.locator('.field-follow-up-note')).toBeVisible();
+      await expect(callout.locator('.field-follow-up-lead')).toBeVisible();
+      await expect(callout.locator('.field-follow-up-action')).toBeHidden();
+    }
   });
 });

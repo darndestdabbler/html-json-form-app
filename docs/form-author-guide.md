@@ -114,6 +114,43 @@ words themselves should carry the urgency.
 
 ---
 
+## Asking for a follow-up
+
+When a form comes back and an answer needs another look, add a
+`followUp` to that field and hand the form back. Write the `note` as
+plain text saying what you need; leave `addressed` out — the renderer
+writes it.
+
+```json
+{
+  "fieldId": "insurance-notes",
+  "fieldLabel": "Liability Insurance",
+  "fieldType": "textarea",
+  "value": "",
+  "followUp": {
+    "note": "Leave this blank only if you carry no liability insurance; otherwise give the carrier and the policy limit."
+  }
+}
+```
+
+The person sees "Follow-up:" and your note on the field. Editing the
+answer, or clicking **No change needed**, marks it addressed; the saved
+file then carries `"addressed": true`.
+
+Use `followUp` or `requiresHumanReview` according to what you are
+asking:
+
+- **`requiresHumanReview`** — you filled the value in and the person
+  must confirm it. It needs a value, carries no reason, and blocks
+  **Mark Feedback as Complete** until it is confirmed.
+- **`followUp`** — you want the person to revisit the field, and you
+  say why. It may sit on a blank field, never blocks completion, and
+  stays in the saved file so you can see what was left open.
+
+`renderer/samples/follow-up-review.form.json` shows both.
+
+---
+
 ## What this guide will cover later
 
 Future session sets will add author-facing guidance for:

@@ -279,6 +279,59 @@ test.describe('postMessage contract', () => {
     expect(submittedMessage.data.status).toBe('submitted');
   });
 
+  test('An open follow-up does not block host.requestSubmit, and renderer.submitted carries it', async ({ page }) => {
+    await setupHostPage(page);
+    const loadRequestId = randomUUID();
+    const submitRequestId = randomUUID();
+    const followUp = { note: 'Which regions do you deliver to?' };
+
+    await postToRenderer(page, { type: 'host.hello', protocolVersion: 1 });
+    await waitForMessage(page, 'renderer.ready');
+    await postToRenderer(page, {
+      type: 'host.loadForm',
+      protocolVersion: 1,
+      requestId: loadRequestId,
+      definition: {
+        formTitle: 'Follow-up Submit',
+        formVersion: '1.0',
+        status: 'in-progress',
+        sections: [{
+          sectionId: 'main',
+          sectionTitle: 'Main',
+          sectionType: 'standard',
+          fields: [{
+            fieldId: 'delivery',
+            fieldLabel: 'Delivery',
+            fieldType: 'text',
+            required: true,
+            value: 'Regional delivery',
+            followUp,
+          }],
+        }],
+      },
+    });
+    await waitForMessage(page, 'renderer.formLoaded', loadRequestId);
+
+    const iframe = page.frameLocator('#r');
+    await expect(iframe.locator('.field-follow-up-text')).toHaveText(`Follow-up: ${followUp.note}`);
+
+    await postToRenderer(page, {
+      type: 'host.requestSubmit',
+      protocolVersion: 1,
+      requestId: submitRequestId,
+    });
+
+    const submittedMessage = /** @type {any} */ (await waitForMessage(page, 'renderer.submitted', submitRequestId));
+    expect(submittedMessage.status).toBe('submitted');
+    expect(submittedMessage.data.sections[0].fields[0].followUp).toEqual(followUp);
+
+    const blocked = await page.evaluate(() => {
+      // @ts-ignore
+      return (window.__received || []).some((m) => m.type === 'renderer.validationBlocked');
+    });
+    expect(blocked).toBe(false);
+  });
+
   test('Protocol version mismatch on host.loadForm produces renderer.error', async ({ page }) => {
     await setupHostPage(page);
     const requestId = randomUUID();

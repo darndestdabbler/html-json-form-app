@@ -63,6 +63,7 @@ The schema is [`schemas/form-schema.json`](https://github.com/darndestdabbler/ht
 - [`expense-report.form.json`](renderer/samples/expense-report.form.json) — an expense report
 - [`richtext-and-repeating.form.json`](renderer/samples/richtext-and-repeating.form.json) — rich text and a repeating section with row bounds
 - [`ai-question-html.form.json`](renderer/samples/ai-question-html.form.json) — question text written as sanitized HTML
+- [`follow-up-review.form.json`](renderer/samples/follow-up-review.form.json) — a second-round form with follow-ups and navigation counts
 - [`access-coded-sample.form.json`](renderer/samples/access-coded-sample.form.json) — a section behind an access code
 - [`branded-contact.form.json`](renderer/samples/branded-contact.form.json), [`branded-footer-favicon.form.json`](renderer/samples/branded-footer-favicon.form.json), [`branded-text-footer.form.json`](renderer/samples/branded-text-footer.form.json) — branding, footers and favicon
 - [`broken-prefill.form.json`](renderer/samples/broken-prefill.form.json) — pre-filled values that fail validation, shown in the pre-fill issues panel
@@ -75,8 +76,20 @@ The saved file is the same JSON the AI wrote, with the answers filled in:
 
 - Each field's answer is its `value`, at `sections[].fields[].value`.
 - A repeating section's answers are its `rows`: one object per row, keyed by `fieldId`.
+- A follow-up sits beside the answer on the field definition, at `sections[].fields[].followUp` (or `sections[].tabs[].fields[].followUp` in a tabbed section): `note` is what you wrote, and `addressed: true` means the person handled it.
 - `status` is `"blank"`, `"in-progress"` or `"submitted"`.
 - `submittedBy` is what the person typed in **Submitted By**, and `submittedDate` is when the file was last saved (with either button), as an ISO 8601 timestamp.
+
+### Working in rounds
+
+A form can go back and forth: the person fills in all or part of it, you read the saved file, revise it and hand it back, and the person fills in more.
+
+- To ask the person to revisit a field, set its `followUp.note` — plain text saying why — and hand the file back. It works on a blank optional field too, which is how you say a blank answer matters.
+- When the file returns, `followUp.addressed` says which the person handled: `true` when they edited the answer or chose **No change needed**. Read the answer again either way.
+- Remove a `followUp` once it is settled. To ask again, write a new `note` and leave `addressed` out.
+- Follow-ups do not block **Mark Feedback as Complete**: the person decides when they are done, and any follow-up left open is still in the saved file for you to see.
+- A long form should declare `navigation`, so the person gets a count of what is left on each entry and a **Needs attention** filter that hides the finished ones. Without it, the validation summary still says how many follow-ups are open.
+- The person can also search the page for "Follow-up:" — only open follow-ups read that way; addressed ones read "Addressed:".
 
 ### Example prompt
 
