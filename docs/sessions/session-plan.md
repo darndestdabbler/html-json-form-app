@@ -790,3 +790,138 @@ No release session is planned. Nothing is published to a package feed.
 including `tests/schema.spec.js` with one passing test per sample and
 the three refusals; after the framework pushes, `gh run list` shows the
 workflow green on the pushed commit.
+
+### Session 13: Hold the renderer to WCAG 2.1 Level AA
+
+Asked for by the person after Session 12. The README says WCAG 2.1
+Level AA is "actively enforced", and what the tests prove is narrower:
+
+- The axe scan fails only on serious and critical violations. Minor
+  and moderate ones are printed and passed, and they can be AA
+  failures.
+- Six of the thirteen samples are not scanned, among them the
+  access-code gate and the rich-text fields.
+- Nearly every scan is of a form as it loads. A form showing
+  validation errors, a tab that is not the first, an added row and a
+  completed form are not scanned.
+- Nothing checks reflow (1.4.10), text spacing (1.4.12), resized text
+  (1.4.4), or that every control is reached by keyboard (2.1.1).
+- A field about the person filling the form in cannot say what it is
+  for (1.3.5): the schema has no `autocomplete`.
+- No document says, criterion by criterion, how each is met.
+
+An automated suite cannot prove conformance by itself: some criteria
+need a person with a screen reader. This session makes the automated
+gate strict and broad, fixes what it finds, and writes down which
+criteria tests prove and which a person checks. The claim in the
+README is then exactly what the record supports.
+
+The test framework stays Playwright with `@axe-core/playwright`, and
+the suite stays Chromium. The renderer stays one file with no
+dependency. No axe rule is disabled and no element is excluded from a
+scan to get a test to pass.
+
+> **For the person:** three choices are made here, and each can be
+> changed before the session starts. A brand palette that fails
+> contrast still loads with a warning, and is recorded as the author's
+> responsibility; the alternative is to fall back to the default
+> colours. The schema gains an optional `autocomplete`. Firefox and
+> WebKit are not added. Step 8 leaves a manual checklist that only a
+> person can sign.
+
+1. Register.
+2. In `schemas/form-schema.json`, add an optional `autocomplete` to the
+   field types that render a single-line text control: a non-empty
+   string holding an HTML autofill token list (`name`, `email`, `tel`,
+   `street-address` and the like). In `renderer/index.html`, set it as
+   the control's `autocomplete` attribute; a field without it is
+   rendered as today. Nothing else in the schema changes, so every
+   existing file still validates. Set it on the name, email and phone
+   fields of the samples that ask the person for their own details.
+3. In `tests/a11y.spec.js`, make the axe scan strict:
+   - a violation of any impact under the `wcag2a`, `wcag2aa`,
+     `wcag21a` and `wcag21aa` tags fails the test;
+   - a result axe returns as incomplete fails too, unless the spec
+     names that rule and target with the reason it was checked another
+     way;
+   - the sample list is read from `renderer/samples/`, as
+     `tests/schema.spec.js` reads it, so a new sample is scanned
+     without editing the spec;
+   - `contrast-failing.form.json` is named in the spec as deliberately
+     failing: the test asserts it fails on `color-contrast` and on
+     nothing else, and that the renderer's contrast warning is shown.
+4. In `tests/a11y.spec.js`, scan the states a person reaches, each
+   under the same strict gate:
+   - the welcome page before a form is opened;
+   - the access-code gate before it is unlocked, and after a wrong
+     code;
+   - a form with its validation errors and summary showing;
+   - the pre-fill issues panel;
+   - each tab of a tabbed section, and a repeating section after a row
+     is added;
+   - a form marked complete;
+   - the narrow layout, with **Jump to Section** open.
+5. Add the checks axe does not make, as helpers under `tests/utils/`
+   where they are reused, each run on every sample:
+   - reflow (1.4.10, 1.4.4): at 320 and at 640 CSS pixels wide the
+     page has no horizontal scroll and no control is cut off;
+   - text spacing (1.4.12): with the criterion's four spacing values
+     applied, no text is clipped or overlaps;
+   - keyboard (2.1.1, 2.1.2, 2.4.3): Tab from the top reaches every
+     visible, enabled control, in document order, and leaves each one,
+     the rich-text editor included;
+   - focus visible (2.4.7, 1.4.11): the focus-contrast check runs on
+     every kind of control the samples render, not a chosen few, and
+     the boundary of each input clears 3:1 against its background;
+   - errors (3.3.1, 3.3.3, 4.1.3): each invalid control has
+     `aria-invalid`, is described by a non-empty message, and the
+     summary is a status region;
+   - label in name (2.5.3): where a control has an `aria-label`, its
+     visible label's text is contained in it;
+   - input purpose (1.3.5): a field with `autocomplete` renders the
+     attribute.
+6. Fix in `renderer/index.html` every failure steps 3 to 5 find, with
+   the page's existing tokens and styles. Each fix is named in the
+   step's notes with the criterion it answers. A failure that cannot be
+   fixed without changing what a form is allowed to hold is reported
+   blocked, not passed over.
+7. Where an author can break a criterion the renderer cannot fix
+   (brand colours, the text of a label, markup in authored HTML), the
+   renderer warns at load in the way it warns about contrast today.
+   Find which of these the sanitizer already rules out, and add a
+   warning only for what is left.
+8. Add `docs/accessibility-conformance.md`:
+   - a table with one row for each of the 50 Level A and AA success
+     criteria of WCAG 2.1: whether it applies and why not if it does
+     not, how the renderer meets it, and what shows it — the named
+     test, or "manual";
+   - what an author is responsible for, with the warning that tells
+     them;
+   - a manual checklist for the rows marked "manual": a pass with a
+     screen reader through one sample from open to complete, the page
+     at 200% zoom, and the judgments no test makes (colour not the
+     only cue, meaningful sequence, headings and labels that describe).
+     It ends with a dated sign-off table, left empty for the person.
+9. Update the documents:
+   - `README.md`, "Accessibility commitment": say what the automated
+     suite proves, that the manual checklist covers the rest, and link
+     the conformance record. It does not claim a manual pass that has
+     not been signed.
+   - `README.md`, "For AI agents", `schemas/README.md` and
+     `docs/form-author-guide.md`: `autocomplete`, when to set it, and
+     the author's responsibilities from step 8.
+   - `renderer/README.md`: `autocomplete` in "What the Renderer
+     Supports".
+
+A manual audit is not done by this session, and neither is testing in
+Firefox or WebKit. WCAG 2.2 and Level AAA are not targeted.
+
+No release session is planned. Nothing is published to a package feed.
+
+**Shown to work by:** the run of record (the `node` suite, `npm test`),
+with the axe scan failing on any violation, one scan per sample read
+from the directory, the scans of step 4 and the checks of step 5 all
+passing; `docs/accessibility-conformance.md` has a row for every
+Level A and AA criterion, each naming a test or the manual checklist;
+after the framework pushes, `gh run list` shows the workflow green on
+the pushed commit.
