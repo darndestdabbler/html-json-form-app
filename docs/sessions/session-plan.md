@@ -826,8 +826,8 @@ scan to get a test to pass.
 > contrast still loads with a warning, and is recorded as the author's
 > responsibility; the alternative is to fall back to the default
 > colours. The schema gains an optional `autocomplete`. Firefox and
-> WebKit are not added. Step 8 leaves a manual checklist that only a
-> person can sign.
+> WebKit are added by Session 14, not here. Step 8 leaves a manual
+> checklist that only a person can sign.
 
 1. Register.
 2. In `schemas/form-schema.json`, add an optional `autocomplete` to the
@@ -913,8 +913,8 @@ scan to get a test to pass.
    - `renderer/README.md`: `autocomplete` in "What the Renderer
      Supports".
 
-A manual audit is not done by this session, and neither is testing in
-Firefox or WebKit. WCAG 2.2 and Level AAA are not targeted.
+A manual audit is not done by this session. Testing in Firefox and
+WebKit is Session 14's. WCAG 2.2 and Level AAA are not targeted.
 
 No release session is planned. Nothing is published to a package feed.
 
@@ -925,3 +925,89 @@ passing; `docs/accessibility-conformance.md` has a row for every
 Level A and AA criterion, each naming a test or the manual checklist;
 after the framework pushes, `gh run list` shows the workflow green on
 the pushed commit.
+
+### Session 14: Support Chrome, Edge, Safari and Firefox, and test each engine
+
+Asked for by the person after Session 13 was planned: the renderer is
+to support Chrome, Edge, Safari and Firefox at a minimum.
+
+- Every test runs in one browser. `playwright.config.js` has a single
+  project, `chromium`, so nothing has ever run the renderer in
+  Firefox's engine or Safari's.
+- Chrome and Edge are both built on Chromium, so that one project
+  speaks for both. Firefox (Gecko) and Safari (WebKit) are the two
+  nothing speaks for.
+- `renderer/README.md` asks for "Chrome or Edge" for the full
+  experience and says other modern browsers "still work", which no
+  test shows. No document names the browsers that are supported.
+- One difference is by design and stays: Firefox and Safari do not
+  implement the File System Access API, so there **Open** uses a file
+  picker and **Save** downloads a new file. The specs already drive
+  that path, by removing the API before each test.
+
+This session runs the whole suite, the accessibility suite of Session
+13 included, in all three engines, fixes what fails, and names the
+four browsers as supported. Playwright's WebKit is Safari's engine and
+not Safari itself, and on the CI runner it is the Linux build: it is
+the nearest a test can get without a Mac, and the documents say so.
+
+The test framework stays Playwright, and the renderer stays one file
+with no dependency. A test is not skipped in an engine to get the run
+green: where a browser really behaves differently, the test asserts
+what that browser does, and the difference is written down.
+
+> **For the person:** the suite runs three times over, so the run of
+> record and the CI run take about three times as long. Step 2
+> downloads the Firefox and WebKit builds to this machine; if the
+> install is refused by the permission check, the step is reported
+> blocked and the person approves it or runs it. Step 6 adds one
+> manual check in real Safari, for a person with a Mac or an iPhone.
+
+1. Register.
+2. In `playwright.config.js`, add the projects `firefox`
+   (`devices['Desktop Firefox']`) and `webkit`
+   (`devices['Desktop Safari']`) beside `chromium`, and install both
+   builds locally with `npx playwright install firefox webkit`. The
+   version of `@playwright/test` does not change.
+3. Run the suite in the two new engines and fix what fails:
+   - a failure that shows the renderer misbehaving in that browser is
+     fixed in `renderer/index.html`, with the page's existing styles
+     and tokens and no code that tests for a browser by name;
+   - a failure that comes from how the test drives the browser (how
+     focus moves on Tab, how a date control is typed into, how a
+     download is caught) is fixed in the test or its helper, without
+     weakening what it asserts in Chromium;
+   - each fix is named in the step's notes with the engine it answers.
+4. In `.github/workflows/ci.yml`, change the install step to
+   `npx playwright install --with-deps chromium firefox webkit`.
+   Nothing else in the workflow changes: `npm test` runs every
+   project, and the deploy job still needs the test job.
+5. Add to `docs/planning/lessons-learned.md` each way the engines
+   differed that a later session would trip on, in the form the
+   entries there take.
+6. Update the documents:
+   - `renderer/README.md`, "Browser Requirements": the supported
+     browsers are current Chrome, Edge, Firefox and Safari; all four
+     do everything, and in Firefox and Safari **Open** uses a file
+     picker and **Save** downloads a file, because they have no File
+     System Access API.
+   - `README.md`: the same list in one line, with a link to that
+     section, and under "Contributing" that `npm test` runs three
+     engines and `npx playwright test --project=chromium` runs one.
+   - `docs/accessibility-conformance.md`: the automated rows are
+     proved in all three engines; the manual checklist gains a pass in
+     real Safari, with VoiceOver, and its own row in the sign-off
+     table.
+
+Mobile layouts beyond what the narrow-viewport tests already cover,
+and browsers older than the current releases, are not part of this
+session. Branded Chrome and Edge builds are not run as separate
+projects: they are Chromium.
+
+No release session is planned. Nothing is published to a package feed.
+
+**Shown to work by:** the run of record (the `node` suite, `npm test`),
+with every spec passing under the `chromium`, `firefox` and `webkit`
+projects and none skipped by engine; after the framework pushes,
+`gh run list` shows the workflow green on the pushed commit, its test
+job having run all three.
