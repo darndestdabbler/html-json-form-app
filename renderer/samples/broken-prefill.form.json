@@ -1,0 +1,115 @@
+{
+  "formTitle": "Broken Prefill Sample",
+  "formDescription": "Sample form prefilled with deliberate validation issues so a human (or an automated test) can exercise the pre-fill issues panel on load.",
+  "formVersion": "1.0",
+  "createdBy": "html-json-form-app sample",
+  "createdDate": "2026-05-18T00:00:00Z",
+  "submittedBy": "",
+  "submittedDate": "",
+  "status": "in-progress",
+  "configuration": {
+    "activeTabs": {}
+  },
+  "navigation": {
+    "navigationTitle": "Sections",
+    "groups": [
+      {
+        "groupId": "applicant-details",
+        "groupLabel": "Applicant Details",
+        "target": {
+          "sectionId": "applicant-details",
+          "fieldId": "full-name"
+        }
+      },
+      {
+        "groupId": "contact-verification",
+        "groupLabel": "Contact Verification",
+        "target": {
+          "sectionId": "contact-verification",
+          "fieldId": "primary-email"
+        }
+      }
+    ]
+  },
+  "sections": [
+    {
+      "sectionId": "applicant-details",
+      "sectionTitle": "Applicant Details",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "full-name",
+          "fieldLabel": "Full Name",
+          "fieldType": "text",
+          "required": true,
+          "value": "",
+          "validation": {
+            "minLength": 2,
+            "maxLength": 80
+          }
+        },
+        {
+          "fieldId": "company",
+          "fieldLabel": "Company",
+          "fieldType": "text",
+          "required": false,
+          "value": "unknown",
+          "validation": {
+            "notIn": ["unknown", "tbd", "n/a"],
+            "notInMessage": "Replace placeholder company name with a real value."
+          }
+        }
+      ]
+    },
+    {
+      "sectionId": "contact-verification",
+      "sectionTitle": "Contact Verification",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "primary-email",
+          "fieldLabel": "Primary Email",
+          "fieldType": "email",
+          "required": true,
+          "value": "alex@example.com",
+          "validation": {
+            "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+            "patternMessage": "Enter a valid email address."
+          }
+        },
+        {
+          "fieldId": "confirm-email",
+          "fieldLabel": "Confirm Email",
+          "fieldType": "email",
+          "required": true,
+          "value": "alex@exmaple.com",
+          "validation": {
+            "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+            "patternMessage": "Enter a valid email address.",
+            "crossFieldEquals": "primary-email",
+            "crossFieldEqualsMessage": "Confirmation email must match the primary email above."
+          }
+        },
+        {
+          "fieldId": "preferred-contact",
+          "fieldLabel": "Preferred Contact Name",
+          "fieldType": "text",
+          "required": false,
+          "value": "Marcus",
+          "helpText": "Must match either the applicant's full name or the approver's name below.",
+          "validation": {
+            "oneOfFields": ["full-name", "approver-name"],
+            "oneOfFieldsMessage": "Preferred contact must match the applicant's full name or the approver's name."
+          }
+        },
+        {
+          "fieldId": "approver-name",
+          "fieldLabel": "Approver Name",
+          "fieldType": "text",
+          "required": false,
+          "value": "Jordan Lee"
+        }
+      ]
+    }
+  ]
+}
