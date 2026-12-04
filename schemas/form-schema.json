@@ -68,6 +68,11 @@
     }
   },
   "$defs": {
+    "autocompleteTokens": {
+      "type": "string",
+      "description": "An HTML autofill detail token list. Tokens are ASCII case-insensitive and separated by ASCII whitespace: \"on\" or \"off\" alone, or an optional \"section-<name>\", an optional \"shipping\" or \"billing\", then a field name (with an optional \"home\", \"work\", \"mobile\", \"fax\" or \"pager\" before a contact name such as \"tel\" or \"email\"), and an optional trailing \"webauthn\". The renderer's field type names (such as \"phone\") are not autofill tokens: use \"tel\".",
+      "pattern": "^[ \\t\\n\\f\\r]*([oO][nN]|[oO][fF][fF]|([sS][eE][cC][tT][iI][oO][nN]-[^ \\t\\n\\f\\r]+[ \\t\\n\\f\\r]+)?(([sS][hH][iI][pP][pP][iI][nN][gG]|[bB][iI][lL][lL][iI][nN][gG])[ \\t\\n\\f\\r]+)?(([nN][aA][mM][eE]|[hH][oO][nN][oO][rR][iI][fF][iI][cC]-[pP][rR][eE][fF][iI][xX]|[gG][iI][vV][eE][nN]-[nN][aA][mM][eE]|[aA][dD][dD][iI][tT][iI][oO][nN][aA][lL]-[nN][aA][mM][eE]|[fF][aA][mM][iI][lL][yY]-[nN][aA][mM][eE]|[hH][oO][nN][oO][rR][iI][fF][iI][cC]-[sS][uU][fF][fF][iI][xX]|[nN][iI][cC][kK][nN][aA][mM][eE]|[uU][sS][eE][rR][nN][aA][mM][eE]|[nN][eE][wW]-[pP][aA][sS][sS][wW][oO][rR][dD]|[cC][uU][rR][rR][eE][nN][tT]-[pP][aA][sS][sS][wW][oO][rR][dD]|[oO][nN][eE]-[tT][iI][mM][eE]-[cC][oO][dD][eE]|[oO][rR][gG][aA][nN][iI][zZ][aA][tT][iI][oO][nN]-[tT][iI][tT][lL][eE]|[oO][rR][gG][aA][nN][iI][zZ][aA][tT][iI][oO][nN]|[sS][tT][rR][eE][eE][tT]-[aA][dD][dD][rR][eE][sS][sS]|[aA][dD][dD][rR][eE][sS][sS]-[lL][iI][nN][eE]1|[aA][dD][dD][rR][eE][sS][sS]-[lL][iI][nN][eE]2|[aA][dD][dD][rR][eE][sS][sS]-[lL][iI][nN][eE]3|[aA][dD][dD][rR][eE][sS][sS]-[lL][eE][vV][eE][lL]4|[aA][dD][dD][rR][eE][sS][sS]-[lL][eE][vV][eE][lL]3|[aA][dD][dD][rR][eE][sS][sS]-[lL][eE][vV][eE][lL]2|[aA][dD][dD][rR][eE][sS][sS]-[lL][eE][vV][eE][lL]1|[cC][oO][uU][nN][tT][rR][yY]|[cC][oO][uU][nN][tT][rR][yY]-[nN][aA][mM][eE]|[pP][oO][sS][tT][aA][lL]-[cC][oO][dD][eE]|[cC][cC]-[nN][aA][mM][eE]|[cC][cC]-[gG][iI][vV][eE][nN]-[nN][aA][mM][eE]|[cC][cC]-[aA][dD][dD][iI][tT][iI][oO][nN][aA][lL]-[nN][aA][mM][eE]|[cC][cC]-[fF][aA][mM][iI][lL][yY]-[nN][aA][mM][eE]|[cC][cC]-[nN][uU][mM][bB][eE][rR]|[cC][cC]-[eE][xX][pP]|[cC][cC]-[eE][xX][pP]-[mM][oO][nN][tT][hH]|[cC][cC]-[eE][xX][pP]-[yY][eE][aA][rR]|[cC][cC]-[cC][sS][cC]|[cC][cC]-[tT][yY][pP][eE]|[tT][rR][aA][nN][sS][aA][cC][tT][iI][oO][nN]-[cC][uU][rR][rR][eE][nN][cC][yY]|[tT][rR][aA][nN][sS][aA][cC][tT][iI][oO][nN]-[aA][mM][oO][uU][nN][tT]|[lL][aA][nN][gG][uU][aA][gG][eE]|[bB][dD][aA][yY]|[bB][dD][aA][yY]-[dD][aA][yY]|[bB][dD][aA][yY]-[mM][oO][nN][tT][hH]|[bB][dD][aA][yY]-[yY][eE][aA][rR]|[sS][eE][xX]|[uU][rR][lL]|[pP][hH][oO][tT][oO])|(([hH][oO][mM][eE]|[wW][oO][rR][kK]|[mM][oO][bB][iI][lL][eE]|[fF][aA][xX]|[pP][aA][gG][eE][rR])[ \\t\\n\\f\\r]+)?([tT][eE][lL]|[tT][eE][lL]-[cC][oO][uU][nN][tT][rR][yY]-[cC][oO][dD][eE]|[tT][eE][lL]-[nN][aA][tT][iI][oO][nN][aA][lL]|[tT][eE][lL]-[aA][rR][eE][aA]-[cC][oO][dD][eE]|[tT][eE][lL]-[lL][oO][cC][aA][lL]|[tT][eE][lL]-[lL][oO][cC][aA][lL]-[pP][rR][eE][fF][iI][xX]|[tT][eE][lL]-[lL][oO][cC][aA][lL]-[sS][uU][fF][fF][iI][xX]|[tT][eE][lL]-[eE][xX][tT][eE][nN][sS][iI][oO][nN]|[eE][mM][aA][iI][lL]|[iI][mM][pP][pP]))([ \\t\\n\\f\\r]+[wW][eE][bB][aA][uU][tT][hH][nN])?)[ \\t\\n\\f\\r]*$"
+    },
     "accessCode": {
       "type": "object",
       "additionalProperties": false,
@@ -664,6 +669,12 @@
             },
             "value": {
               "type": "string"
+            },
+            "autocomplete": {
+              "type": "string",
+              "minLength": 1,
+              "$ref": "#/$defs/autocompleteTokens",
+              "description": "Optional HTML autofill token list (for example \"name\", \"given-name\", \"family-name\", \"email\", \"tel\", \"street-address\"). The renderer sets it as the control's autocomplete attribute so the browser can fill it in and assistive technology can say what the field is for (WCAG 2.1 SC 1.3.5). Set it only on a field that asks the person filling the form in about themselves; leave it out for anyone else's details."
             }
           }
         }
@@ -971,6 +982,12 @@
             },
             "value": {
               "type": "string"
+            },
+            "autocomplete": {
+              "type": "string",
+              "minLength": 1,
+              "$ref": "#/$defs/autocompleteTokens",
+              "description": "Optional HTML autofill token list (for example \"email\" or \"work email\"). The renderer sets it as the control's autocomplete attribute so the browser can fill it in and assistive technology can say what the field is for (WCAG 2.1 SC 1.3.5). Set it only on a field that asks the person filling the form in about themselves; leave it out for anyone else's details."
             }
           }
         }
@@ -994,6 +1011,12 @@
             },
             "value": {
               "type": "string"
+            },
+            "autocomplete": {
+              "type": "string",
+              "minLength": 1,
+              "$ref": "#/$defs/autocompleteTokens",
+              "description": "Optional HTML autofill token list (for example \"tel\" or \"mobile tel\"). The renderer sets it as the control's autocomplete attribute so the browser can fill it in and assistive technology can say what the field is for (WCAG 2.1 SC 1.3.5). Set it only on a field that asks the person filling the form in about themselves; leave it out for anyone else's details."
             }
           }
         }

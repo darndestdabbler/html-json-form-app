@@ -35,6 +35,7 @@
           "fieldId": "full-name",
           "fieldLabel": "Full Name",
           "fieldType": "text",
+          "autocomplete": "name",
           "required": true,
           "placeholder": "Jane Doe",
           "helpText": "Required; the red asterisk and any invalid-state styling use colors.danger."
@@ -43,6 +44,7 @@
           "fieldId": "email-address",
           "fieldLabel": "Email Address",
           "fieldType": "email",
+          "autocomplete": "email",
           "required": true,
           "placeholder": "jane@example.com"
         }

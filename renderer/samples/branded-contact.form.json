@@ -31,6 +31,7 @@
           "fieldId": "full-name",
           "fieldLabel": "Full Name",
           "fieldType": "text",
+          "autocomplete": "name",
           "required": true,
           "placeholder": "Jane Doe",
           "helpText": "Enter the name you would like us to use when we reply.",
@@ -43,6 +44,7 @@
           "fieldId": "email-address",
           "fieldLabel": "Email Address",
           "fieldType": "email",
+          "autocomplete": "email",
           "required": true,
           "placeholder": "jane@example.com",
           "validation": {
@@ -54,6 +56,7 @@
           "fieldId": "phone-number",
           "fieldLabel": "Phone Number",
           "fieldType": "phone",
+          "autocomplete": "tel",
           "placeholder": "(555) 123-4567",
           "helpText": "Optional, but include an area code if you want a call back.",
           "validation": {

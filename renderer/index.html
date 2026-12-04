@@ -6,14 +6,17 @@
     <title>Form App</title>
     <style>
         :root {
-            --page-bg: linear-gradient(180deg, #f3efe4 0%, #e5ebef 100%);
+            /* A solid page colour, so every text colour has one background
+               its contrast can be measured against (WCAG 1.4.3). */
+            --page-bg: #ecede9;
             --panel: rgba(255, 252, 245, 0.94);
             --panel-strong: #fffaf1;
             --panel-muted: #eef3f6;
             --border: rgba(30, 62, 74, 0.16);
             --border-strong: rgba(30, 62, 74, 0.28);
             --text: #17323d;
-            --muted: #5a6e76;
+            /* Clears 4.5:1 on every tinted panel it sits on (WCAG 1.4.3). */
+            --muted: #4f636b;
             --accent: #0f766e;
             --accent-soft: rgba(15, 118, 110, 0.12);
             --accent-strong: #0b5d57;
@@ -129,8 +132,15 @@
             background: rgba(0, 0, 0, 0.45);
         }
 
+        /* WCAG 2.4.7 / 1.4.11: focus rings on the top bar use --topbar-focus,
+           white on the default bar and, under a brand surface, whichever of
+           white or black contrasts it more (set by applyBranding). */
+        .topbar {
+            --topbar-focus: #ffffff;
+        }
+
         .topbar-button:focus-visible {
-            outline: 2px solid rgba(255, 255, 255, 0.6);
+            outline: 2px solid var(--topbar-focus);
             outline-offset: 2px;
         }
 
@@ -184,7 +194,7 @@
         }
 
         .button.accent {
-            background: linear-gradient(135deg, #0f766e, #115e59);
+            background: var(--accent);
         }
 
         .button:disabled {
@@ -243,7 +253,8 @@
             width: 100%;
             min-height: 46px;
             padding: 10px 13px;
-            border: 1px solid var(--border);
+            /* WCAG 1.4.11: the boundary that shows where to type clears 3:1. */
+            border: 1px solid var(--muted);
             border-radius: var(--radius-sm);
             background: rgba(255, 255, 255, 0.88);
             transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
@@ -256,7 +267,7 @@
 
         .text-input:hover,
         .field-control:hover {
-            border-color: var(--border-strong);
+            border-color: var(--text);
         }
 
         .workspace {
@@ -369,7 +380,7 @@
             min-height: 44px;
             padding: 10px 13px;
             border-radius: 12px;
-            border: 1px solid var(--border);
+            border: 1px solid var(--muted);
             background: rgba(255, 255, 255, 0.88);
         }
 
@@ -494,9 +505,7 @@
             padding: clamp(28px, 4vw, 56px);
             border: 1px dashed rgba(23, 50, 61, 0.24);
             border-radius: var(--radius-xl);
-            background:
-                radial-gradient(circle at top left, rgba(15, 118, 110, 0.12), transparent 28%),
-                linear-gradient(180deg, rgba(255, 252, 245, 0.82), rgba(240, 244, 247, 0.8));
+            background: rgba(255, 252, 245, 0.82);
         }
 
         .empty-state h2 {
@@ -736,7 +745,8 @@
             display: block;
             min-height: 7em;
             padding: 10px 12px;
-            border: 1px solid var(--border);
+            /* WCAG 1.4.11: the boundary that shows where to type clears 3:1. */
+            border: 1px solid var(--muted);
             border-radius: var(--radius-sm);
             background: rgba(255, 255, 255, 0.94);
             font: inherit;
@@ -805,7 +815,8 @@
         .currency-wrap {
             display: flex;
             align-items: stretch;
-            border: 1px solid var(--border);
+            /* WCAG 1.4.11: the boundary that shows where to type clears 3:1. */
+            border: 1px solid var(--muted);
             border-radius: var(--radius-sm);
             background: rgba(255, 255, 255, 0.88);
             overflow: hidden;
@@ -1159,7 +1170,7 @@
         }
 
         .prefill-issues-badge:focus-visible {
-            outline: 3px solid rgba(185, 28, 28, 0.4);
+            outline: 3px solid var(--topbar-focus);
             outline-offset: 2px;
         }
 
@@ -1201,7 +1212,8 @@
         }
 
         .review-badge-button:focus-visible {
-            outline: 3px solid rgba(180, 83, 9, 0.4);
+            /* WCAG 1.4.11: solid, so the ring clears 3:1 on the badge. */
+            outline: 3px solid var(--warning);
             outline-offset: 2px;
         }
 
@@ -1263,7 +1275,8 @@
         }
 
         .field-review-accept:focus-visible {
-            outline: 2px solid rgba(180, 83, 9, 0.45);
+            /* WCAG 1.4.11: solid, so the ring clears 3:1 on the field. */
+            outline: 2px solid var(--warning);
             outline-offset: 2px;
         }
 
@@ -1520,8 +1533,21 @@
         }
 
         @media (max-width: 760px) {
+            /* WCAG 1.4.10: on a narrow screen the top bar wraps onto more
+               lines rather than pushing its buttons past the edge. */
             .topbar {
                 padding: 8px 14px;
+                flex-wrap: wrap;
+                row-gap: 8px;
+            }
+
+            .review-badge {
+                flex-wrap: wrap;
+                border-radius: var(--radius-md);
+            }
+
+            .review-badge-count {
+                white-space: normal;
             }
 
             .topbar-filename {
@@ -1750,6 +1776,7 @@
             validationErrors: new Map(),
             repeatingErrors: new Map(),
             contrastWarnings: [],
+            authoringWarnings: [],
             fieldsBlurred: new Set(),
             visibilitySubscribers: new Map(),
             customRuleSubscribers: new Map(),
@@ -2454,6 +2481,7 @@
             submittedByInput.disabled = false;
             submittedByInput.value = state.formData.submittedBy || "";
 
+            state.authoringWarnings = collectAuthoredHtmlWarnings(state.formData);
             setupAccessGate(state.formData);
             renderForm();
             updateStatusPresentation();
@@ -2984,18 +3012,36 @@
             const valueRef = createValueRef(context, field);
             const bundle = createFieldControlBundle(context, field, controlId, valueRef);
 
-            const hasQuestionHtml = typeof field.questionHtml === "string"
-                && field.questionHtml.length > 0;
-
-            if (hasQuestionHtml) {
-                const questionHost = document.createElement("div");
+            let questionHost = null;
+            if (typeof field.questionHtml === "string" && field.questionHtml.length > 0) {
+                questionHost = document.createElement("div");
                 questionHost.className = "field-label field-question-html";
                 questionHost.dataset.questionHtml = "true";
+                questionHost.id = `${controlId}-question`;
                 sanitizeAndAppend(questionHost, field.questionHtml);
+                // Question HTML with no text and no image alt text would leave
+                // the field with no name (WCAG 4.1.2); show the fieldLabel
+                // instead. The author is warned at load.
+                if (!authoredHtmlHasName(questionHost)) {
+                    questionHost = null;
+                }
+            }
+            const hasQuestionHtml = questionHost !== null;
+
+            if (hasQuestionHtml) {
                 fieldWrapper.appendChild(questionHost);
 
-                if (bundle.focusElement && bundle.focusElement.setAttribute) {
-                    bundle.focusElement.setAttribute("aria-label", field.fieldLabel || field.fieldId || "Field");
+                // WCAG 2.5.3 / 1.3.1: the question shown is the label, so the
+                // control (or its group) is named by it. A radio or checkbox
+                // keeps its own option label; its group carries the question.
+                const groupRoles = ["group", "radiogroup"];
+                const named = bundle.element && bundle.element.getAttribute
+                    && groupRoles.includes(bundle.element.getAttribute("role"))
+                    ? bundle.element
+                    : bundle.focusElement;
+                if (named && named.setAttribute) {
+                    named.removeAttribute("aria-label");
+                    named.setAttribute("aria-labelledby", questionHost.id);
                 }
 
                 if (field.fieldType === "checkbox") {
@@ -3279,6 +3325,10 @@
             editor.id = controlId;
             editor.setAttribute("role", "textbox");
             editor.setAttribute("aria-multiline", "true");
+            // WCAG 4.1.2 / 1.3.1: <label for> does not name a div, so the
+            // editor takes its name from the visible label by reference.
+            label.id = `${controlId}-label`;
+            editor.setAttribute("aria-labelledby", label.id);
             editor.dataset.fieldId = field.fieldId || "";
             editor.dataset.placeholder = field.placeholder || "Type here. Ctrl+B for bold, Ctrl+I for italic, Ctrl+Shift+L for a bulleted list.";
 
@@ -3457,6 +3507,15 @@
 
                 if (field.fieldType === "phone" && validation.inputMask && !control.placeholder) {
                     control.placeholder = validation.inputMask;
+                }
+
+                // WCAG 1.3.5: an author-declared autofill token says what a
+                // field about the person filling in is for.
+                const autocompleteTypes = ["text", "email", "phone"];
+                if (autocompleteTypes.includes(field.fieldType)
+                    && typeof field.autocomplete === "string"
+                    && field.autocomplete.trim() !== "") {
+                    control.setAttribute("autocomplete", field.autocomplete.trim());
                 }
             }
         }
@@ -5246,14 +5305,18 @@
             const hasMissing = remaining > 0;
             const hasAiSuggested = aiSuggestedCount > 0;
             const hasContrastWarnings = contrastWarningCount > 0;
-            // Contrast warnings are deliberately non-blocking: the schema
-            // author chose the palette, the renderer only reports it.
+            const authoringWarningCount = Array.isArray(state.authoringWarnings) ? state.authoringWarnings.length : 0;
+            const hasAuthoringWarnings = authoringWarningCount > 0;
+            // Contrast and authored-content warnings are deliberately
+            // non-blocking: the schema author wrote them, the renderer only
+            // reports them.
             const canSubmit = !hasErrors && !hasMissing && !hasAiSuggested;
             const isSubmitted = state.formData.status === "submitted";
+            const hasAdvisoryWarnings = hasContrastWarnings || hasAuthoringWarnings;
 
             validationSummary.classList.toggle("has-errors", hasErrors || hasAiSuggested);
-            validationSummary.classList.toggle("has-warnings", hasContrastWarnings && !hasErrors && !hasAiSuggested);
-            validationSummary.classList.toggle("is-clean", canSubmit && !isSubmitted && !hasContrastWarnings);
+            validationSummary.classList.toggle("has-warnings", hasAdvisoryWarnings && !hasErrors && !hasAiSuggested);
+            validationSummary.classList.toggle("is-clean", canSubmit && !isSubmitted && !hasAdvisoryWarnings);
             validationSummary.classList.toggle("is-submitted", canSubmit && isSubmitted);
 
             const aiSuggestedClause = hasAiSuggested
@@ -5269,24 +5332,30 @@
             const contrastClause = hasContrastWarnings
                 ? ` ${contrastWarningCount} brand-contrast warning${contrastWarningCount === 1 ? "" : "s"} (non-blocking).`
                 : "";
+            const authoringClause = hasAuthoringWarnings
+                ? ` ${authoringWarningCount} authored-content accessibility warning${authoringWarningCount === 1 ? "" : "s"} (non-blocking).`
+                : "";
 
             if (hasErrors) {
                 validationSummaryHeadline.textContent = `${errorCount} validation ${errorCount === 1 ? "issue" : "issues"} to resolve.`;
                 validationSummaryDetail.textContent = hasMissing
-                    ? `Save draft anytime. Resolve these errors and complete the ${remaining} required field${remaining === 1 ? "" : "s"} before marking submitted.${aiSuggestedClause}${followUpClause}${contrastClause}`
-                    : `Save draft anytime. Fix validation errors before marking submitted.${aiSuggestedClause}${followUpClause}${contrastClause}`;
+                    ? `Save draft anytime. Resolve these errors and complete the ${remaining} required field${remaining === 1 ? "" : "s"} before marking submitted.${aiSuggestedClause}${followUpClause}${contrastClause}${authoringClause}`
+                    : `Save draft anytime. Fix validation errors before marking submitted.${aiSuggestedClause}${followUpClause}${contrastClause}${authoringClause}`;
             } else if (hasMissing) {
                 validationSummaryHeadline.textContent = `${remaining} required field${remaining === 1 ? "" : "s"} remaining.`;
-                validationSummaryDetail.textContent = `Save draft anytime — complete required fields before marking submitted.${aiSuggestedClause}${followUpClause}${contrastClause}`;
+                validationSummaryDetail.textContent = `Save draft anytime — complete required fields before marking submitted.${aiSuggestedClause}${followUpClause}${contrastClause}${authoringClause}`;
             } else if (hasAiSuggested) {
                 validationSummaryHeadline.textContent = `${aiSuggestedCount} AI-suggested field${aiSuggestedCount === 1 ? "" : "s"} still need${aiSuggestedCount === 1 ? "s" : ""} review.`;
-                validationSummaryDetail.textContent = `Save draft anytime. Confirm or edit each AI-suggested value before marking submitted.${followUpClause}${contrastClause}`;
+                validationSummaryDetail.textContent = `Save draft anytime. Confirm or edit each AI-suggested value before marking submitted.${followUpClause}${contrastClause}${authoringClause}`;
             } else if (isSubmitted) {
                 validationSummaryHeadline.textContent = "Form submitted.";
-                validationSummaryDetail.textContent = `No validation issues remain. Save again if you need to write an updated copy.${followUpClause}${contrastClause}`;
+                validationSummaryDetail.textContent = `No validation issues remain. Save again if you need to write an updated copy.${followUpClause}${contrastClause}${authoringClause}`;
             } else if (hasContrastWarnings) {
                 validationSummaryHeadline.textContent = `Brand contrast: ${contrastWarningCount} non-blocking warning${contrastWarningCount === 1 ? "" : "s"}.`;
-                validationSummaryDetail.textContent = `All required fields complete. The form can be saved or submitted; the contrast warnings are advisory.${followUpClause}`;
+                validationSummaryDetail.textContent = `All required fields complete. The form can be saved or submitted; the contrast warnings are advisory.${followUpClause}${authoringClause}`;
+            } else if (hasAuthoringWarnings) {
+                validationSummaryHeadline.textContent = `Authored content: ${authoringWarningCount} non-blocking accessibility warning${authoringWarningCount === 1 ? "" : "s"}.`;
+                validationSummaryDetail.textContent = `All required fields complete. The form can be saved or submitted; the authored-content warnings are advisory.${followUpClause}`;
             } else {
                 validationSummaryHeadline.textContent = "All required fields complete.";
                 validationSummaryDetail.textContent = `No validation errors detected.${followUpClause}`;
@@ -5322,13 +5391,17 @@
             // badge — those numbers should reflect what the human has to
             // act on. The contrast warnings are advisory and reach the user
             // through the validation summary clause and the panel group.
+            // Authored-content warnings are advisory in the same way.
             let fieldIssueCount = 0;
             let requiredCount = 0;
             let contrastCount = 0;
+            let authoringCount = 0;
             for (const group of groups) {
                 for (const issue of group.issues) {
                     if (issue.isContrastWarning) {
                         contrastCount += 1;
+                    } else if (issue.isAuthoringWarning) {
+                        authoringCount += 1;
                     } else {
                         fieldIssueCount += 1;
                         if (issue.isRequired) requiredCount += 1;
@@ -5337,22 +5410,23 @@
             }
 
             prefillIssues.hidden = false;
-            prefillIssuesCount.textContent = buildPrefillCountLine(fieldIssueCount, requiredCount, contrastCount);
+            prefillIssuesCount.textContent = buildPrefillCountLine(fieldIssueCount, requiredCount, contrastCount, authoringCount);
             prefillIssuesGroups.replaceChildren();
 
             for (const group of groups) {
                 prefillIssuesGroups.appendChild(renderPrefillGroup(group));
             }
 
-            updatePrefillIssuesBadge(fieldIssueCount, requiredCount, contrastCount);
+            updatePrefillIssuesBadge(fieldIssueCount, requiredCount, contrastCount, authoringCount);
         }
 
-        function updatePrefillIssuesBadge(totalIssues, requiredCount, contrastCount) {
+        function updatePrefillIssuesBadge(totalIssues, requiredCount, contrastCount, authoringCount = 0) {
             if (!prefillIssuesBadge || !prefillIssuesBadgeCount) {
                 return;
             }
             const safeContrast = contrastCount || 0;
-            if (!totalIssues && !safeContrast) {
+            const safeAuthoring = authoringCount || 0;
+            if (!totalIssues && !safeContrast && !safeAuthoring) {
                 prefillIssuesBadge.hidden = true;
                 prefillIssuesBadgeCount.textContent = "";
                 prefillIssuesBadge.removeAttribute("aria-label");
@@ -5365,19 +5439,31 @@
                     ? ` (${requiredCount} required)`
                     : "";
                 prefillIssuesBadgeCount.textContent = `${totalIssues} pre-fill ${noun}${requiredSuffix}`;
+                // WCAG 2.5.3: the name begins with the text the badge shows.
                 prefillIssuesBadge.setAttribute(
                     "aria-label",
-                    `Jump to pre-fill issues: ${totalIssues} ${noun}${requiredSuffix}.`
+                    `${prefillIssuesBadgeCount.textContent}. Jump to the list.`
                 );
                 return;
             }
-            // Contrast-warning-only state: still surface the badge so the
-            // human can jump to the panel, but call out its advisory nature.
+            // Advisory-only state: still surface the badge so the human can
+            // jump to the panel, but call out its advisory nature.
+            if (safeAuthoring > 0) {
+                const advisoryTotal = safeContrast + safeAuthoring;
+                prefillIssuesBadgeCount.textContent = safeContrast > 0
+                    ? `${advisoryTotal} accessibility ${advisoryTotal === 1 ? "warning" : "warnings"}`
+                    : `${safeAuthoring} authored-content ${safeAuthoring === 1 ? "warning" : "warnings"}`;
+                prefillIssuesBadge.setAttribute(
+                    "aria-label",
+                    `${prefillIssuesBadgeCount.textContent} (advisory). Jump to the list.`
+                );
+                return;
+            }
             const warningNoun = safeContrast === 1 ? "warning" : "warnings";
             prefillIssuesBadgeCount.textContent = `${safeContrast} brand-contrast ${warningNoun}`;
             prefillIssuesBadge.setAttribute(
                 "aria-label",
-                `Jump to brand-contrast ${warningNoun}: ${safeContrast} advisory ${warningNoun}.`
+                `${prefillIssuesBadgeCount.textContent} (advisory). Jump to the list.`
             );
         }
 
@@ -5453,12 +5539,13 @@
             }
 
             const sectionGroups = sectionOrder.map((key) => groupsBySection.get(key));
+            const leadingGroups = [];
 
             // Brand-contrast warnings are not section-scoped; surface them
             // as a dedicated leading group so they sit above per-section
             // issues in the panel and are easy to distinguish at a glance.
             if (Array.isArray(state.contrastWarnings) && state.contrastWarnings.length > 0) {
-                const contrastGroup = {
+                leadingGroups.push({
                     sectionId: "",
                     sectionTitle: "Brand contrast",
                     issues: state.contrastWarnings.map((warning) => ({
@@ -5470,26 +5557,55 @@
                         message: warning.message,
                         isContrastWarning: true
                     }))
-                };
-                return [contrastGroup, ...sectionGroups];
+                });
             }
 
-            return sectionGroups;
+            // Authored-content warnings, likewise advisory and leading.
+            if (Array.isArray(state.authoringWarnings) && state.authoringWarnings.length > 0) {
+                leadingGroups.push({
+                    sectionId: "",
+                    sectionTitle: "Authored content",
+                    issues: state.authoringWarnings.map((warning, index) => ({
+                        entry: null,
+                        entryKey: `authoring:${warning.fieldId || "footer"}:${index}`,
+                        label: warning.label,
+                        isRequired: false,
+                        rowIndex: null,
+                        message: warning.message,
+                        fieldId: warning.fieldId,
+                        sectionId: warning.sectionId,
+                        isAuthoringWarning: true
+                    }))
+                });
+            }
+
+            return [...leadingGroups, ...sectionGroups];
         }
 
-        function buildPrefillCountLine(totalIssues, requiredCount, contrastCount) {
+        function buildPrefillCountLine(totalIssues, requiredCount, contrastCount, authoringCount = 0) {
             const safeContrast = contrastCount || 0;
+            const safeAuthoring = authoringCount || 0;
             const contrastClause = safeContrast > 0
                 ? ` ${safeContrast} brand-contrast ${safeContrast === 1 ? "warning" : "warnings"} also listed below (advisory).`
                 : "";
-            if (totalIssues === 0 && safeContrast > 0) {
-                return `${safeContrast} brand-contrast ${safeContrast === 1 ? "warning" : "warnings"} to review (advisory).`;
+            const authoringClause = safeAuthoring > 0
+                ? ` ${safeAuthoring} authored-content ${safeAuthoring === 1 ? "warning" : "warnings"} also listed below (advisory).`
+                : "";
+            if (totalIssues === 0) {
+                const parts = [];
+                if (safeContrast > 0) {
+                    parts.push(`${safeContrast} brand-contrast ${safeContrast === 1 ? "warning" : "warnings"} to review (advisory).`);
+                }
+                if (safeAuthoring > 0) {
+                    parts.push(`${safeAuthoring} authored-content ${safeAuthoring === 1 ? "warning" : "warnings"} to review (advisory).`);
+                }
+                return parts.join(" ");
             }
             const fieldsWord = totalIssues === 1 ? "field needs" : "fields need";
             if (requiredCount > 0) {
-                return `${totalIssues} ${fieldsWord} review, ${requiredCount} of which ${requiredCount === 1 ? "is" : "are"} required.${contrastClause}`;
+                return `${totalIssues} ${fieldsWord} review, ${requiredCount} of which ${requiredCount === 1 ? "is" : "are"} required.${contrastClause}${authoringClause}`;
             }
-            return `${totalIssues} ${fieldsWord} review.${contrastClause}`;
+            return `${totalIssues} ${fieldsWord} review.${contrastClause}${authoringClause}`;
         }
 
         function renderPrefillGroup(group) {
@@ -5555,6 +5671,16 @@
                 // already surfaced in the headline/detail.
                 if (issue.isContrastWarning) {
                     validationSummary.scrollIntoView({ behavior: "smooth", block: "center" });
+                    return;
+                }
+                // Authored-content warnings point at the field whose HTML
+                // carries the problem (or the summary, for the footer or a
+                // field still behind the access-code gate).
+                if (issue.isAuthoringWarning) {
+                    const fieldEl = issue.fieldId
+                        ? document.querySelector(`.field[data-field-id="${cssEscape(issue.fieldId)}"]`)
+                        : null;
+                    (fieldEl || validationSummary).scrollIntoView({ behavior: "smooth", block: "center" });
                     return;
                 }
                 // Repeating-bound issue: focus the section's inline error element.
@@ -5800,6 +5926,92 @@
             return warnings;
         }
 
+        // Accessibility an author can break in authored HTML (questionHtml,
+        // html-block, footer.html) that the sanitizer allows and the renderer
+        // cannot repair. The sanitizer already strips colour and style
+        // (1.4.1, 1.4.3), scripts, media and animation (1.4.2, 2.2.2), form
+        // controls, ARIA, tabindex and new-window targets, and headings
+        // other than h3/h4. What is left, and checked here, is a field's
+        // question with no text (4.1.2), an image with no alt (1.1.1), a link
+        // with no text (2.4.4) and an h4 with no h3 before it in the same
+        // block (1.3.1). Each HTML string is sanitized
+        // into a detached node, so fields in locked sections are checked too.
+        // Whether sanitized authored HTML can name a control: it has text, or
+        // an image whose alt text says something.
+        function authoredHtmlHasName(host) {
+            return host.textContent.trim() !== ""
+                || [...host.querySelectorAll("img")].some((img) => (img.getAttribute("alt") || "").trim() !== "");
+        }
+
+        function collectAuthoredHtmlWarnings(formData) {
+            const sources = [];
+            const addFields = (section, fields) => {
+                for (const field of Array.isArray(fields) ? fields : []) {
+                    if (field && typeof field.questionHtml === "string" && field.questionHtml) {
+                        sources.push({
+                            sectionId: section.sectionId || "",
+                            fieldId: field.fieldId || "",
+                            label: field.fieldLabel || field.fieldId || "Field",
+                            html: field.questionHtml,
+                            isQuestion: field.fieldType !== "html-block"
+                        });
+                    }
+                }
+            };
+            for (const section of Array.isArray(formData && formData.sections) ? formData.sections : []) {
+                addFields(section, section.fields);
+                for (const tab of Array.isArray(section.tabs) ? section.tabs : []) {
+                    addFields(section, tab.fields);
+                }
+            }
+            const footerHtml = formData && formData.footer && formData.footer.html;
+            if (typeof footerHtml === "string" && footerHtml) {
+                sources.push({ sectionId: "", fieldId: "", label: "Footer", html: footerHtml });
+            }
+
+            const warnings = [];
+            if (typeof window.DOMPurify === "undefined") {
+                return warnings;
+            }
+            for (const source of sources) {
+                // The same allowlist sanitizeAndAppend uses, into a node that
+                // is never attached and without adding to the removal log.
+                const host = document.createElement("div");
+                host.appendChild(window.DOMPurify.sanitize(source.html, {
+                    ALLOWED_TAGS: SANITIZER_ALLOWED.tags.slice(),
+                    ALLOWED_ATTR: SANITIZER_ALLOWED.attrs.slice(),
+                    RETURN_DOM_FRAGMENT: true
+                }));
+                const found = new Set();
+                // A field's question is its label; with no text it would
+                // name nothing, so the renderer shows the fieldLabel instead.
+                if (source.isQuestion && !authoredHtmlHasName(host)) {
+                    found.add("The question HTML has no text, so the field label is shown in its place (WCAG 4.1.2, 2.4.6). Write the question as text.");
+                }
+                if ([...host.querySelectorAll("img")].some((img) => !img.hasAttribute("alt"))) {
+                    found.add("An image has no alt text (WCAG 1.1.1). Give it alt text, or alt=\"\" if it is decorative.");
+                }
+                const linkHasText = (link) => link.textContent.trim() !== ""
+                    || [...link.querySelectorAll("img")].some((img) => (img.getAttribute("alt") || "").trim() !== "");
+                if ([...host.querySelectorAll("a[href]")].some((link) => !linkHasText(link))) {
+                    found.add("A link has no text to say where it goes (WCAG 2.4.4).");
+                }
+                let seenH3 = false;
+                for (const heading of host.querySelectorAll("h3, h4")) {
+                    if (heading.tagName === "H3") {
+                        seenH3 = true;
+                    } else if (!seenH3) {
+                        found.add("A level-4 heading has no level-3 heading before it (WCAG 1.3.1). Use h3 first.");
+                        break;
+                    }
+                }
+                for (const message of found) {
+                    warnings.push({ sectionId: source.sectionId, fieldId: source.fieldId, label: source.label, message });
+                }
+            }
+            return warnings;
+        }
+
         function applyFaviconToHead(headEl, faviconValue) {
             if (!headEl || typeof headEl.querySelector !== "function") {
                 return null;
@@ -5834,8 +6046,18 @@
 
             if (resolved.surface) {
                 topbarEl.style.background = resolved.surface;
+                // WCAG 1.4.11: a focus ring on any brand surface clears 3:1
+                // (the better of white and black always clears 4.5:1).
+                const onWhite = contrastRatio("#ffffff", resolved.surface);
+                const onBlack = contrastRatio("#000000", resolved.surface);
+                if (onWhite !== null && onBlack !== null) {
+                    topbarEl.style.setProperty("--topbar-focus", onWhite >= onBlack ? "#ffffff" : "#000000");
+                } else {
+                    topbarEl.style.removeProperty("--topbar-focus");
+                }
             } else {
                 topbarEl.style.removeProperty("background");
+                topbarEl.style.removeProperty("--topbar-focus");
             }
 
             if (resolved.onSurface) {
@@ -6185,7 +6407,8 @@
                 relativeLuminance,
                 contrastRatio,
                 collectContrastWarnings,
-                CONTRAST_PAIRS
+                CONTRAST_PAIRS,
+                collectAuthoredHtmlWarnings
             });
         }
     </script>

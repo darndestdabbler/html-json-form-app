@@ -60,6 +60,7 @@
           "fieldId": "full-name",
           "fieldLabel": "Full Name",
           "fieldType": "text",
+          "autocomplete": "name",
           "required": true,
           "placeholder": "Jane Doe",
           "value": ""

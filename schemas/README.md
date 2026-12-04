@@ -40,7 +40,7 @@ logic and any external producer stay consistent.
 
 | `fieldType` | Stored Value | Extra Rules |
 | --- | --- | --- |
-| `text` | `string` | Supports placeholder, pattern, length rules |
+| `text` | `string` | Supports placeholder, pattern, length rules, `autocomplete` |
 | `textarea` | `string` | Supports `rows`, length rules |
 | `number` | `number` or `null` | Supports `min`, `max`, `step` |
 | `date` | `YYYY-MM-DD` string or `null` | Supports `min`, `max`, custom rules |
@@ -50,11 +50,56 @@ logic and any external producer stay consistent.
 | `checkbox-group` | `string[]` | Requires `options[]` |
 | `radio` | `string` or `null` | Requires `options[]` |
 | `dropdown` | `string` or `null` | Requires `options[]` |
-| `email` | `string` | Supports regex pattern messaging |
-| `phone` | `string` | Supports `inputMask` and regex pattern |
+| `email` | `string` | Supports regex pattern messaging, `autocomplete` |
+| `phone` | `string` | Supports `inputMask` and regex pattern, `autocomplete` |
 | `currency` | `number` or `null` | Numeric entry formatted by the renderer |
 | `label` | `fieldLabel` text | Static instructional/display text rendered from `fieldLabel` |
 | `html-block` | none — display-only | Renders sanitized AI-authored HTML between fields. Requires `questionHtml`; forbids `value`. Skipped by validation and the pre-fill issues panel. See AI-authored question presentation below |
+
+## Input purpose — `autocomplete`
+
+`text`, `email` and `phone` fields take an optional `autocomplete`: an HTML
+autofill token list, such as `"name"`, `"given-name"`, `"family-name"`,
+`"email"`, `"tel"` or `"street-address"`. The renderer puts it on the
+control (in every row of a repeating section), so browsers and assistive
+technology can fill it in or mark it (WCAG 2.1 SC 1.3.5).
+
+Set it **only** on a field that asks the person filling the form in about
+themselves. A field about someone else — a manager's email, an emergency
+contact's phone — must leave it off, or the browser offers the person's
+own details. No warning can tell the two apart, so this is the author's
+call.
+
+The schema refuses a value that is not an autofill token list. The
+renderer's own field type names are not tokens: a phone field takes
+`"tel"`, never `"phone"`. As in HTML, tokens are case-insensitive and
+separated by any whitespace.
+
+```json
+{ "fieldId": "email", "fieldLabel": "Your email", "fieldType": "email", "autocomplete": "email" }
+```
+
+## Accessibility — what the author is responsible for
+
+The renderer meets WCAG 2.1 AA for what it draws. What an author writes is
+the author's, and the renderer says so where it can, with warnings at load
+that show in the issues panel and the validation summary and never block
+the form:
+
+| What the author writes | Criterion | What tells them |
+| --- | --- | --- |
+| `branding.colors` | 1.4.3 | A "Brand contrast" warning for each pair below 4.5:1. |
+| An image in `questionHtml`, an `html-block` or `footer.html` | 1.1.1 | An "Authored content" warning for an image with no `alt`. |
+| A link in authored HTML | 2.4.4 | An "Authored content" warning for a link with no text. |
+| Headings in authored HTML | 1.3.1 | An "Authored content" warning for an `h4` with no `h3` before it. |
+| A field's `questionHtml` | 4.1.2, 2.4.6 | An "Authored content" warning when it has no text; the renderer shows the `fieldLabel` in its place. |
+| `branding.logoAlt` | 1.1.1 | Schema validation: required whenever `logoUrl` is set. |
+| `fieldLabel`, section titles and wording | 2.4.6, 3.3.2 | Schema validation requires a label; whether it describes the field is checked by hand. |
+| `autocomplete` | 1.3.5 | Schema validation refuses a value that is not an autofill token list; whether the field is about the person filling in, no warning can tell (see above). |
+| The form's language | 3.1.1 | No warning: the page is marked English and a form cannot yet say otherwise. |
+
+The full record, criterion by criterion, is
+[`docs/accessibility-conformance.md`](../docs/accessibility-conformance.md).
 
 ## Reusable Structures
 

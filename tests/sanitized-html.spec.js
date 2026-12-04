@@ -322,9 +322,12 @@ test.describe('sanitized-html: questionHtml + html-block end-to-end via sample f
     await expect(currencyQuestion.locator('em')).toHaveText('average');
     await expect(currencyQuestion.locator('code')).toHaveText('W');
 
-    // Accessible name on the focusable control falls back to fieldLabel.
+    // The question shown is the control's label (WCAG 2.5.3): the control is
+    // named by the question host, not by the unseen fieldLabel.
     const dropdown = page.locator('[data-field-id="preferred-contact-channel"] select');
-    await expect(dropdown).toHaveAttribute('aria-label', 'Preferred contact channel');
+    await expect(dropdown).not.toHaveAttribute('aria-label', /.+/);
+    await expect(dropdown).toHaveAttribute('aria-labelledby', await dropdownQuestion.getAttribute('id'));
+    await expect(dropdown).toHaveAccessibleName(/preferred contact channel/i);
 
     // A field WITHOUT questionHtml still renders helpText normally.
     const notesHelp = page.locator('[data-field-id="additional-notes"] .field-help');

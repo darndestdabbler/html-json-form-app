@@ -6,6 +6,12 @@
 // Public API:
 //   measureFocusIndicatorContrast(page, locator) -> { contrast, indicatorColor, backgroundColor, indicatorKind, indicatorWidth }
 //   expectFocusIndicatorContrast(page, locator, { minContrast = 3 } = {}) -> Promise<void>
+//   measureInputBoundaryContrast(page, locator) -> { contrast, borderColor, surround, ... }
+//   expectInputBoundaryContrast(page, locator, { minContrast = 3 } = {}) -> Promise<result>
+//
+// Backgrounds are measured where the indicator is drawn: a ring outside the
+// element (non-negative outline-offset) on the element's surroundings, with
+// every translucent layer composited down to the first opaque one.
 //
 // The helper is intentionally outline-first because the renderer's focus
 // styles use `outline` with `outline-offset`. If a focus ring switches to
@@ -95,7 +101,12 @@ async function readFocusIndicatorComputedStyle(page, locator) {
     throw new Error('readFocusIndicatorComputedStyle: locator did not resolve');
   }
 
-  return elementHandle.evaluate((el) => {
+  return elementHandle.evaluate((control, sources) => {
+    // eslint-disable-next-line no-new-func
+    const effectiveBackground = new Function(`return (${sources.effectiveBackground});`)();
+    // eslint-disable-next-line no-new-func
+    const visibleBox = new Function(`return (${sources.visibleBox});`)();
+    const el = visibleBox(control);
     const cs = window.getComputedStyle(el);
     const outline = {
       color: cs.outlineColor,
@@ -104,40 +115,102 @@ async function readFocusIndicatorComputedStyle(page, locator) {
     };
     const boxShadow = cs.boxShadow;
 
-    // Walk ancestors to find the first sufficiently-opaque background-color.
-    // Stop at <html> to avoid running off the tree.
-    const backgrounds = [];
-    let current = el;
-    let opaqueBackground = null;
-    while (current) {
-      const bg = window.getComputedStyle(current).backgroundColor;
-      backgrounds.push({ tag: current.tagName, id: current.id || null, bg });
-      const m = bg.match(/rgba?\(([^)]+)\)/i);
-      if (m) {
-        const parts = m[1].split(/[\s,/]+/).filter(Boolean).map(Number);
-        const alpha = parts.length === 4 ? parts[3] : 1;
-        if (alpha >= 0.95) {
-          opaqueBackground = bg;
-          break;
-        }
-      }
-      current = current.parentElement;
-    }
-    // Fall back to white if no opaque background was found anywhere.
-    if (!opaqueBackground) {
-      opaqueBackground = 'rgb(255, 255, 255)';
-    }
+    // An outline with a non-negative offset, and an outer box-shadow, are
+    // drawn outside the element, on whatever surrounds it; an inset ring is
+    // drawn on the element itself.
+    const outlineOffset = parseFloat(cs.outlineOffset) || 0;
+    const drawnOutside = outlineOffset >= 0 && !/inset/.test(boxShadow);
+    const surface = drawnOutside && el.parentElement ? el.parentElement : el;
 
     return {
       outline,
       boxShadow,
-      backgrounds,
-      opaqueBackground,
+      opaqueBackground: effectiveBackground(surface),
       tagName: el.tagName,
       id: el.id || null,
       className: el.className || null,
     };
-  });
+  }, { effectiveBackground: effectiveBackgroundInPage.toString(), visibleBox: visibleBoxInPage.toString() });
+}
+
+// Runs in the page. The box a person sees as the control: the control
+// itself, or — when the control has no border of its own and sits in a
+// bordered wrapper that clips it (the currency field's symbol-and-input
+// box) — that wrapper, which draws its boundary and its focus ring.
+function visibleBoxInPage(control) {
+  const hasBorder = (node) => {
+    const s = getComputedStyle(node);
+    return parseFloat(s.borderTopWidth) > 0 && s.borderTopStyle !== 'none';
+  };
+  const parent = control.parentElement;
+  if (parent && !hasBorder(control) && hasBorder(parent) && getComputedStyle(parent).overflow === 'hidden') {
+    return parent;
+  }
+  return control;
+}
+
+// Runs in the page. The colour a box's surface actually shows: every
+// translucent background from the element up to the first opaque one,
+// composited from the bottom up (white when nothing is opaque).
+function effectiveBackgroundInPage(start) {
+  const layers = [];
+  for (let node = start; node; node = node.parentElement) {
+    const match = getComputedStyle(node).backgroundColor.match(/rgba?\(([^)]+)\)/i);
+    if (!match) continue;
+    const parts = match[1].split(/[\s,/]+/).filter(Boolean).map(Number);
+    const alpha = parts.length === 4 ? parts[3] : 1;
+    if (alpha <= 0) continue;
+    layers.push([parts[0], parts[1], parts[2], alpha]);
+    if (alpha >= 1) break;
+  }
+  let rgb = [255, 255, 255];
+  for (let i = layers.length - 1; i >= 0; i -= 1) {
+    const [r, g, b, a] = layers[i];
+    rgb = [r * a + rgb[0] * (1 - a), g * a + rgb[1] * (1 - a), b * a + rgb[2] * (1 - a)].map(Math.round);
+  }
+  return `rgb(${rgb.join(', ')})`;
+}
+
+// WCAG 2.1 SC 1.4.11: the boundary that identifies an input — its border —
+// against the background the input sits on. Native radio buttons and
+// checkboxes are drawn by the browser, not by a CSS border, and are not
+// measured here.
+async function measureInputBoundaryContrast(page, locator) {
+  const info = await locator.evaluate((control, sources) => {
+    // eslint-disable-next-line no-new-func
+    const effectiveBackground = new Function(`return (${sources.effectiveBackground});`)();
+    // eslint-disable-next-line no-new-func
+    const visibleBox = new Function(`return (${sources.visibleBox});`)();
+    const el = visibleBox(control);
+    const cs = getComputedStyle(el);
+    return {
+      borderColor: cs.borderTopColor,
+      borderWidth: cs.borderTopWidth,
+      borderStyle: cs.borderTopStyle,
+      surround: effectiveBackground(el.parentElement || el),
+      tagName: el.tagName,
+      id: el.id || null,
+      className: typeof el.className === 'string' ? el.className : null,
+    };
+  }, { effectiveBackground: effectiveBackgroundInPage.toString(), visibleBox: visibleBoxInPage.toString() });
+
+  const surroundRgba = parseCssColor(info.surround) || [255, 255, 255, 1];
+  const surroundRgb = [surroundRgba[0], surroundRgba[1], surroundRgba[2]];
+  const hasBorder = pxToNumber(info.borderWidth) > 0 && info.borderStyle !== 'none';
+  const borderRgba = parseCssColor(info.borderColor);
+  const contrast = hasBorder && borderRgba ? contrastRatio(composite(borderRgba, surroundRgb), surroundRgb) : 0;
+  return { contrast, ...info };
+}
+
+async function expectInputBoundaryContrast(page, locator, options = {}) {
+  const minContrast = options.minContrast ?? 3;
+  const result = await measureInputBoundaryContrast(page, locator);
+  const label = result.id ? `#${result.id}` : `<${result.tagName.toLowerCase()} class="${result.className}">`;
+  expect(
+    result.contrast,
+    `Input boundary on ${label}: border ${result.borderWidth} ${result.borderStyle} ${result.borderColor} against ${result.surround} measured ${result.contrast.toFixed(2)}:1; WCAG 2.1 SC 1.4.11 requires at least ${minContrast}:1.`,
+  ).toBeGreaterThanOrEqual(minContrast);
+  return result;
 }
 
 async function measureFocusIndicatorContrast(page, locator) {
@@ -240,6 +313,8 @@ async function expectFocusIndicatorContrast(page, locator, options = {}) {
 module.exports = {
   measureFocusIndicatorContrast,
   expectFocusIndicatorContrast,
+  measureInputBoundaryContrast,
+  expectInputBoundaryContrast,
   // Exported for unit-style verification if a future test wants to validate
   // the math without going through Playwright.
   _internal: {

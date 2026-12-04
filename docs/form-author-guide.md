@@ -151,11 +151,58 @@ asking:
 
 ---
 
+## Keeping a form accessible
+
+The renderer meets WCAG 2.1 Level AA for what it draws; the record is
+[`accessibility-conformance.md`](accessibility-conformance.md). What you
+write is yours. Where the renderer can tell something is wrong, it warns
+at load, in the issues panel and the validation summary, without
+blocking the form.
+
+**`autocomplete` — only for the person filling in.** A `text`, `email` or
+`phone` field may set `autocomplete` to an HTML autofill token
+(`"name"`, `"given-name"`, `"family-name"`, `"email"`, `"tel"`, …), so the
+browser can fill it in (WCAG 1.3.5). Set it only when the field asks the
+person filling the form in about themselves. "Your email" gets
+`"email"`; "Your manager's email" gets nothing, or the browser offers the
+person's own address. Nothing warns about this: it is your call. The
+schema does refuse a value that is not an autofill token: a phone field
+takes `"tel"`, not `"phone"`.
+
+**What you are responsible for, and what tells you:**
+
+- **Brand colours** (1.4.3): a "Brand contrast" warning for each pair
+  below 4.5:1, with the measured ratio.
+- **Images in authored HTML** (1.1.1): an "Authored content" warning for
+  an image with no `alt`. Use `alt=""` only for a decorative image.
+- **Links in authored HTML** (2.4.4): an "Authored content" warning for a
+  link with no text.
+- **Headings in authored HTML** (1.3.1): an "Authored content" warning
+  for an `h4` with no `h3` before it. Start with `h3`.
+- **A field's question HTML** (4.1.2, 2.4.6): an "Authored content"
+  warning when it has no text; the field's `fieldLabel` is shown in its
+  place.
+- **Logo alt text** (1.1.1): the schema requires `logoAlt` whenever
+  `logoUrl` is set; make it say what the logo says.
+- **Labels, section titles and instructions** (2.4.6, 3.3.2, 1.3.3): the
+  schema requires a `fieldLabel`; no warning can tell whether it
+  describes the field. Do not rely on shape, colour or position ("the
+  green box", "the field on the right").
+- **Images of text** (1.4.5): no warning; put text in text.
+- **Language** (3.1.1, 3.1.2): no warning, and no way yet to say it. The
+  page is marked English, so write forms in English.
+
+The sanitizer already removes what could break the rest: colour and
+inline style, scripts, media and animation, form controls, ARIA and
+`tabindex`.
+
+---
+
 ## What this guide will cover later
 
 Future session sets will add author-facing guidance for:
 
-- Brand-color contrast and footer/favicon authoring (set 7).
+- Footer and favicon authoring (set 7).
 - The access-code gate's hashed-secret schema block, including
   the explicit security boundary statement (set 5).
 - Print-to-PDF expectations (browser print, Ctrl+P): page-break

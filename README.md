@@ -20,7 +20,13 @@ This project provides a renderer and an associated schema for a flexible, human-
 
 ## Accessibility commitment
 
-This project is committed to WCAG 2.1 Level AA accessibility. This commitment is actively enforced through automated tests, not merely aspirational. The `tests/a11y.spec.js` suite leverages `@axe-core/playwright` to automatically check for common accessibility violations across all sample forms, asserting zero critical or serious issues. This aligns with the durable principle documented in `docs/planning/project-guidance.md` (UI Philosophy / Accessibility baseline). Supplementary checks in `tests/utils/focus-contrast.js` ensure robust focus-ring visibility and contrast, catching issues not covered by axe-core. Additionally, print-mode accessibility is verified to ensure content readability and contrast when rendered for print.
+The renderer is held to WCAG 2.1 Level AA, the durable principle in `docs/planning/project-guidance.md` (UI Philosophy / Accessibility baseline). What the automated suite proves, on every sample in `renderer/samples/`:
+
+- **axe-core** (`tests/a11y.spec.js`) finds no WCAG 2.1 A or AA violation of any impact, and nothing it cannot decide, on each sample and on the states a person reaches: the welcome page, the access-code gate, validation errors, the pre-fill issues panel, each tab, a repeating section after Add Row, a completed form and the narrow layout. The one sample allowed to fail, `contrast-failing.form.json`, fails only on colour contrast, which is what it exists to show.
+- **What axe does not check** (`tests/wcag-checks.spec.js` and the focus checks in `tests/a11y.spec.js`): reflow at 320 and 640 px, text spacing, Tab reaching and leaving every control in document order, focus rings and input borders of at least 3:1, errors tied to their fields in a status summary, visible labels contained in accessible names, and `autocomplete` reaching its control.
+- **Print** keeps text readable and contrast clear.
+
+The suite cannot judge everything: a screen-reader pass, the page at 200% zoom, colour never being the only cue, and whether headings, labels and reading order make sense. The manual checklist in [`docs/accessibility-conformance.md`](docs/accessibility-conformance.md) covers those, criterion by criterion, with what an author is responsible for. Conformance is claimed for a release only once that checklist is signed off in the record's sign-off table; no manual pass has been signed yet.
 
 ## Archival and PDF/A
 
@@ -69,6 +75,16 @@ The schema is [`schemas/form-schema.json`](https://github.com/darndestdabbler/ht
 - [`broken-prefill.form.json`](renderer/samples/broken-prefill.form.json) — pre-filled values that fail validation, shown in the pre-fill issues panel
 - [`contrast-failing.form.json`](renderer/samples/contrast-failing.form.json) — a brand palette that fails the contrast checks
 - [`xss-regression.form.json`](renderer/samples/xss-regression.form.json) — malicious payloads the sanitizer strips; a test fixture, not a model to copy
+
+### Keeping a form accessible
+
+The renderer meets WCAG 2.1 AA for what it draws; what you write is yours. See [`docs/accessibility-conformance.md`](docs/accessibility-conformance.md) for the full list.
+
+- Set `autocomplete` on a `text`, `email` or `phone` field **only** when it asks the person filling the form in about themselves — `"name"`, `"email"`, `"tel"`, `"given-name"`, `"family-name"` and so on. Leave it off a field about anyone or anything else (a manager's email, a supplier's phone), or the browser fills in the wrong person's details.
+- Write labels and section titles that say what goes in the field; do not rely on shape, colour or position in instructions.
+- In `questionHtml`, `html-block` and footer HTML, give every image `alt` text (`alt=""` only if decorative), give every link text, and put an `h3` before any `h4`. The renderer warns about each at load, in the issues panel and the validation summary, without blocking the form.
+- Choose brand colours that clear 4.5:1; failing pairs get a "Brand contrast" warning, also non-blocking.
+- Write forms in English: the page is marked as English and a form cannot yet say its language.
 
 ### Reading the answers
 

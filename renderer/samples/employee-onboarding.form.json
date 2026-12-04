@@ -82,6 +82,7 @@
               "fieldId": "first-name",
               "fieldLabel": "First Name",
               "fieldType": "text",
+              "autocomplete": "given-name",
               "required": true,
               "value": "Bob"
             },
@@ -89,6 +90,7 @@
               "fieldId": "last-name",
               "fieldLabel": "Last Name",
               "fieldType": "text",
+              "autocomplete": "family-name",
               "required": true,
               "value": "Jones"
             },
@@ -96,6 +98,7 @@
               "fieldId": "personal-email",
               "fieldLabel": "Personal Email",
               "fieldType": "email",
+              "autocomplete": "email",
               "required": true,
               "value": "bob.jones@example.dom"
             },

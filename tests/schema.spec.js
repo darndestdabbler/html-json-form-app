@@ -66,6 +66,44 @@ test.describe('form schema', () => {
     );
   });
 
+  test('accepts HTML autofill token lists and refuses anything else as autocomplete', () => {
+    const withAutocomplete = (fieldType, autocomplete) =>
+      validateForm(formWithField({ fieldId: 'f', fieldLabel: 'F', fieldType, autocomplete }));
+
+    for (const [fieldType, value] of [
+      ['text', 'name'],
+      ['text', 'given-name'],
+      ['text', 'section-home shipping street-address'],
+      ['text', 'off'],
+      ['email', 'email'],
+      ['email', 'work email'],
+      ['phone', 'tel'],
+      ['phone', 'billing mobile tel'],
+      ['text', 'username webauthn'],
+      // Tokens are ASCII case-insensitive and separated by ASCII whitespace.
+      ['text', 'NAME'],
+      ['text', 'name '],
+      ['email', ' Work\tEmail '],
+      ['text', 'section-a\nshipping street-address'],
+    ]) {
+      expect(withAutocomplete(fieldType, value).valid, `${fieldType} "${value}" should validate`).toBe(true);
+    }
+
+    for (const [fieldType, value] of [
+      ['phone', 'phone'],
+      ['text', ' '],
+      ['text', ''],
+      ['text', 'full-name'],
+      ['text', 'work name'],
+      ['email', 'email work'],
+      ['text', 'on name'],
+      // A tab separates tokens, so "phone" is its own (invalid) token here.
+      ['text', 'section-home\tphone name'],
+    ]) {
+      expect(withAutocomplete(fieldType, value).valid, `${fieldType} "${value}" should be refused`).toBe(false);
+    }
+  });
+
   test('refuses a followUp missing its note', () => {
     const result = validateForm(
       formWithField({ fieldId: 'name', fieldLabel: 'Name', fieldType: 'text', followUp: { addressed: false } }),

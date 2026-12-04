@@ -73,6 +73,14 @@ everything runs client-side.
   required fields announce via `aria-required`, invalid fields announce
   via `aria-invalid`, error text is linked through `aria-describedby`,
   and the validation summary lives in an `aria-live` region.
+- Input purpose: a `text`, `email` or `phone` field's optional
+  `autocomplete` (an HTML autofill token such as `"name"` or `"email"`)
+  is set on its control, in every repeating row too, for fields that ask
+  the person filling in about themselves (WCAG 2.1 SC 1.3.5).
+- Load-time accessibility warnings, non-blocking, in the issues panel and
+  validation summary: brand colour pairs below 4.5:1, and in authored HTML
+  an image with no `alt`, a link with no text, or an `h4` with no `h3`
+  before it. See `docs/accessibility-conformance.md`.
 - Print-friendly layout: toolbars and navigation are hidden, all tab
   panels print so reviewers see every value on paper.
 

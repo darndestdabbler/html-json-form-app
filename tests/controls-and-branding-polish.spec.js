@@ -1,4 +1,5 @@
 // @ts-check
+const fs = require('fs/promises');
 const { test, expect } = require('@playwright/test');
 
 const SAMPLE_URL = '/index.html?sample=samples/richtext-and-repeating.form.json';
@@ -674,5 +675,184 @@ test.describe('controls-and-branding-polish: deliberately failing contrast sampl
       const rect = el.getBoundingClientRect();
       return rect.bottom > 0 && rect.top < window.innerHeight;
     }, null, { timeout: 5000 });
+  });
+});
+
+// Authored-content accessibility warnings. The sanitizer already strips what
+// an author could use to break colour, contrast, motion, focus or roles; what
+// it allows and the renderer cannot repair is an image with no alt (1.1.1), a
+// link with no text (2.4.4) and an h4 with no h3 before it (1.3.1). Each is
+// warned about at load, non-blocking, like brand contrast.
+function authoredForm(questionHtml, extra = {}) {
+  return {
+    formTitle: 'Authored content probe',
+    status: 'blank',
+    sections: [
+      {
+        sectionId: 'intro',
+        sectionTitle: 'Intro',
+        sectionType: 'standard',
+        fields: [
+          { fieldId: 'notice', fieldLabel: 'Notice', fieldType: 'html-block', questionHtml },
+          { fieldId: 'name', fieldLabel: 'Name', fieldType: 'text', value: 'Ada' },
+        ],
+      },
+    ],
+    ...extra,
+  };
+}
+
+test.describe('controls-and-branding-polish: authored-content warnings (strict unit)', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/index.html');
+    await waitForHelpers(page);
+  });
+
+  test('collectAuthoredHtmlWarnings: image without alt, link without text, h4 before h3', async ({ page }) => {
+    const results = await page.evaluate((forms) => {
+      const { collectAuthoredHtmlWarnings } = window.__controlsAndBrandingPolish;
+      return Object.fromEntries(Object.entries(forms).map(([key, form]) => [
+        key,
+        collectAuthoredHtmlWarnings(form).map((w) => w.message),
+      ]));
+    }, {
+      imgNoAlt: authoredForm('<p>See <img src="chart.png"></p>'),
+      imgDecorative: authoredForm('<p><img src="rule.png" alt=""></p>'),
+      linkEmpty: authoredForm('<p><a href="https://example.org/policy"></a></p>'),
+      linkImageAlt: authoredForm('<p><a href="https://example.org/"><img src="logo.png" alt="Example home"></a></p>'),
+      headingSkip: authoredForm('<h4>Details</h4><p>Text</p>'),
+      headingInOrder: authoredForm('<h3>Section</h3><h4>Details</h4>'),
+      clean: authoredForm('<p>Plain <strong>text</strong> and a <a href="https://example.org/">named link</a>.</p>'),
+      footer: authoredForm('<p>ok</p>', { footer: { html: '<a href="https://example.org/"></a>' } }),
+      tabbed: {
+        formTitle: 'Tabbed probe',
+        sections: [{
+          sectionId: 'tabs',
+          sectionTitle: 'Tabs',
+          sectionType: 'tabbed',
+          tabs: [{ tabId: 't2', tabLabel: 'Second', fields: [{ fieldId: 'q', fieldLabel: 'Q', fieldType: 'text', questionHtml: '<p>Q <img src="a.png"></p>' }] }],
+        }],
+      },
+      emptyQuestion: authoredForm('<p>ok</p>', {
+        sections: [{
+          sectionId: 's',
+          sectionTitle: 'S',
+          sectionType: 'standard',
+          fields: [{ fieldId: 'full', fieldLabel: 'Full Name', fieldType: 'text', questionHtml: '<p> </p>' }],
+        }],
+      }),
+      emptyHtmlBlock: authoredForm('<p></p>'),
+      imageOnlyQuestion: authoredForm('<p>ok</p>', {
+        sections: [{
+          sectionId: 's',
+          sectionTitle: 'S',
+          sectionType: 'standard',
+          fields: [{ fieldId: 'pick', fieldLabel: 'Pick', fieldType: 'text', questionHtml: '<img src="chart.png" alt="Which chart is correct?">' }],
+        }],
+      }),
+    });
+
+    expect(results.imgNoAlt).toEqual([expect.stringContaining('WCAG 1.1.1')]);
+    expect(results.imgDecorative).toEqual([]);
+    expect(results.linkEmpty).toEqual([expect.stringContaining('WCAG 2.4.4')]);
+    expect(results.linkImageAlt).toEqual([]);
+    expect(results.headingSkip).toEqual([expect.stringContaining('WCAG 1.3.1')]);
+    expect(results.headingInOrder).toEqual([]);
+    expect(results.clean).toEqual([]);
+    expect(results.footer).toEqual([expect.stringContaining('WCAG 2.4.4')]);
+    expect(results.tabbed).toEqual([expect.stringContaining('WCAG 1.1.1')]);
+    expect(results.emptyQuestion).toEqual([expect.stringContaining('WCAG 4.1.2')]);
+    // An html-block is not a field's name, so an empty one is not warned.
+    expect(results.emptyHtmlBlock).toEqual([]);
+    // An image whose alt text asks the question names the field.
+    expect(results.imageOnlyQuestion).toEqual([]);
+  });
+});
+
+test.describe('controls-and-branding-polish: authored-content warnings (E2E)', () => {
+  async function openBuiltForm(page, testInfo, form) {
+    const filePath = testInfo.outputPath('authored-content.form.json');
+    await fs.writeFile(filePath, JSON.stringify(form, null, 2), 'utf8');
+    await page.addInitScript(() => {
+      delete window.showOpenFilePicker;
+      delete window.showSaveFilePicker;
+    });
+    await page.goto('/index.html');
+    const chooserPromise = page.waitForEvent('filechooser');
+    await page.locator('#open-button').click();
+    const chooser = await chooserPromise;
+    await chooser.setFiles(filePath);
+    await expect(page.locator('#form-sections')).toBeVisible();
+  }
+
+  const cases = [
+    { name: 'an image without alt text', html: '<p><img src="chart.png"></p>', criterion: 'WCAG 1.1.1' },
+    { name: 'a link with no text', html: '<p><a href="https://example.org/"></a></p>', criterion: 'WCAG 2.4.4' },
+    { name: 'a level-4 heading with no level-3 before it', html: '<h4>Details</h4>', criterion: 'WCAG 1.3.1' },
+  ];
+
+  for (const testCase of cases) {
+    test(`warns at load, without blocking, about ${testCase.name}`, async ({ page }, testInfo) => {
+      await openBuiltForm(page, testInfo, authoredForm(testCase.html));
+
+      // The form loads and can still be completed.
+      await expect(page.locator('.field[data-field-id="name"] input')).toHaveValue('Ada');
+      await expect(page.locator('#mark-complete-button')).toBeEnabled();
+
+      // The summary carries the warning as advisory.
+      await expect(page.locator('#validation-summary')).toHaveClass(/has-warnings/);
+      await expect(page.locator('#validation-summary-headline'))
+        .toHaveText('Authored content: 1 non-blocking accessibility warning.');
+
+      // The panel lists it in its own group, naming the field and criterion.
+      const group = page.locator('.prefill-issues-group', {
+        has: page.locator('.prefill-issues-group-title', { hasText: 'Authored content' }),
+      });
+      await expect(group).toBeVisible();
+      await expect(group.locator('.prefill-issues-label')).toHaveText('Notice');
+      await expect(group.locator('.prefill-issues-message')).toContainText(testCase.criterion);
+
+      // The badge says it is advisory, its name beginning with what it shows.
+      await expect(page.locator('#prefill-issues-badge-count')).toHaveText('1 authored-content warning');
+      await expect(page.locator('#prefill-issues-badge'))
+        .toHaveAttribute('aria-label', '1 authored-content warning (advisory). Jump to the list.');
+    });
+  }
+
+  test('a field whose question HTML has no text keeps its label as its name, with a warning', async ({ page }, testInfo) => {
+    const form = authoredForm('<p>ok</p>');
+    form.sections[0].fields.push({ fieldId: 'full', fieldLabel: 'Full Name', fieldType: 'text', questionHtml: '<p></p>' });
+    await openBuiltForm(page, testInfo, form);
+
+    const control = page.locator('.field[data-field-id="full"] input');
+    await expect(control).toHaveAccessibleName('Full Name');
+    await expect(page.locator('.field[data-field-id="full"] .field-question-html')).toHaveCount(0);
+
+    const group = page.locator('.prefill-issues-group', {
+      has: page.locator('.prefill-issues-group-title', { hasText: 'Authored content' }),
+    });
+    await expect(group.locator('.prefill-issues-label')).toHaveText('Full Name');
+    await expect(group.locator('.prefill-issues-message')).toContainText('WCAG 4.1.2');
+  });
+
+  test('a question that is only an image with alt text stays, and names the field', async ({ page }, testInfo) => {
+    const form = authoredForm('<p>ok</p>');
+    form.sections[0].fields.push({
+      fieldId: 'pick', fieldLabel: 'Pick', fieldType: 'text',
+      questionHtml: '<img src="chart.png" alt="Which chart is correct?">',
+    });
+    await openBuiltForm(page, testInfo, form);
+
+    const question = page.locator('.field[data-field-id="pick"] .field-question-html');
+    await expect(question.locator('img')).toHaveAttribute('alt', 'Which chart is correct?');
+    await expect(page.locator('.field[data-field-id="pick"] input')).toHaveAccessibleName('Which chart is correct?');
+    await expect(page.locator('.prefill-issues-group-title', { hasText: 'Authored content' })).toHaveCount(0);
+  });
+
+  test('a form whose authored HTML is sound raises no authored-content warning', async ({ page }, testInfo) => {
+    await openBuiltForm(page, testInfo, authoredForm('<h3>About</h3><p>See <a href="https://example.org/">the policy</a>. <img src="rule.png" alt=""></p>'));
+    await expect(page.locator('.prefill-issues-group-title', { hasText: 'Authored content' })).toHaveCount(0);
+    await expect(page.locator('#prefill-issues-badge')).toBeHidden();
+    await expect(page.locator('#validation-summary')).not.toHaveClass(/has-warnings/);
   });
 });

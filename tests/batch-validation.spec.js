@@ -262,9 +262,10 @@ test.describe('Pre-fill issues panel — load-time surface', () => {
     await expect(page.locator('#prefill-issues-badge-count'))
       .toHaveText('4 pre-fill issues (2 required)');
     await expect(badge).toHaveAttribute('aria-controls', 'prefill-issues');
+    // WCAG 2.5.3: the accessible name begins with the text the badge shows.
     await expect(badge).toHaveAttribute(
       'aria-label',
-      'Jump to pre-fill issues: 4 issues (2 required).'
+      '4 pre-fill issues (2 required). Jump to the list.'
     );
   });
 

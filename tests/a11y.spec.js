@@ -1,21 +1,88 @@
 // @ts-check
+const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('@playwright/test');
 const { AxeBuilder } = require('@axe-core/playwright');
 const {
   expectFocusIndicatorContrast,
+  expectInputBoundaryContrast,
+  measureInputBoundaryContrast,
   _internal: { relativeLuminance, contrastRatio, parseCssColor, composite },
 } = require('./utils/focus-contrast');
 
-const SAMPLES = [
-  'ai-question-html.form.json',
-  'branded-contact.form.json',
-  'broken-prefill.form.json',
-  'employee-onboarding.form.json',
-  'expense-report.form.json',
-  'follow-up-review.form.json',
-  'simple-contact.form.json',
-];
+// Inputs whose boundary SC 1.4.11 covers: everything the renderer borders.
+// Native checkboxes and radios are drawn by the browser, unrestyled, so the
+// criterion exempts them.
+const BOUNDARY_INPUTS = ':is(input:not([type="radio"]):not([type="checkbox"]):not([type="hidden"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="file"]), select, textarea, [contenteditable="true"])';
+
+// Measures the boundary of every input in every tab of the open form: with
+// no tab chosen, then with each tab of each tab list selected in turn; in
+// each view at load and again after each field has been left, so error
+// states show. Returns the inputs below the minimum, and how many were
+// measured.
+async function everyInputBoundary(page, minContrast = 3) {
+  const failures = [];
+  let measured = 0;
+  const measureVisible = async (view) => {
+    const controls = page.locator(`${BOUNDARY_INPUTS}:visible:not(:disabled)`);
+    const count = await controls.count();
+    for (let index = 0; index < count; index += 1) {
+      const result = await measureInputBoundaryContrast(page, controls.nth(index));
+      measured += 1;
+      if (result.contrast + 1e-6 < minContrast) {
+        failures.push(`${view}: ${result.id ? `#${result.id}` : `<${result.tagName.toLowerCase()}>`} border ${result.borderColor} on ${result.surround} is ${result.contrast.toFixed(2)}:1`);
+      }
+    }
+  };
+  const showErrors = async () => {
+    const fields = page.locator(`#form-sections ${BOUNDARY_INPUTS}:visible:not(:disabled)`);
+    const count = await fields.count();
+    for (let index = 0; index < count; index += 1) {
+      await fields.nth(index).focus();
+      await fields.nth(index).blur();
+    }
+  };
+
+  const tabs = page.locator('#form-sections [role="tab"]');
+  const tabCount = await tabs.count();
+  for (let view = -1; view < tabCount; view += 1) {
+    let label = 'as loaded';
+    if (view >= 0) {
+      const tab = tabs.nth(view);
+      label = `tab "${(await tab.textContent() || '').trim()}"`;
+      await tab.click();
+      await expect(tab).toHaveAttribute('aria-selected', 'true');
+    }
+    await measureVisible(label);
+    await showErrors();
+    await measureVisible(`${label}, fields left`);
+  }
+  return { failures, measured };
+}
+
+// Every sample is scanned: the list is read from the directory, as
+// tests/schema.spec.js reads it, so a new sample is covered without an edit.
+const SAMPLES_DIR = path.resolve(__dirname, '..', 'renderer', 'samples');
+const SAMPLES = fs.readdirSync(SAMPLES_DIR).filter((name) => name.endsWith('.form.json')).sort();
+
+// The WCAG 2.0 and 2.1 Level A and AA rule sets. Nothing else narrows the scan:
+// no rule is disabled and no element is excluded.
+const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
+
+// Samples that exist to fail a rule. Each is scanned too, and must fail on
+// exactly the rules named here and on nothing else.
+const DELIBERATELY_FAILING = {
+  'contrast-failing.form.json': {
+    rules: ['color-contrast'],
+    reason: 'Its brand palette fails contrast on purpose, to prove the renderer warns the author and still loads the form.',
+  },
+};
+
+// A result axe cannot decide (incomplete) fails the gate unless it is listed
+// here by rule and target, with the reason and how it was checked instead.
+// Empty: every result on every scanned state is decided by axe.
+/** @type {{ rule: string, target: string, reason: string, checkedBy: string }[]} */
+const INCOMPLETE_CHECKED_ELSEWHERE = [];
 
 const TOPBAR_ACTION_BUTTON_IDS = {
   open: 'open-button',
@@ -24,12 +91,21 @@ const TOPBAR_ACTION_BUTTON_IDS = {
 };
 
 const consoleErrorsByPage = new WeakMap();
+const expectedConsoleErrorsByPage = new WeakMap();
+
+// Console errors a sample causes on purpose, by sample. xss-regression carries
+// <img src="x"> so the sanitizer's handling of a broken image is exercised;
+// the browser reports the failed fetch as a console error.
+const EXPECTED_CONSOLE_ERRORS = {
+  'xss-regression.form.json': [/Failed to load resource: .*404/],
+};
 
 function samplePath(sampleName) {
   return path.resolve(__dirname, '..', 'renderer', 'samples', sampleName);
 }
 
 async function openFormWithFallback(page, filePath, triggerSelector = '#open-button') {
+  expectedConsoleErrorsByPage.set(page, EXPECTED_CONSOLE_ERRORS[path.basename(filePath)] || []);
   const chooserPromise = page.waitForEvent('filechooser');
   await page.locator(triggerSelector).click();
   const chooser = await chooserPromise;
@@ -54,7 +130,9 @@ async function trackConsoleErrors(page) {
 }
 
 async function assertNoConsoleErrors(page) {
-  const consoleErrors = consoleErrorsByPage.get(page) || [];
+  const expected = expectedConsoleErrorsByPage.get(page) || [];
+  const consoleErrors = (consoleErrorsByPage.get(page) || [])
+    .filter((text) => !expected.some((pattern) => pattern.test(text)));
   expect(consoleErrors, consoleErrors.join('\n')).toEqual([]);
 }
 
@@ -106,6 +184,52 @@ async function visitedFieldIdsViaTab(page, expectedOrder, maxSteps = 80) {
   return visited;
 }
 
+function describeNodes(nodes) {
+  return nodes.map((n) => n.target.join(' ')).join('; ');
+}
+
+// Runs axe under the WCAG A/AA tags and returns what the strict gate refuses:
+// every violation, whatever its impact, and every incomplete node that is not
+// listed in INCOMPLETE_CHECKED_ELSEWHERE.
+async function strictAxeFindings(page) {
+  const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+  const violations = results.violations.map((v) => ({
+    rule: v.id,
+    impact: v.impact,
+    help: v.help,
+    targets: describeNodes(v.nodes),
+  }));
+  const incomplete = [];
+  for (const result of results.incomplete) {
+    for (const node of result.nodes) {
+      const target = node.target.join(' ');
+      const listed = INCOMPLETE_CHECKED_ELSEWHERE.some((entry) => entry.rule === result.id && entry.target === target);
+      if (!listed) {
+        const why = [...node.any, ...node.all, ...node.none].map((check) => check.message).join(' / ');
+        incomplete.push({ rule: result.id, target, why });
+      }
+    }
+  }
+  return { violations, incomplete };
+}
+
+function formatFindings(label, { violations, incomplete }) {
+  const lines = [
+    ...violations.map((v) => `  - violation ${v.rule} [${v.impact}]: ${v.help} — targets: ${v.targets}`),
+    ...incomplete.map((i) => `  - incomplete ${i.rule} at ${i.target}: ${i.why}`),
+  ];
+  return lines.length ? `axe-core strict gate refused ${label}:\n${lines.join('\n')}` : '';
+}
+
+// The strict gate: no violation of any impact, and no undecided result that
+// the spec has not named as checked another way.
+async function expectAxeClean(page, label) {
+  const findings = await strictAxeFindings(page);
+  const message = formatFindings(label, findings);
+  expect(findings.violations, message).toEqual([]);
+  expect(findings.incomplete, message).toEqual([]);
+}
+
 test.describe('axe-core a11y scan', () => {
   test.beforeEach(async ({ page }) => {
     await trackConsoleErrors(page);
@@ -115,41 +239,33 @@ test.describe('axe-core a11y scan', () => {
     await assertNoConsoleErrors(page);
   });
 
-  async function expectNoSeriousAxeViolations(page, label) {
-    const results = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-      .analyze();
+  test('has samples to scan', () => {
+    expect(SAMPLES.length).toBeGreaterThan(0);
+  });
 
-    const violations = results.violations;
-    const seriousOrCritical = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
-    const minorOrModerate = violations.filter((v) => v.impact === 'minor' || v.impact === 'moderate');
-
-    if (minorOrModerate.length > 0) {
-      const summary = minorOrModerate
-        .map((v) => `${v.id} (${v.impact}, ${v.nodes.length} node${v.nodes.length === 1 ? '' : 's'})`)
-        .join(', ');
-      console.warn(`axe-core ${label}: ${minorOrModerate.length} minor/moderate violation(s): ${summary}`);
-    }
-
-    const failureSummary = seriousOrCritical
-      .map((v) => {
-        const targets = v.nodes.map((n) => n.target.join(' ')).join('; ');
-        return `  - ${v.id} [${v.impact}] (${v.nodes.length} node${v.nodes.length === 1 ? '' : 's'}): ${v.help} — targets: ${targets}`;
-      })
-      .join('\n');
-    const failureMessage = seriousOrCritical.length > 0
-      ? `axe-core found serious/critical violations on ${label}:\n${failureSummary}`
-      : '';
-
-    expect(seriousOrCritical, failureMessage).toEqual([]);
-  }
-
-  for (const sampleName of SAMPLES) {
+  for (const sampleName of SAMPLES.filter((name) => !DELIBERATELY_FAILING[name])) {
     test(`axe-core scan: ${sampleName}`, async ({ page }) => {
       await openFormWithFallback(page, samplePath(sampleName));
       await expect(page.locator('#form-sections')).toBeVisible();
 
-      await expectNoSeriousAxeViolations(page, sampleName);
+      await expectAxeClean(page, sampleName);
+    });
+  }
+
+  for (const [sampleName, expected] of Object.entries(DELIBERATELY_FAILING)) {
+    test(`axe-core scan: ${sampleName} fails on ${expected.rules.join(', ')} alone, and warns`, async ({ page }) => {
+      await openFormWithFallback(page, samplePath(sampleName));
+      await expect(page.locator('#form-sections')).toBeVisible();
+
+      const findings = await strictAxeFindings(page);
+      const message = formatFindings(sampleName, findings);
+      const failedRules = [...new Set(findings.violations.map((v) => v.rule))].sort();
+      expect(failedRules, `${expected.reason}\n${message}`).toEqual([...expected.rules].sort());
+      expect(findings.incomplete, message).toEqual([]);
+
+      // The author is told: the renderer's brand-contrast warning shows.
+      await expect(page.locator('#validation-summary')).toHaveClass(/has-warnings/);
+      await expect(page.locator('#validation-summary-headline')).toContainText('Brand contrast');
     });
   }
 
@@ -161,7 +277,115 @@ test.describe('axe-core a11y scan', () => {
     await attention.click();
     await expect(attention).toHaveAttribute('aria-pressed', 'true');
 
-    await expectNoSeriousAxeViolations(page, 'follow-up-review.form.json (Needs attention)');
+    await expectAxeClean(page, 'follow-up-review.form.json (Needs attention)');
+  });
+});
+
+// The states a person reaches, each reached through the controls a person
+// uses and each held to the same strict gate as a form on load.
+test.describe('axe-core scans of the states a person reaches', () => {
+  test.beforeEach(async ({ page }) => {
+    await trackConsoleErrors(page);
+  });
+
+  test.afterEach(async ({ page }) => {
+    await assertNoConsoleErrors(page);
+  });
+
+  test('axe-core state: the welcome page before a form is opened', async ({ page }) => {
+    await expect(page.locator('#empty-state')).toBeVisible();
+    await expectAxeClean(page, 'welcome page');
+  });
+
+  test('axe-core state: the access code gate before it is unlocked, and after a wrong code', async ({ page }) => {
+    await openFormWithFallback(page, samplePath('access-coded-sample.form.json'));
+    await expect(page.locator('#access-code-gate')).toBeVisible();
+    await expectAxeClean(page, 'access code gate (locked)');
+
+    await page.locator('#access-code-input').fill('definitely-wrong-value');
+    await page.locator('#access-code-unlock-button').click();
+    await expect(page.locator('#access-code-gate-status')).toHaveText('That code did not match.');
+    await expect(page.locator('#access-code-gate')).toBeVisible();
+    await expectAxeClean(page, 'access code gate (after a wrong code)');
+  });
+
+  test('axe-core state: a form with its validation errors and summary showing', async ({ page }) => {
+    await openFormWithFallback(page, samplePath('branded-contact.form.json'));
+    await expect(page.locator('#form-sections')).toBeVisible();
+
+    // Leave the required name empty and give an email that is not one; the
+    // errors show as each field is left, as they do for a person.
+    const name = page.locator('.field[data-field-id="full-name"] input');
+    const email = page.locator('.field[data-field-id="email-address"] input');
+    await name.focus();
+    await page.keyboard.press('Tab');
+    await email.fill('not-an-email');
+    await page.keyboard.press('Tab');
+
+    await expect(page.locator('.field-error:visible').first()).toBeVisible();
+    await expect(page.locator('#validation-summary')).toBeVisible();
+    await expectAxeClean(page, 'branded-contact.form.json (validation errors)');
+  });
+
+  test('axe-core state: the pre-fill issues panel', async ({ page }) => {
+    await openFormWithFallback(page, samplePath('broken-prefill.form.json'));
+    await page.locator('#prefill-issues-badge').click();
+    await expect(page.locator('#prefill-issues')).toBeVisible();
+    await expect(page.locator('#prefill-issues .prefill-issues-button').first()).toBeFocused();
+    await expectAxeClean(page, 'broken-prefill.form.json (pre-fill issues panel)');
+  });
+
+  test('axe-core state: each tab of a tabbed section', async ({ page }) => {
+    await openFormWithFallback(page, samplePath('employee-onboarding.form.json'));
+    await expect(page.locator('#form-sections')).toBeVisible();
+
+    const tabs = page.locator('#section-onboarding-details .tab-button');
+    const count = await tabs.count();
+    expect(count).toBeGreaterThan(1);
+    for (let index = 0; index < count; index += 1) {
+      const tab = tabs.nth(index);
+      await tab.click();
+      await expect(tab).toHaveAttribute('aria-selected', 'true');
+      await expectAxeClean(page, `employee-onboarding.form.json (tab ${await tab.getAttribute('data-tab-id')})`);
+    }
+  });
+
+  test('axe-core state: a repeating section after Add Row', async ({ page }) => {
+    await openFormWithFallback(page, samplePath('expense-report.form.json'));
+    const section = page.locator('#section-expense-lines');
+    const rowsBefore = await section.locator('.field[data-field-id="expense-date"]').count();
+    await section.getByRole('button', { name: 'Add Row' }).click();
+    await expect(section.locator('.field[data-field-id="expense-date"]')).toHaveCount(rowsBefore + 1);
+    await expectAxeClean(page, 'expense-report.form.json (after Add Row)');
+  });
+
+  test('axe-core state: a form marked complete', async ({ page }) => {
+    await openFormWithFallback(page, samplePath('simple-contact.form.json'));
+    const markComplete = page.locator('#mark-complete-button');
+    await expect(markComplete).toBeEnabled();
+    const downloadPromise = page.waitForEvent('download');
+    await markComplete.click();
+    await downloadPromise;
+    await expect(page.locator('#status-pill')).toHaveAttribute('data-status', 'submitted');
+    await expectAxeClean(page, 'simple-contact.form.json (marked complete)');
+  });
+
+  test('axe-core state: the narrow layout with Jump to Section open', async ({ page }) => {
+    await page.setViewportSize({ width: 430, height: 932 });
+    await openFormWithFallback(page, samplePath('follow-up-review.form.json'));
+    const jump = page.locator('#jump-select');
+    await expect(page.locator('#mobile-jump')).toBeVisible();
+
+    // A native select's option list is drawn by the browser, outside the
+    // page; the page state a person is in while choosing is the control
+    // focused, which is scanned, then a section chosen with it.
+    await jump.focus();
+    await expect(jump).toBeFocused();
+    await expectAxeClean(page, 'follow-up-review.form.json (narrow, Jump to Section focused)');
+
+    const target = await jump.locator('option').nth(1).getAttribute('value');
+    await jump.selectOption(target || '');
+    await expectAxeClean(page, 'follow-up-review.form.json (narrow, after Jump to Section)');
   });
 });
 
@@ -319,35 +543,96 @@ test.describe('Focus-visibility custom contrast assertion', () => {
     await assertNoConsoleErrors(page);
   });
 
-  test('focus indicator >= 3:1 contrast for representative interactive controls (simple-contact)', async ({ page }) => {
-    await openFormWithFallback(page, samplePath('simple-contact.form.json'));
-    await expect(page.locator('#form-sections')).toBeVisible();
+  // Every kind of control the samples render, found from the samples
+  // themselves: each visible, enabled control in the tab order (and each tab
+  // of a tab list) is sorted into a kind by element, input type, class and
+  // region, and the first of each kind has its focus ring measured (the ring
+  // is styled per kind). Every input, select, textarea and editor in every
+  // tab has its boundary measured, at load and with errors showing
+  // (everyInputBoundary), since a field's state can change its border. The
+  // wide layout shows the navigation pane; the narrow one shows Jump to
+  // Section instead.
+  for (const viewport of [{ width: 1280, height: 900 }, { width: 430, height: 932 }]) {
+    for (const sampleName of SAMPLES) {
+      test(`focus indicator and input boundary >= 3:1 on every kind of control at ${viewport.width}px — ${sampleName}`, async ({ page }) => {
+        await page.setViewportSize(viewport);
+        await openFormWithFallback(page, samplePath(sampleName));
+        await expect(page.locator('#empty-state')).toBeHidden();
 
-    // Representative interactive surfaces: topbar control, text input,
-    // textarea, and the top bar's Save and Mark Feedback as Complete.
-    const targets = [
-      { name: 'topbar Open button', locator: page.locator('#open-button') },
-      {
-        name: 'text input (full-name)',
-        locator: page
-          .locator('#section-contact-details .field[data-field-id="full-name"]')
-          .locator('input, select, textarea')
-          .first(),
-      },
-      {
-        name: 'textarea (message)',
-        locator: page
-          .locator('#section-contact-details .field[data-field-id="message"]')
-          .locator('textarea')
-          .first(),
-      },
-      { name: 'topbar Save button', locator: page.locator('#save-button') },
-      { name: 'topbar Mark Feedback as Complete button', locator: page.locator('#mark-complete-button') },
-    ];
+        const kinds = await page.evaluate(() => {
+          const selector = 'a[href], button, input:not([type="hidden"]), select, textarea, [contenteditable="true"], [role="tab"]';
+          const seen = new Set();
+          for (const el of document.querySelectorAll(selector)) {
+            const editable = el.isContentEditable && !el.hasAttribute('tabindex');
+            const reachable = el.tabIndex >= 0 || editable || el.getAttribute('role') === 'tab';
+            if (el.disabled || !reachable) continue;
+            if (el.getClientRects().length === 0 || getComputedStyle(el).visibility === 'hidden') continue;
+            const region = el.closest('#topbar') ? 'topbar'
+              : el.closest('#navigation-pane, #mobile-jump') ? 'navigation'
+                : el.closest('#prefill-issues, #validation-summary, #access-code-gate') ? 'panel' : 'form';
+            const type = el instanceof HTMLInputElement ? `[type=${el.type}]` : '';
+            const cls = typeof el.className === 'string' && el.className.trim() ? `.${el.className.trim().split(/\s+/)[0]}` : '';
+            const kind = `${region}:${el.tagName.toLowerCase()}${type}${cls}`;
+            if (!seen.has(kind)) {
+              el.setAttribute('data-focus-kind', kind);
+              seen.add(kind);
+            }
+          }
+          return [...seen];
+        });
 
-    for (const target of targets) {
-      await expectFocusIndicatorContrast(page, target.locator, { minContrast: 3 });
+        expect(kinds.length, `${sampleName} renders controls`).toBeGreaterThan(0);
+        for (const kind of kinds) {
+          await expectFocusIndicatorContrast(page, page.locator(`[data-focus-kind="${kind}"]`), { minContrast: 3 });
+        }
+
+        const boundaries = await everyInputBoundary(page);
+        expect(boundaries.failures, `${sampleName}: input boundaries below 3:1`).toEqual([]);
+      });
     }
+  }
+
+  test('input boundary check reaches inputs on a later tab (guard)', async ({ page }) => {
+    // Guards everyInputBoundary against measuring only what shows at load:
+    // a faint border on a field in the last tab must be reported.
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await openFormWithFallback(page, samplePath('employee-onboarding.form.json'));
+    await expect(page.locator('#empty-state')).toBeHidden();
+    await page.addStyleTag({ content: '.field[data-field-id="tshirt-size"] select { border-color: #eeeeee !important; }' });
+
+    const boundaries = await everyInputBoundary(page);
+    expect(boundaries.failures.some((failure) => failure.includes('tshirt-size')),
+      `faint border on the last tab should be reported; got ${JSON.stringify(boundaries.failures)}`).toBe(true);
+  });
+
+  test('input boundary >= 3:1 on every input in its error and AI-suggested states', async ({ page }) => {
+    // Error and AI-suggested states recolour a field's border; measure every
+    // input shown in each state.
+    const measureEvery = async (selector, label) => {
+      const controls = page.locator(selector);
+      const count = await controls.count();
+      expect(count, `${label}: inputs in that state`).toBeGreaterThan(0);
+      for (let index = 0; index < count; index += 1) {
+        await expectInputBoundaryContrast(page, controls.nth(index), { minContrast: 3 });
+      }
+    };
+    const inputs = ':is(input:not([type="radio"]):not([type="checkbox"]):not([type="hidden"]), select, textarea, [contenteditable="true"]):visible';
+
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await openFormWithFallback(page, samplePath('branded-contact.form.json'));
+    await expect(page.locator('#empty-state')).toBeHidden();
+    // Errors show as a person leaves each required field empty.
+    const required = page.locator('#form-sections .field input[aria-required="true"]:visible, #form-sections .field input[required]:visible');
+    const requiredCount = await required.count();
+    for (let index = 0; index < requiredCount; index += 1) {
+      await required.nth(index).focus();
+      await required.nth(index).blur();
+    }
+    await measureEvery(`.field.is-invalid ${inputs}`, 'branded-contact errors');
+
+    await openFormWithFallback(page, samplePath('follow-up-review.form.json'));
+    await expect(page.locator('#empty-state')).toBeHidden();
+    await measureEvery(`.field.is-ai-suggested ${inputs}`, 'follow-up-review AI-suggested');
   });
 
   test('focus indicator >= 3:1 contrast for the navigation filter and the follow-up callout (follow-up-review)', async ({ page }) => {
