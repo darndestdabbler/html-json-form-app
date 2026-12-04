@@ -23,6 +23,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 9 | One place to save and finish, and a wider welcome | no | 2026-12-02 |
 | 10 | Supported ways to call text out in authored HTML | no | 2026-12-02 |
 | 11 | Follow-ups an AI can ask for, and a navigation that shows what is left | no | 2026-12-04 |
+| 12 | Validate every sample against the schema | no | 2026-12-04 |
 
 ### Session 1 — Author or import the change plan
 
@@ -101,3 +102,13 @@ Let an AI ask for a follow-up on a field, and make the navigation show what is l
 **Amended after acceptance:**
 
 - 2026-12-04 — step 'tests-a11y': its files: The axe scan of the new follow-up-review sample (the first axe-scanned sample with a requiresHumanReview value) found a pre-existing serious color-contrast violation: the topbar review badge text #7c2d12 sits on a translucent background over the dark topbar (1.33:1). The fix is a CSS change in renderer/index.html so the badge has an opaque light background. (claude-code (anthropic, claude-opus-5-5))
+
+### Session 12 — Validate every sample against the schema
+
+**Releasable: no.**
+
+Validate every sample form against the schema. Add Ajv as a test-only dev dependency, a small helper (tests/utils/schema-validator.js) that compiles schemas/form-schema.json once with Ajv's draft 2020-12 class in strict mode, with allErrors and formats left unchecked, and a browser-free Playwright spec (tests/schema.spec.js) that proves the schema compiles, validates each renderer/samples/*.form.json as its own test read from the directory, asserts any deliberately invalid sample fails on its intended error, and shows three hand-built bad forms (unknown field property, followUp without note, html-block with a value) are refused. The renderer stays a single file with no dependency; the spec runs under npm test, so CI needs no change. schemas/README.md and README.md say how the check works and how to run it alone.
+
+**Amended after acceptance:**
+
+- 2026-12-04 — step 'schema-validator': its files: Ajv strict mode refuses the schema (strictTypes and strictRequired); per the person's decision the schema is fixed so it compiles under full strict mode without changing what any file may hold. (claude-code (anthropic, claude-opus-5-5))

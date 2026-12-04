@@ -362,3 +362,5 @@ Sample `.form.json` files live under `renderer/samples/`:
 - `ai-question-html.form.json` — benign demonstration of `questionHtml` on typed fields and a standalone `html-block` between fields
 - `follow-up-review.form.json` — a second-round form: open and addressed `followUp`s (one in a tab that is not the first, one on a blank optional field), a `requiresHumanReview` value, and navigation whose counts and **Needs attention** filter show what is left
 - `xss-regression.form.json` — deliberately malicious sample for regression testing; surfaces `<script>`, `onerror=`, `javascript:` URIs, and a mutation-XSS template-parsing payload that the sanitizer must strip
+
+Every sample is validated against this schema by `tests/schema.spec.js`, which runs under `npm test`. The spec reads the list of samples from `renderer/samples/`, so a new `*.form.json` file there is checked without editing the spec. It compiles the schema with Ajv in strict mode and leaves `format` unchecked (draft 2020-12 treats it as an annotation); the `pattern`s carry those checks.

@@ -234,7 +234,29 @@
         "identityProvenance": "direct"
       },
       "verificationVerdict": "VERIFIED",
-      "startCommit": "dac6ac39b666aaa09f706e657aaaf2c4ab2a53ee",
+      "verification": {
+        "rounds": 1,
+        "verifierModel": "gpt-6.1-terra",
+        "verifierProvider": "openai",
+        "transport": "api"
+      },
+      "frameworkVersion": "3.42.0",
+      "startCommit": "dac6ac39b666aaa09f706e657aaaf2c4ab2a53ee"
+    },
+    {
+      "number": 12,
+      "title": "Validate every sample against the schema",
+      "status": "in-progress",
+      "startedAt": "2026-12-04T05:41:05.064000-05:00",
+      "completedAt": null,
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-5",
+        "identityProvenance": "direct"
+      },
+      "verificationVerdict": "VERIFIED",
+      "startCommit": "b7cf8b694e7cd0ffe6d336fa79a1df4340fa7f6d",
       "frameworkVersion": "3.42.0",
       "verification": {
         "rounds": 1,

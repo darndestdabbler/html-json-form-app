@@ -102,6 +102,21 @@
       "what": "step 'tests-a11y': its files",
       "reason": "The axe scan of the new follow-up-review sample (the first axe-scanned sample with a requiresHumanReview value) found a pre-existing serious color-contrast violation: the topbar review badge text #7c2d12 sits on a translucent background over the dark topbar (1.33:1). The fix is a CSS change in renderer/index.html so the badge has an opaque light background.",
       "by": "claude-code (anthropic, claude-opus-5-5)"
+    },
+    {
+      "kind": "task-declaration",
+      "sessionNumber": 12,
+      "dateTime": "2026-12-04T05:41:49.881000-05:00",
+      "task": "Validate every sample form against the schema. Add Ajv as a test-only dev dependency, a small helper (tests/utils/schema-validator.js) that compiles schemas/form-schema.json once with Ajv's draft 2020-12 class in strict mode, with allErrors and formats left unchecked, and a browser-free Playwright spec (tests/schema.spec.js) that proves the schema compiles, validates each renderer/samples/*.form.json as its own test read from the directory, asserts any deliberately invalid sample fails on its intended error, and shows three hand-built bad forms (unknown field property, followUp without note, html-block with a value) are refused. The renderer stays a single file with no dependency; the spec runs under npm test, so CI needs no change. schemas/README.md and README.md say how the check works and how to run it alone.",
+      "releasable": false
+    },
+    {
+      "kind": "amendment",
+      "sessionNumber": 12,
+      "dateTime": "2026-12-04T05:45:39.351000-05:00",
+      "what": "step 'schema-validator': its files",
+      "reason": "Ajv strict mode refuses the schema (strictTypes and strictRequired); per the person's decision the schema is fixed so it compiles under full strict mode without changing what any file may hold.",
+      "by": "claude-code (anthropic, claude-opus-5-5)"
     }
   ]
 }

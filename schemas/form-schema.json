@@ -224,11 +224,17 @@
       },
       "anyOf": [
         {
+          "properties": {
+            "target": true
+          },
           "required": [
             "target"
           ]
         },
         {
+          "properties": {
+            "children": true
+          },
           "required": [
             "children"
           ]
@@ -308,10 +314,11 @@
       "if": {
         "required": ["logoUrl"],
         "properties": {
-          "logoUrl": { "minLength": 1 }
+          "logoUrl": { "type": "string", "minLength": 1 }
         }
       },
       "then": {
+        "properties": { "logoAlt": true },
         "required": ["logoAlt"]
       }
     },
@@ -330,8 +337,8 @@
         }
       },
       "anyOf": [
-        { "required": ["text"] },
-        { "required": ["html"] }
+        { "properties": { "text": true }, "required": ["text"] },
+        { "properties": { "html": true }, "required": ["html"] }
       ]
     },
     "validation": {
@@ -454,6 +461,7 @@
         ]
       },
       "not": {
+        "properties": { "customRule": true, "customRules": true },
         "required": ["customRule", "customRules"]
       }
     },
@@ -640,6 +648,7 @@
       }
     },
     "textField": {
+      "type": "object",
       "allOf": [
         {
           "$ref": "#/$defs/baseField"
@@ -662,6 +671,7 @@
       "unevaluatedProperties": false
     },
     "textareaField": {
+      "type": "object",
       "allOf": [
         {
           "$ref": "#/$defs/baseField"
@@ -688,6 +698,7 @@
       "unevaluatedProperties": false
     },
     "numberField": {
+      "type": "object",
       "allOf": [
         {
           "$ref": "#/$defs/baseField"
@@ -716,6 +727,7 @@
       "unevaluatedProperties": false
     },
     "dateField": {
+      "type": "object",
       "allOf": [
         {
           "$ref": "#/$defs/baseField"
@@ -748,6 +760,7 @@
       "unevaluatedProperties": false
     },
     "timeField": {
+      "type": "object",
       "allOf": [
         {
           "$ref": "#/$defs/baseField"
@@ -780,6 +793,7 @@
       "unevaluatedProperties": false
     },
     "dateTimeField": {
+      "type": "object",
       "allOf": [
         {
           "$ref": "#/$defs/baseField"
@@ -812,6 +826,7 @@
       "unevaluatedProperties": false
     },
     "checkboxField": {
+      "type": "object",
       "allOf": [
         {
           "$ref": "#/$defs/baseField"
@@ -840,6 +855,7 @@
       "unevaluatedProperties": false
     },
     "checkboxGroupField": {
+      "type": "object",
       "allOf": [
         {
           "$ref": "#/$defs/baseField"
@@ -850,6 +866,7 @@
             "options"
           ],
           "properties": {
+            "options": true,
             "fieldType": {
               "const": "checkbox-group"
             },
@@ -871,6 +888,7 @@
       "unevaluatedProperties": false
     },
     "radioField": {
+      "type": "object",
       "allOf": [
         {
           "$ref": "#/$defs/baseField"
@@ -881,6 +899,7 @@
             "options"
           ],
           "properties": {
+            "options": true,
             "fieldType": {
               "const": "radio"
             },
@@ -902,6 +921,7 @@
       "unevaluatedProperties": false
     },
     "dropdownField": {
+      "type": "object",
       "allOf": [
         {
           "$ref": "#/$defs/baseField"
@@ -912,6 +932,7 @@
             "options"
           ],
           "properties": {
+            "options": true,
             "fieldType": {
               "const": "dropdown"
             },
@@ -933,6 +954,7 @@
       "unevaluatedProperties": false
     },
     "emailField": {
+      "type": "object",
       "allOf": [
         {
           "$ref": "#/$defs/baseField"
@@ -956,6 +978,7 @@
       "unevaluatedProperties": false
     },
     "phoneField": {
+      "type": "object",
       "allOf": [
         {
           "$ref": "#/$defs/baseField"
@@ -978,6 +1001,7 @@
       "unevaluatedProperties": false
     },
     "currencyField": {
+      "type": "object",
       "allOf": [
         {
           "$ref": "#/$defs/baseField"
@@ -1038,6 +1062,7 @@
     },
     "richtextField": {
       "description": "Minimal contenteditable field producing sanitized HTML. Output is serialized to a small allowlisted subset (strong, em, ul, ol, li, p, br). The saved value is HTML; required and maxLength validators run against the plain-text extraction of that HTML so users cannot inflate counts with empty markup.",
+      "type": "object",
       "allOf": [
         {
           "$ref": "#/$defs/baseField"
@@ -1219,6 +1244,7 @@
       }
     },
     "standardSection": {
+      "type": "object",
       "allOf": [
         {
           "$ref": "#/$defs/baseSection"
@@ -1229,6 +1255,7 @@
             "fields"
           ],
           "properties": {
+            "fields": true,
             "sectionType": {
               "const": "standard"
             }
@@ -1238,6 +1265,7 @@
       "unevaluatedProperties": false
     },
     "repeatingSection": {
+      "type": "object",
       "allOf": [
         {
           "$ref": "#/$defs/baseSection"
@@ -1248,6 +1276,7 @@
             "fields"
           ],
           "properties": {
+            "fields": true,
             "sectionType": {
               "const": "repeating"
             }
@@ -1257,6 +1286,7 @@
       "unevaluatedProperties": false
     },
     "tabbedSection": {
+      "type": "object",
       "allOf": [
         {
           "$ref": "#/$defs/baseSection"
@@ -1267,6 +1297,7 @@
             "tabs"
           ],
           "properties": {
+            "tabs": true,
             "sectionType": {
               "const": "tabbed"
             }

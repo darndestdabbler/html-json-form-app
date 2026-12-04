@@ -12,6 +12,7 @@
   "devDependencies": {
     "@axe-core/playwright": "~4.11.3",
     "@playwright/test": "^1.65.2",
+    "ajv": "^8.20.0",
     "http-server": "^14.1.1"
   }
 }
