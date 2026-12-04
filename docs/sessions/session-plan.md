@@ -522,3 +522,188 @@ including the sanitizer and a11y suites; after the framework pushes,
 `https://formapp.darndestdabbler.org/?sample=samples/ai-question-html.form.json`
 shows highlighted, important, muted, removed and added text in the
 sample.
+
+### Session 11: Follow-ups an AI can ask for, and a navigation that shows what is left
+
+Reported by the person after Session 10, from using forms in rounds: a
+person fills in all or part of a form, an AI reads the saved file,
+revises questions and hands it back, and the person fills in more.
+
+- In a long form there is no quick way to find what is still open. The
+  navigation lists every entry the same way, whether its fields are
+  finished or not.
+- The AI has no way to say "come back to this one, and here is why".
+  `requiresHumanReview` is the nearest thing, and it does not fit: it
+  means "I filled this in, check my value", it applies only to a
+  populated field, it carries no reason, and it blocks **Mark Feedback
+  as Complete**.
+- The renderer cannot decide by itself whether a blank optional field
+  matters. The AI that read the answers can.
+
+Two additions, and the first one defines the second:
+
+- A field may carry a `followUp`: a note the AI writes, shown on the
+  field, which the person addresses by editing the answer or by saying
+  no change is needed. Whether it was addressed is saved in the file,
+  so the AI reads it on the next round.
+- The navigation counts, for each entry, the fields that still need
+  attention, and can be switched between **All** and **Needs
+  attention**. A field needs attention when it is required and empty,
+  fails validation, carries an unconfirmed `requiresHumanReview`, or
+  has an open `followUp`. A blank optional field counts only when the
+  AI flagged it.
+
+What **Mark Feedback as Complete** requires does not change: an open
+follow-up never blocks it. The person decides when they are done, and
+the AI sees any follow-up left open in the saved file.
+
+1. Register.
+2. In `schemas/form-schema.json`, add an optional `followUp` to
+   `baseField`: an object with no additional properties, holding
+   `note` (required, a non-empty plain-text string) and `addressed`
+   (optional boolean, absent meaning `false`). The description says who
+   writes each: the AI writes `note`, the renderer writes `addressed`.
+   Nothing else in the schema changes, so every existing file still
+   validates.
+3. In `renderer/index.html`, show and track follow-ups, using the
+   page's existing styles and tokens and no new CSS system:
+   - A field with a `followUp` shows a callout on the field, in the
+     place the `requiresHumanReview` notice takes, reading
+     "Follow-up: " and then the note. The note is written as text
+     (`textContent`), never as HTML, so it does not pass through the
+     sanitizer and markup in it shows as typed.
+   - While open, the callout has a **No change needed** button.
+     Editing the field, or clicking the button, sets
+     `followUp.addressed` to `true` and marks the form as changed. The
+     callout stays on the field with its note, now reading
+     "Addressed: " and then the note, with a **Reopen** button that
+     sets `addressed` back to `false`. The two lead-ins differ so that
+     a browser search for "Follow-up:" finds only the open ones.
+   - The state does not rest on colour alone, the buttons are native
+     `<button>`s reachable by Tab, and the callout is tied to its
+     control with `aria-describedby`.
+   - **Save** and **Mark Feedback as Complete** both write `followUp`
+     as it stands, `addressed` included. Unlike `requiresHumanReview`
+     it is not purged on completion: the AI reads it.
+   - Open follow-ups do not disable **Mark Feedback as Complete** and
+     are not counted in the `renderer.validationBlocked` message. The
+     summary line gains a clause, "N follow-ups still open.", in the
+     way it carries the AI-suggested clause today, so a form with no
+     `navigation` still says how many are left.
+   - In a repeating section, `followUp` sits on the field definition
+     and so covers the column as a whole, as `requiresHumanReview`
+     does: it is addressed once, and counted once.
+   - On a field that takes no answer (`label`, `html-block`) a
+     `followUp` is ignored.
+   - When printed, the callout and its note show and its buttons do
+     not.
+4. In `renderer/index.html`, make the navigation show what is left:
+   - One pure function, taking the field entries and returning which
+     need attention and why (required and empty, validation error,
+     `requiresHumanReview`, open `followUp`), is the single source for
+     the counts and the filter. Conditionally hidden fields and fields
+     in a locked section never count. A repeating column counts once,
+     however many rows it has; a repeating section's row-count error
+     counts as one item for that section.
+   - A field is counted under the navigation entry that highlights
+     when the field has focus (`findNavigationMatch`), so the counts
+     follow the mapping the pane already uses. An entry with only
+     `children` shows the sum of its children.
+   - Each navigation entry with a count above zero shows the number,
+     and its accessible name says it ("Approval, 2 need attention").
+     An entry at zero shows no number.
+   - Under the navigation title, a pair of buttons, **All** and
+     **Needs attention (N)**, with `aria-pressed`, N being the total.
+     On a narrow screen the same pair sits beside **Jump to Section**,
+     and the two pairs stay in step.
+   - In **Needs attention**, entries at zero are hidden in the pane
+     and left out of the **Jump to Section** list. A parent stays
+     while any child shows. The active entry stays until another entry
+     becomes active, so the entry a person is working in does not
+     vanish as they finish it. When nothing is left the pane says
+     "Nothing needs attention." and **All** is still there.
+   - Counts and the filtered list update as the person works, on the
+     validation refresh the page already runs.
+   - The choice is view state: it is not written to the file, and
+     every load starts on **All**.
+5. Add `renderer/samples/follow-up-review.form.json`, a second-round
+   form that validates against the schema: several sections with
+   `navigation`, one of them tabbed; an open follow-up on an answered
+   field, one on a blank optional field, one on a field in a tab that
+   is not the first, and one already `addressed`; one
+   `requiresHumanReview` value; and at least one section with nothing
+   left, so the filter has something to hide.
+6. Update the documents:
+   - `schemas/README.md`: a "Follow-ups — `followUp`" section after
+     the `requiresHumanReview` section, with the lifecycle as a table
+     (edit, **No change needed**, **Reopen**, **Save**, **Mark Feedback
+     as Complete**), how it differs from `requiresHumanReview`, that
+     the note is plain text, and the repeating-column rule. Add the
+     sample to the sample list.
+   - `README.md`, under "For AI agents": a "Working in rounds"
+     subsection. To ask a person to revisit a field, set its
+     `followUp.note` and hand the file back; when it returns,
+     `followUp.addressed` says which the person handled; remove a
+     `followUp` once it is settled, or write a new `note` without
+     `addressed` to ask again. Say that follow-ups do not block
+     **Mark Feedback as Complete**, that a long form should declare
+     `navigation` so the person gets the counts and the filter, and
+     that the person can also search the page for "Follow-up:". Add
+     the sample to the list, and say in "Reading the answers" where
+     `followUp` sits.
+   - `renderer/README.md`: follow-ups, and the navigation counts and
+     filter, in "What the Renderer Supports".
+   - `docs/form-author-guide.md`: a short section on asking for a
+     follow-up, with one example, and when to use `followUp` rather
+     than `requiresHumanReview`.
+7. Update the tests:
+   - A new `tests/follow-up.spec.js`, with a fixture built in the
+     test as `tests/batch-validation.spec.js` builds its own:
+     - the callout shows "Follow-up: " and the note, and a note
+       holding markup shows it as text;
+     - typing in the field addresses it, and the note is still shown,
+       now under "Addressed: ";
+     - **No change needed** addresses it and **Reopen** opens it
+       again, both driven by keyboard as well as by click;
+     - **Save** writes `followUp.addressed: true` with the note
+       unchanged, and reloading the saved file shows it addressed;
+     - with only follow-ups open, **Mark Feedback as Complete** is
+       enabled, and the file it writes still holds every `followUp`;
+     - the summary line counts open follow-ups;
+     - a follow-up on a repeating column counts once, and one on an
+       `html-block` shows nothing;
+     - the pure function, called in the page as the operator helpers
+       are, returns each of the four reasons and skips conditionally
+       hidden fields.
+   - `tests/navigation.spec.js`, with the new sample:
+     - each entry shows its count, and an entry with nothing left
+       shows none;
+     - **Needs attention** hides the finished entries and **All**
+       brings them back, by click and by keyboard, with
+       `aria-pressed` following;
+     - a follow-up in a tab that is not showing is counted, and
+       clicking its entry shows the tab and focuses the field;
+     - finishing the last item under the active entry keeps the entry
+       until another is chosen;
+     - with everything addressed, the pane says "Nothing needs
+       attention.";
+     - at the narrow viewport, **Jump to Section** lists only the
+       entries that need attention once the filter is on;
+     - the existing assertions on the `expense-report` entries'
+       text are updated for the counts those entries now show.
+   - `tests/a11y.spec.js`: add the new sample to the samples the axe
+     scan covers, with the filter both off and on; the focus-contrast
+     check covers the **All** / **Needs attention** buttons and the
+     callout's button; in print emulation the callout's note is
+     visible and its buttons are not.
+   - `tests/postmessage-contract.spec.js`: a form with an open
+     follow-up and nothing else outstanding submits, and
+     `renderer.submitted` carries the `followUp` in its data.
+
+**Shown to work by:** the run of record (the `node` suite, `npm test`),
+including the new follow-up spec and the navigation and a11y suites;
+after the framework pushes, `gh run list` shows the workflow green, and
+`https://formapp.darndestdabbler.org/?sample=samples/follow-up-review.form.json`
+shows the follow-up callouts, a count on each navigation entry that has
+something left, and **Needs attention** narrowing the navigation to
+those entries.
