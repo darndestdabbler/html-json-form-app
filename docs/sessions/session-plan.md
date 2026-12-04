@@ -707,3 +707,86 @@ after the framework pushes, `gh run list` shows the workflow green, and
 shows the follow-up callouts, a count on each navigation entry that has
 something left, and **Needs attention** narrowing the navigation to
 those entries.
+
+### Session 12: Validate every sample against the schema
+
+Found in Session 11. Its plan asked for a sample "that validates
+against the schema", and nothing in the repository can check that: no
+test validates a `.form.json` file, and there is no schema validator
+among the dev dependencies. `follow-up-review.form.json` was checked
+by reading the schema's definitions, not by a tool. The same is true
+of every sample before it, so a sample that no longer matches the
+schema, or a schema change that breaks a sample, goes unnoticed. The
+schema is the contract every producer of `.form.json` files writes to
+(`docs/planning/project-guidance.md`), and the samples are what AI
+authors are pointed to as working examples.
+
+The validator is a dev dependency used only by the tests. The renderer
+stays a single file with no dependency, and the test framework stays
+Playwright: the new spec runs under `npm test` like the others, so CI
+runs it with no change to the workflow.
+
+Draft 2020-12 treats `format` as an annotation, not an assertion, and
+the schema relies on that: the date and time fields pair `format` with
+a `pattern` that also accepts an empty string, which a format
+assertion would refuse. The validator therefore leaves formats
+unchecked, and the patterns carry the checks.
+
+> **For the person:** step 2 installs a package from the npm registry.
+> In Session 11 running `ajv-cli` through `npx` was refused by the
+> permission check; if the install is refused too, the step is reported
+> blocked and the person approves the install or runs it.
+
+1. Register.
+2. Add `ajv` (the current release, which validates draft 2020-12
+   through its `ajv/dist/2020` entry point) to `devDependencies` with
+   `npm install -D ajv`, so `package.json` and `package-lock.json`
+   both record it. Add nothing else: `ajv-formats` is not needed,
+   because formats are not asserted.
+3. Add `tests/utils/schema-validator.js`, which compiles
+   `schemas/form-schema.json` once with Ajv's draft 2020-12 class, in
+   strict mode, with `allErrors: true` and `validateFormats: false`,
+   and exports a function that takes a parsed form and returns
+   `{ valid, errors }`, the errors as Ajv reports them. If strict mode
+   refuses the schema itself, the cause is a mistake in the schema:
+   fix it in `schemas/form-schema.json` without changing what any
+   existing file is allowed to hold, and say so in the step's notes.
+   Strict mode is not turned off to get past it.
+4. Add `tests/schema.spec.js`, which uses no browser page:
+   - the schema compiles;
+   - every file in `renderer/samples/` whose name ends in
+     `.form.json` validates, each as its own test named after the
+     file, with the validator's errors in the failure message. The
+     list is read from the directory, so a new sample is covered
+     without editing the spec;
+   - a sample that is deliberately invalid is named in the spec with
+     the reason, and the test asserts that it fails, and on the error
+     it is meant to fail on. Whether any sample is deliberately
+     invalid is found by reading it and the documents that describe it
+     (`broken-prefill.form.json`, for one, holds pre-filled values
+     that fail the form's own `validation`, which is not the same as
+     failing the schema). A sample that fails without having been
+     made to is fixed in the sample, without changing what it
+     demonstrates, and named in the step's notes;
+   - three small forms built in the test show the validator is not
+     passing everything: one with an unknown property on a field, one
+     with a `followUp` missing its `note`, and one with a `value` on
+     an `html-block`, each refused.
+5. Update the documents:
+   - `schemas/README.md`, under "Sample Forms": every sample is
+     validated against the schema by `tests/schema.spec.js`, and a new
+     sample is picked up from the directory.
+   - `README.md`, under "Contributing": a schema change, or a new or
+     changed sample, is checked by `npm test`, and
+     `npx playwright test tests/schema.spec.js` runs that check alone.
+
+The fixtures that specs build inside a test, and the files the
+renderer saves, are not validated by this session. A test that wants
+to check one can call the helper from step 3.
+
+No release session is planned. Nothing is published to a package feed.
+
+**Shown to work by:** the run of record (the `node` suite, `npm test`),
+including `tests/schema.spec.js` with one passing test per sample and
+the three refusals; after the framework pushes, `gh run list` shows the
+workflow green on the pushed commit.
