@@ -1,0 +1,792 @@
+# Session plan
+
+> **Purpose:** the numbered sessions this repository runs, in order. The
+> first two set the work up; everything after them is the work.
+> **Workflow:** Full
+
+---
+
+## Sessions
+
+### Session 1: Author or import the change plan
+
+1. Register.
+2. The brief is the prompt this session was started with, or
+   `docs/planning/brief.md`: what is to change in this repository and
+   why -- the defects, the features or the upgrades wanted, and what is
+   out of scope. With neither, ask the person who started the session
+   for it and write their answer to that path before any work. The
+   plan's substance is theirs: do not search neighbouring directories
+   for one, and do not draft one from the code.
+3. This repository already holds code, and
+   `dabbler.yaml` says `posture: maintenance`. Read it before planning --
+   its projects, their target frameworks or JDKs, their project formats,
+   their build tools, their test frameworks and their folders -- and take
+   all of them as the plan's givens. Do not ask how production is split,
+   and do not propose new boundaries between projects. Then create — or
+   import — `docs/planning/solution-plan.md`, short: one paragraph on the
+   repository as found, and one section per change, saying what changes,
+   in which project, and how it is shown to work. A repository that
+   already has `docs/planning/project-plan.md` amends that file instead.
+4. Fit this framework's documents and suites to the projects that exist,
+   and change nothing else: where `dabbler.yaml` declares no suite that
+   runs the tests these projects have, say which session declares one.
+   Restructuring, retargeting or reformatting a project is not a change
+   this plan makes unless the person asks for it by name.
+
+The framework then verifies the work cross-provider, runs the suites as
+the run of record and closes the session. These are the framework's,
+not steps to plan.
+
+This session writes the plan and nothing else: it creates, edits or
+deletes no code, project, build file, test, `dabbler.yaml` suite or
+packaging.
+
+**Creates:** `docs/planning/solution-plan.md`. A later revision is just
+another plan session that amends the same file.
+
+### Session 2: Break the change plan into numbered sessions
+
+1. Register.
+2. Read `docs/planning/solution-plan.md` (or `docs/planning/project-plan.md`
+   where that is the file this repository keeps its plan in) and break
+   each change into numbered sessions appended to this file, each of
+   three to six work steps: one `### Session <N>: <title>` heading, and
+   its steps as a top-level ordered list. Step 1 registers the session
+   and the rest are the work: cross-provider verification, the run of
+   record and the close are the framework's, never steps to plan. Never
+   write a step that says "run the tests" without saying which run it
+   means.
+3. No session writes a skeleton, and none proposes restructuring,
+   retargeting or reformatting a project: the projects stay as they are,
+   and a step that adds a file to a non-SDK project lists it in that
+   project's `.csproj`. A release is a session with no steps, headed
+   `### Session <N>: Release <version> (release: <version>)`; propose its
+   version -- patch, minor or major -- for the person to approve with
+   the plan.
+
+The framework then verifies the work cross-provider, runs the suites as
+the run of record and closes the session. These are the framework's,
+not steps to plan.
+
+This session writes the plan and nothing else: it creates, edits or
+deletes no code, project, build file, test, `dabbler.yaml` suite or
+packaging.
+
+**Creates:** the numbered session list the rest of this repository runs.
+
+> Do NOT hand-author `sessions.json`. The first `session start`
+> bootstraps it from this plan — state files are the writers' job.
+
+### Session 3: Fit the suite and retire the old framework
+
+Changes 1 and 2 of `docs/planning/solution-plan.md`. Change 1 is one
+edit, and it has to land in the first work session, so it rides with
+change 2.
+
+1. Register.
+2. In `dabbler.yaml`, fit the `node` suite to the Playwright specs:
+   `test_roots: [tests]`, `test_glob: "*.spec.js"`, and `covers`
+   narrowed to `renderer/`, `schemas/`, `tests/`,
+   `playwright.config.js` and `package.json`. Keep `command: npm test`
+   and `runs_whole: true`. Change nothing else in the file.
+3. Delete `ai-router/`, `docs/ai-led-session-workflow.md` and
+   `docs/session-sets/`. Git history keeps them.
+4. Delete the per-session scripts from `scripts/`:
+   `generate-change-log.py`, `log-session-2-steps.py`,
+   `session3-changelog.py`, `session3-log-steps.py`,
+   `session3-verify.py`, `verify-session-2-sanitized-html.py`,
+   `setup-venv.ps1`, `setup-venv.sh`, `manual-review-screenshots.js`
+   and `manual-review-output/`. Keep `update-dompurify.ps1` and
+   `update-dompurify.sh`.
+5. Remove the old bootstrap sections that sit outside the managed body
+   in `CLAUDE.md`, `AGENTS.md` and `GEMINI.md`. Leave the managed body
+   itself untouched. Remove the router lines from `.gitignore`.
+6. Fix the remaining references to the old framework in `README.md`,
+   `docs/planning/*.md` and the comment in
+   `tests/access-code-gate.spec.js`. Afterwards, a search of tracked
+   files for `ai-router`, `ai-led-session-workflow` and `session-sets`
+   finds none, with these exceptions:
+   - archived history: `rework-proposal.md` and
+     `lessons-learned-archive.md`
+   - the plan documents: `brief.md`, `solution-plan.md` and this file
+   - the framework's own records: `docs/sessions/`, `docs/transcripts/`
+     and the posture comment in `dabbler.yaml`
+
+**Shown to work by:** `dabbler affected` naming the `node` suite for a
+change to `renderer/index.html`, and the run of record (the `node`
+suite, `npm test`) passing.
+
+### Session 4: Restrict the sample loader
+
+Change 5 of `docs/planning/solution-plan.md`. It is scheduled before
+hosting so the renderer is never public with an open loader.
+
+1. Register.
+2. Add tests to `tests/open-and-save.spec.js` for three `?sample=`
+   values: an absolute cross-origin URL, a protocol-relative URL
+   (`//host/...`) and a `../` path. Each one must end in the existing
+   "Sample load failed" state without fetching anything. Run that spec
+   file alone (`npx playwright test tests/open-and-save.spec.js`) and
+   see the new tests fail against today's loader.
+3. Change the `?sample=` loader in `renderer/index.html` to accept only
+   a relative path under `samples/`. Reject anything with a scheme, a
+   leading `/` or `//`, a `..` segment or a backslash. A rejected value
+   gets the "Sample load failed" state. Then run
+   `tests/open-and-save.spec.js` and `tests/smoke.spec.js` alone to see
+   the new tests pass and the existing sample loading still work.
+4. Reword the empty-state tip in `renderer/index.html`
+   (`.sample-note`). It should no longer speak only of serving the
+   folder locally, and it keeps the
+   `?sample=samples/simple-contact.form.json` example.
+
+**Shown to work by:** the new tests in `tests/open-and-save.spec.js`,
+and the run of record (the `node` suite, `npm test`) passing.
+
+### Session 5: Continuous integration and GitHub Pages
+
+Changes 3 and 4 of `docs/planning/solution-plan.md`. They share
+`.github/workflows/ci.yml`.
+
+The site is served at the custom domain `formapp.darndestdabbler.org`,
+from the domain root. The domain is set in the repository's Pages
+settings, so the workflow writes no `CNAME` file.
+
+> **Prerequisites for the person, before this session starts:**
+>
+> - The repository is private. Make it public, or confirm a paid plan
+>   that allows Pages on a private repository. The site is public
+>   either way.
+> - At the DNS host for `darndestdabbler.org` (DreamHost), add a `CNAME`
+>   record for `formapp` pointing to `darndestdabbler.github.io`.
+> - In the repository's Pages settings, set the source to GitHub
+>   Actions and the custom domain to `formapp.darndestdabbler.org`.
+>   Tick "Enforce HTTPS" once the certificate is issued.
+>
+> `darndestdabbler.org` is already verified for GitHub Pages on the
+> account (the `_github-pages-challenge-darndestdabbler` TXT record,
+> added for `clock.darndestdabbler.org`), so no new verification
+> record is needed.
+
+1. Register.
+2. Write `.github/workflows/ci.yml` with a `test` job. It runs on push
+   and pull request to `master`, on `ubuntu-latest`, and its steps are:
+   check out, set up Node, `npm ci`,
+   `npx playwright install --with-deps chromium`, `npm test`.
+3. Add a `deploy` job to the same file. It needs `test`, runs only on
+   a push to `master`, and publishes `renderer/` to GitHub Pages with
+   `actions/configure-pages`, `actions/upload-pages-artifact` and
+   `actions/deploy-pages`. It has the `pages: write` and
+   `id-token: write` permissions and the `github-pages` environment.
+4. Update `README.md`:
+   - Add the public URL, `https://formapp.darndestdabbler.org/`, with
+     a `?sample=samples/simple-contact.form.json` example.
+   - Replace the end-user local quick start with that URL.
+   - Keep the contributor's local loop (`npm run serve`, `npm test`)
+     under Contributing.
+
+**Shown to work by:** after the framework pushes, `gh run list` shows
+the workflow green on the pushed commit, and
+`https://formapp.darndestdabbler.org/` serves `index.html` over HTTPS
+and loads the sample.
+
+The `$id` in `schemas/form-schema.json` keeps its `github.io` URL. It
+is an identifier, not a served address, and this session does not
+change it.
+
+### Session 6: Upgrade Playwright and pin the CI runner to Ubuntu 26.04
+
+Session 5's workflow failed on its first push. `ubuntu-latest` now
+resolves to Ubuntu 26.04, and the locked Playwright (1.59.1) refuses
+`npx playwright install --with-deps chromium` there ("Playwright does
+not support chromium on ubuntu26.04-x64"). The tests and the deploy
+never ran. Playwright 1.65.2 supports Ubuntu 26.04. Pinning the runner
+keeps a later move of `ubuntu-latest` from breaking CI the same way.
+
+Other projects on this machine are not affected: each pins its own
+Playwright, and the browser cache keeps builds side by side.
+
+1. Register.
+2. Upgrade `@playwright/test` to `1.65.2` in `package.json` and
+   `package-lock.json` (`npm install -D @playwright/test@1.65.2`). Then
+   download the matching browser locally with
+   `npx playwright install chromium`, which writes only to
+   `%LOCALAPPDATA%\ms-playwright`, and run `npm test` to see the suite
+   pass on the new version.
+3. In `.github/workflows/ci.yml`, change `runs-on` from `ubuntu-latest`
+   to `ubuntu-26.04` in both the `test` and `deploy` jobs. Change
+   nothing else in the workflow.
+
+After pulling this session, each developer runs
+`npx playwright install chromium` once.
+
+**Shown to work by:** the run of record (the `node` suite, `npm test`)
+passing on Playwright 1.65.2; after the framework pushes, `gh run list`
+shows the workflow green on the pushed commit, with the `deploy` job
+succeeding; and `https://formapp.darndestdabbler.org/` serves
+`index.html` over HTTPS and loads the sample.
+
+No release session is planned. Nothing is published to a package feed:
+production is the GitHub Pages deployment from `master`, made by
+Session 5's workflow.
+
+### Session 7: Say the renderer is for AI-authored forms, and point AI to how
+
+Change 6 of `docs/planning/solution-plan.md`. The model is
+`darndestdabbler/uat-checklist-editor`, whose README has a "For AI
+Agents" section that links its schema.
+
+Form App has two kinds of user. An AI writes the form, and one or more
+people fill it in. Each person fills in their own copy of the file and
+gives their saved copy back to the AI.
+
+A person may stand between them. For example, a developer has an AI
+write the form, then shares the file by OneDrive or email with a link
+to `https://formapp.darndestdabbler.org/`, and collects the saved files
+the same way. Form App cannot know how a given form travels, so it
+does not try to describe each route: whoever sends the form gives the
+people filling it in explicit instructions for getting it and sending
+it back.
+
+1. Register.
+2. Add a `## For AI agents` section to `README.md`, after Quick start.
+   It says:
+   - Form App is meant to be used by an AI to collect structured
+     feedback from people. The AI writes a `.form.json` and gives each
+     person their own copy. Each person opens it at
+     `https://formapp.darndestdabbler.org/` with **Choose a Form
+     File**, fills it in (in one sitting, or saving and reopening it
+     to finish later), saves it to their own computer, and tells the
+     AI they are done. Nothing is stored on a server.
+   - When a person passes the form along (a developer who shares the
+     file by OneDrive or email, for example), that person gives the
+     people filling it in explicit instructions: download the `.json`
+     file, open it in Form App, fill it in, click **Save & Mark
+     Submitted**, and send the saved file back (by email, for
+     example). An AI that writes a form for someone to pass along
+     drafts those instructions with it.
+   - The AI can tell a finished copy by its `status` of `"submitted"`:
+     **Save & Mark Submitted** sets it, and only once the required
+     fields are filled in. Plain **Save** leaves `"in-progress"`.
+   - The schema is
+     `https://github.com/darndestdabbler/html-json-form-app/blob/master/schemas/form-schema.json`,
+     and `renderer/samples/` has working examples. Link each one, and
+     do not copy the schema's field reference into the README.
+   - Where the answers are in the saved file: each field's value, the
+     submission status, and Submitted By, as the renderer writes them
+     today.
+   - One example prompt a person can give an AI, as in the
+     uat-checklist-editor README.
+3. In `renderer/index.html`, rewrite the empty state (`#empty-state`)
+   for its two readers. Keep it static HTML, so an AI fetching the page
+   reads it, and keep the **Choose a Form File** button. Use the page's
+   existing styles and add no new CSS system.
+   - **For the person** (the main text): the heading "Welcome to Form
+     App!", then this text, in short paragraphs:
+
+     > Form App allows artificial intelligence to create forms that
+     > collect feedback from human beings. If you are working with AI
+     > on a particular project, AI may want to get structured feedback
+     > from you. Form App makes the feedback process easier.
+     >
+     > To get started, you need to open a .json file created for you by
+     > AI. That JSON file tells Form App how to make the right kind of
+     > form to collect your feedback. Once the form loads, you complete
+     > the form as you would any online form. Then you save the form
+     > back to a .json file on your local computer. No data is ever
+     > saved on a server.
+     >
+     > Also, you can complete part of a form, save it, reload it, and
+     > complete the rest of the form.
+     >
+     > When you have finished your feedback, click **Save & Mark
+     > Submitted**, then please let your AI know that you finished your
+     > feedback. If a person sent you the form, follow their
+     > instructions for sending it back.
+
+   - **For AI** (a smaller note after the button): "For AI: this page
+     renders forms you write as `.form.json`." It links to
+     `https://github.com/darndestdabbler/html-json-form-app#for-ai-agents`,
+     with the link text "How to write a form".
+   - The `?sample=` tip is for developers. It moves from the empty
+     state to the README's Quick start, where the sample URL already
+     is.
+   - Name the app "Form App" where the page names itself before a form
+     is loaded: the `<title>` (now "Access Form JSON Renderer") and
+     the `#app-name-heading` default (now "Form Workspace"). A form's
+     own branding still replaces the heading when it loads.
+4. In `tests/smoke.spec.js`, extend the empty-state test to assert the
+   "Welcome to Form App!" heading is visible, the page title is "Form
+   App", and the AI link's `href` is the README anchor above. Update
+   any existing test that expects the old title, heading or sample tip.
+
+**Shown to work by:** the run of record (the `node` suite, `npm test`),
+which includes the new smoke assertion and the a11y suite on the empty
+state; after the framework pushes, `gh run list` shows the workflow
+green, and `https://formapp.darndestdabbler.org/` shows the statement
+and the link, and the link opens the README section.
+
+### Session 8: Fit the welcome page to a desktop window
+
+Seen on the live site after Session 7, on a desktop browser:
+
+- The welcome text sits in a narrow column on the left (paragraphs
+  are capped at `54ch`), leaving most of the card empty.
+- **Choose a Form File** and the "For AI" note fall below the fold.
+- The status card above the welcome is tall and mostly empty before a
+  form is loaded: the status pill ("Blank"), **Submitted By** and "No
+  unsaved changes." mean nothing until a form is open.
+
+Forms are mostly filled in on a desktop or laptop, so lay the page out
+for that first, and keep it working on a narrow screen. **Choose a Form
+File** stays at the bottom of the welcome: **Open Form** is in the top
+bar.
+
+1. Register.
+2. In `renderer/index.html`, using the page's existing styles and no
+   new CSS system:
+   - Lay the empty state's content out as one column up to about
+     `72ch` wide, centred in the card, with the text still
+     left-aligned. On a narrow screen the column takes the full width.
+   - While no form is loaded, hide the status pill, **Submitted By**
+     and the `#canvas-meta` line, so the status card is one short row
+     ("No file loaded" and its subtitle). They show as today once a
+     form loads.
+   - Together, these bring **Choose a Form File** and the "For AI"
+     note into view without scrolling in a 1366×768 laptop window.
+3. In `tests/smoke.spec.js`, at a 1366×768 viewport, assert that on
+   the empty state **Choose a Form File** and the "How to write a
+   form" link are in the viewport, and the status pill and
+   **Submitted By** are hidden; and that once a sample loads through
+   `?sample=`, the status pill and **Submitted By** are visible.
+
+**Shown to work by:** the run of record (the `node` suite, `npm test`),
+including the smoke assertions and the a11y suite; after the framework
+pushes, `gh run list` shows the workflow green, and
+`https://formapp.darndestdabbler.org/` in a desktop browser shows the
+welcome as a centred column, a one-row status card, and the button
+without scrolling.
+
+### Session 9: One place to save and finish, and a wider welcome
+
+Seen on the live site after Session 8:
+
+- The welcome column, capped at `72ch` (about 600px), still leaves
+  wide empty margins on a desktop screen.
+- A form has two Save buttons: **Save** in the top bar, and a card at
+  the bottom of the form with **Save** and **Save & Mark Submitted**.
+  The top bar never scrolls away (only the area below it scrolls), so
+  the bottom card repeats what is already on screen.
+- **Print / Save as PDF** and **Export for archive** are not part of
+  the flow Form App is for: an AI asks, a person answers and saves.
+  Export for archive saves the JSON with an `archivedAt` timestamp and
+  then opens the print dialog, to keep a JSON and PDF pair for
+  records. The print button's tests check only that it is wired up,
+  not what the printed page looks like, and Ctrl+P prints the page
+  anyway.
+
+The top bar becomes the one place to save and finish:
+**Open Form**, **Save**, **Mark Feedback as Complete**. The saved
+file's data does not change: `status` is still `"submitted"` once the
+form is complete, and `submittedBy` and `submittedDate` are written
+as today.
+
+1. Register.
+2. In `renderer/index.html`, using the page's existing styles and no
+   new CSS system:
+   - Widen the welcome column from about `72ch` to about `100ch`, still
+     centred, left-aligned, and full width on a narrow screen.
+   - Add a **Mark Feedback as Complete** button to the top bar after
+     **Save**. It does exactly what **Save & Mark Submitted** does
+     today: it refuses, showing what is left, until every required
+     field is filled in, nothing fails validation and every pre-filled
+     value marked `requiresHumanReview` is confirmed; then it saves
+     with `status` `"submitted"`. It is disabled until a form loads,
+     and hidden when the renderer is embedded by a host, as the other
+     save buttons are today.
+   - Remove the bottom card (`.action-row`, with `#footer-save-button`
+     and `#footer-submit-button`). Its messages (`#action-meta`: the
+     download-fallback notice and the status hints) move to the status
+     card's `#canvas-meta` line, so none is lost.
+   - Remove **Print / Save as PDF** and **Export for archive**: both
+     buttons, the export dialog and the code that writes `archivedAt`.
+     Keep the print stylesheet and the printed footer, so Ctrl+P still
+     prints the form cleanly.
+   - In the welcome text, "click **Save & Mark Submitted**" becomes
+     "click **Mark Feedback as Complete**".
+3. Update the documents to match: in `README.md`, `renderer/README.md`,
+   `schemas/README.md`, `schemas/form-schema.json` (descriptions only)
+   and `docs/form-author-guide.md`, name **Mark Feedback as Complete**
+   wherever **Save & Mark Submitted** is named, and remove the
+   mentions of Export for archive, `archivedAt` and the print button.
+   Leave the historical planning notes under `docs/planning/` as they
+   are.
+4. Update the tests to match:
+   - Tests that drive `#footer-submit-button` drive the top-bar
+     **Mark Feedback as Complete** button instead; tests that drive
+     `#footer-save-button` use the top-bar **Save**.
+   - Remove the tests for the print button and for the Export for
+     archive flow from `tests/print-and-archive.spec.js`. Keep the
+     checksum tests and the printed-footer tests, which still apply
+     to Ctrl+P.
+   - The embedded-mode tests in `tests/postmessage-contract.spec.js`
+     assert the new button is hidden, and drop the removed buttons.
+   - In `tests/smoke.spec.js`, the 1366×768 fit assertions still hold
+     with the wider column; add that once a sample loads, the top bar
+     has **Mark Feedback as Complete**, and that no Print, Export for
+     archive or bottom Save button is on the page.
+
+**Shown to work by:** the run of record (the `node` suite, `npm test`),
+including the a11y suite; after the framework pushes, `gh run list`
+shows the workflow green, and `https://formapp.darndestdabbler.org/`
+in a desktop browser shows the wider welcome; with a sample loaded,
+the top bar shows Open Form, Save and Mark Feedback as Complete, and
+the form has no bottom Save card.
+
+### Session 10: Supported ways to call text out in authored HTML
+
+Reported by a downstream consumer after Session 9:
+
+- Authored HTML (`questionHtml`, `html-block`, `branding.footer.html`)
+  cannot carry inline styles: the sanitizer strips every `style`
+  attribute. To show text in red, the consumer borrows the
+  `required-badge` class, the renderer's style for the required-field
+  asterisk. That works only until the asterisk's style changes.
+- `schemas/README.md` says "CSS classes from the schema's design tokens
+  do styling", but no class is documented as one an author may rely
+  on.
+
+Bold, italics and code already have tags in the allowlist (`<strong>`,
+`<em>`, `<code>`, `<pre>`), and `<code>` is already styled in question
+HTML and `html-block`s, so they need nothing new. What is missing is a
+way to mark text as important, to highlight it, to make secondary text
+recede, and, for editing and review, to show text as removed or added.
+Each is named for what it means, not how it looks, so a later restyle
+breaks no form; there is no palette of colour classes. Where HTML
+already has a tag for the meaning (`<mark>`, `<del>`, `<ins>`), the tag
+is used rather than a class.
+
+1. Register.
+2. In `renderer/index.html`, using the page's existing styles and no
+   new CSS system:
+   - Add `mark`, `del` and `ins` to `SANITIZER_ALLOWED.tags`, with no
+     attributes beyond the existing `class` (`cite` and `datetime` stay
+     stripped). Nothing else in the allowlist changes.
+   - Style the three tags in authored HTML explicitly, rather than
+     relying on browser defaults, each passing WCAG AA contrast and kept
+     visible when printed:
+     - `<mark>`: a marker-style background with dark text.
+     - `<del>`: struck through, on a light red tint.
+     - `<ins>`: underlined, on a light green tint, so it does not read
+       as a link.
+   - Add two supported classes:
+     - `important`: bold text in the `--danger` colour, so a form's
+       `branding.colors.danger` still applies, and the meaning does not
+       rest on colour alone.
+     - `muted`: secondary text in the existing `--muted` colour, still
+       passing WCAG AA contrast.
+3. Use all five in `renderer/samples/ai-question-html.form.json`, so
+   the sample shows authors how they look, including a change written
+   as `<del>` followed by `<ins>`.
+4. Update the documents:
+   - In `schemas/README.md`, add `mark`, `del` and `ins` to the
+     allowlist baseline, and replace "CSS classes from the schema's
+     design tokens do styling" with the supported list: `<mark>` to
+     highlight, `<del>` and `<ins>` for removed and added text (a
+     modification is the pair), `class="important"` for important text,
+     `class="muted"` for secondary text, and `<strong>`, `<em>`,
+     `<code>`, `<pre>` as today. Say that every other class the renderer
+     uses, such as `required-badge`, is internal and may change without
+     notice.
+   - In `docs/form-author-guide.md`, add a short section on calling text
+     out, with an example of each. Say that screen readers do not
+     announce `<del>` and `<ins>` by default, so where the difference
+     matters the text says it in words too (for example, "Changed:
+     <del>30 days</del> <ins>45 days</ins>").
+   - `schemas/form-schema.json`: descriptions only, where they mention
+     what authored HTML may contain.
+5. Update the tests:
+   - `tests/sanitized-html.spec.js`: `<mark>`, `<del>`, `<ins>`,
+     `class="important"` and `class="muted"` survive sanitizing
+     unchanged; `style`, event-handler, `cite` and `datetime` attributes
+     on the new tags are stripped; the existing mutation-XSS tests still
+     pass with the wider allowlist.
+   - `tests/a11y.spec.js`: add `ai-question-html.form.json` to the
+     samples the axe scan covers, so the new tags and classes are
+     checked for contrast on screen; in print emulation, the `<mark>`,
+     `<del>` and `<ins>` treatments are still applied.
+
+**Shown to work by:** the run of record (the `node` suite, `npm test`),
+including the sanitizer and a11y suites; after the framework pushes,
+`gh run list` shows the workflow green, and
+`https://formapp.darndestdabbler.org/?sample=samples/ai-question-html.form.json`
+shows highlighted, important, muted, removed and added text in the
+sample.
+
+### Session 11: Follow-ups an AI can ask for, and a navigation that shows what is left
+
+Reported by the person after Session 10, from using forms in rounds: a
+person fills in all or part of a form, an AI reads the saved file,
+revises questions and hands it back, and the person fills in more.
+
+- In a long form there is no quick way to find what is still open. The
+  navigation lists every entry the same way, whether its fields are
+  finished or not.
+- The AI has no way to say "come back to this one, and here is why".
+  `requiresHumanReview` is the nearest thing, and it does not fit: it
+  means "I filled this in, check my value", it applies only to a
+  populated field, it carries no reason, and it blocks **Mark Feedback
+  as Complete**.
+- The renderer cannot decide by itself whether a blank optional field
+  matters. The AI that read the answers can.
+
+Two additions, and the first one defines the second:
+
+- A field may carry a `followUp`: a note the AI writes, shown on the
+  field, which the person addresses by editing the answer or by saying
+  no change is needed. Whether it was addressed is saved in the file,
+  so the AI reads it on the next round.
+- The navigation counts, for each entry, the fields that still need
+  attention, and can be switched between **All** and **Needs
+  attention**. A field needs attention when it is required and empty,
+  fails validation, carries an unconfirmed `requiresHumanReview`, or
+  has an open `followUp`. A blank optional field counts only when the
+  AI flagged it.
+
+What **Mark Feedback as Complete** requires does not change: an open
+follow-up never blocks it. The person decides when they are done, and
+the AI sees any follow-up left open in the saved file.
+
+1. Register.
+2. In `schemas/form-schema.json`, add an optional `followUp` to
+   `baseField`: an object with no additional properties, holding
+   `note` (required, a non-empty plain-text string) and `addressed`
+   (optional boolean, absent meaning `false`). The description says who
+   writes each: the AI writes `note`, the renderer writes `addressed`.
+   Nothing else in the schema changes, so every existing file still
+   validates.
+3. In `renderer/index.html`, show and track follow-ups, using the
+   page's existing styles and tokens and no new CSS system:
+   - A field with a `followUp` shows a callout on the field, in the
+     place the `requiresHumanReview` notice takes, reading
+     "Follow-up: " and then the note. The note is written as text
+     (`textContent`), never as HTML, so it does not pass through the
+     sanitizer and markup in it shows as typed.
+   - While open, the callout has a **No change needed** button.
+     Editing the field, or clicking the button, sets
+     `followUp.addressed` to `true` and marks the form as changed. The
+     callout stays on the field with its note, now reading
+     "Addressed: " and then the note, with a **Reopen** button that
+     sets `addressed` back to `false`. The two lead-ins differ so that
+     a browser search for "Follow-up:" finds only the open ones.
+   - The state does not rest on colour alone, the buttons are native
+     `<button>`s reachable by Tab, and the callout is tied to its
+     control with `aria-describedby`.
+   - **Save** and **Mark Feedback as Complete** both write `followUp`
+     as it stands, `addressed` included. Unlike `requiresHumanReview`
+     it is not purged on completion: the AI reads it.
+   - Open follow-ups do not disable **Mark Feedback as Complete** and
+     are not counted in the `renderer.validationBlocked` message. The
+     summary line gains a clause, "N follow-ups still open.", in the
+     way it carries the AI-suggested clause today, so a form with no
+     `navigation` still says how many are left.
+   - In a repeating section, `followUp` sits on the field definition
+     and so covers the column as a whole, as `requiresHumanReview`
+     does: it is addressed once, and counted once.
+   - On a field that takes no answer (`label`, `html-block`) a
+     `followUp` is ignored.
+   - When printed, the callout and its note show and its buttons do
+     not.
+4. In `renderer/index.html`, make the navigation show what is left:
+   - One pure function, taking the field entries and returning which
+     need attention and why (required and empty, validation error,
+     `requiresHumanReview`, open `followUp`), is the single source for
+     the counts and the filter. Conditionally hidden fields and fields
+     in a locked section never count. A repeating column counts once,
+     however many rows it has; a repeating section's row-count error
+     counts as one item for that section.
+   - A field is counted under the navigation entry that highlights
+     when the field has focus (`findNavigationMatch`), so the counts
+     follow the mapping the pane already uses. An entry with only
+     `children` shows the sum of its children.
+   - Each navigation entry with a count above zero shows the number,
+     and its accessible name says it ("Approval, 2 need attention").
+     An entry at zero shows no number.
+   - Under the navigation title, a pair of buttons, **All** and
+     **Needs attention (N)**, with `aria-pressed`, N being the total.
+     On a narrow screen the same pair sits beside **Jump to Section**,
+     and the two pairs stay in step.
+   - In **Needs attention**, entries at zero are hidden in the pane
+     and left out of the **Jump to Section** list. A parent stays
+     while any child shows. The active entry stays until another entry
+     becomes active, so the entry a person is working in does not
+     vanish as they finish it. When nothing is left the pane says
+     "Nothing needs attention." and **All** is still there.
+   - Counts and the filtered list update as the person works, on the
+     validation refresh the page already runs.
+   - The choice is view state: it is not written to the file, and
+     every load starts on **All**.
+5. Add `renderer/samples/follow-up-review.form.json`, a second-round
+   form that validates against the schema: several sections with
+   `navigation`, one of them tabbed; an open follow-up on an answered
+   field, one on a blank optional field, one on a field in a tab that
+   is not the first, and one already `addressed`; one
+   `requiresHumanReview` value; and at least one section with nothing
+   left, so the filter has something to hide.
+6. Update the documents:
+   - `schemas/README.md`: a "Follow-ups — `followUp`" section after
+     the `requiresHumanReview` section, with the lifecycle as a table
+     (edit, **No change needed**, **Reopen**, **Save**, **Mark Feedback
+     as Complete**), how it differs from `requiresHumanReview`, that
+     the note is plain text, and the repeating-column rule. Add the
+     sample to the sample list.
+   - `README.md`, under "For AI agents": a "Working in rounds"
+     subsection. To ask a person to revisit a field, set its
+     `followUp.note` and hand the file back; when it returns,
+     `followUp.addressed` says which the person handled; remove a
+     `followUp` once it is settled, or write a new `note` without
+     `addressed` to ask again. Say that follow-ups do not block
+     **Mark Feedback as Complete**, that a long form should declare
+     `navigation` so the person gets the counts and the filter, and
+     that the person can also search the page for "Follow-up:". Add
+     the sample to the list, and say in "Reading the answers" where
+     `followUp` sits.
+   - `renderer/README.md`: follow-ups, and the navigation counts and
+     filter, in "What the Renderer Supports".
+   - `docs/form-author-guide.md`: a short section on asking for a
+     follow-up, with one example, and when to use `followUp` rather
+     than `requiresHumanReview`.
+7. Update the tests:
+   - A new `tests/follow-up.spec.js`, with a fixture built in the
+     test as `tests/batch-validation.spec.js` builds its own:
+     - the callout shows "Follow-up: " and the note, and a note
+       holding markup shows it as text;
+     - typing in the field addresses it, and the note is still shown,
+       now under "Addressed: ";
+     - **No change needed** addresses it and **Reopen** opens it
+       again, both driven by keyboard as well as by click;
+     - **Save** writes `followUp.addressed: true` with the note
+       unchanged, and reloading the saved file shows it addressed;
+     - with only follow-ups open, **Mark Feedback as Complete** is
+       enabled, and the file it writes still holds every `followUp`;
+     - the summary line counts open follow-ups;
+     - a follow-up on a repeating column counts once, and one on an
+       `html-block` shows nothing;
+     - the pure function, called in the page as the operator helpers
+       are, returns each of the four reasons and skips conditionally
+       hidden fields.
+   - `tests/navigation.spec.js`, with the new sample:
+     - each entry shows its count, and an entry with nothing left
+       shows none;
+     - **Needs attention** hides the finished entries and **All**
+       brings them back, by click and by keyboard, with
+       `aria-pressed` following;
+     - a follow-up in a tab that is not showing is counted, and
+       clicking its entry shows the tab and focuses the field;
+     - finishing the last item under the active entry keeps the entry
+       until another is chosen;
+     - with everything addressed, the pane says "Nothing needs
+       attention.";
+     - at the narrow viewport, **Jump to Section** lists only the
+       entries that need attention once the filter is on;
+     - the existing assertions on the `expense-report` entries'
+       text are updated for the counts those entries now show.
+   - `tests/a11y.spec.js`: add the new sample to the samples the axe
+     scan covers, with the filter both off and on; the focus-contrast
+     check covers the **All** / **Needs attention** buttons and the
+     callout's button; in print emulation the callout's note is
+     visible and its buttons are not.
+   - `tests/postmessage-contract.spec.js`: a form with an open
+     follow-up and nothing else outstanding submits, and
+     `renderer.submitted` carries the `followUp` in its data.
+
+**Shown to work by:** the run of record (the `node` suite, `npm test`),
+including the new follow-up spec and the navigation and a11y suites;
+after the framework pushes, `gh run list` shows the workflow green, and
+`https://formapp.darndestdabbler.org/?sample=samples/follow-up-review.form.json`
+shows the follow-up callouts, a count on each navigation entry that has
+something left, and **Needs attention** narrowing the navigation to
+those entries.
+
+### Session 12: Validate every sample against the schema
+
+Found in Session 11. Its plan asked for a sample "that validates
+against the schema", and nothing in the repository can check that: no
+test validates a `.form.json` file, and there is no schema validator
+among the dev dependencies. `follow-up-review.form.json` was checked
+by reading the schema's definitions, not by a tool. The same is true
+of every sample before it, so a sample that no longer matches the
+schema, or a schema change that breaks a sample, goes unnoticed. The
+schema is the contract every producer of `.form.json` files writes to
+(`docs/planning/project-guidance.md`), and the samples are what AI
+authors are pointed to as working examples.
+
+The validator is a dev dependency used only by the tests. The renderer
+stays a single file with no dependency, and the test framework stays
+Playwright: the new spec runs under `npm test` like the others, so CI
+runs it with no change to the workflow.
+
+Draft 2020-12 treats `format` as an annotation, not an assertion, and
+the schema relies on that: the date and time fields pair `format` with
+a `pattern` that also accepts an empty string, which a format
+assertion would refuse. The validator therefore leaves formats
+unchecked, and the patterns carry the checks.
+
+> **For the person:** step 2 installs a package from the npm registry.
+> In Session 11 running `ajv-cli` through `npx` was refused by the
+> permission check; if the install is refused too, the step is reported
+> blocked and the person approves the install or runs it.
+
+1. Register.
+2. Add `ajv` (the current release, which validates draft 2020-12
+   through its `ajv/dist/2020` entry point) to `devDependencies` with
+   `npm install -D ajv`, so `package.json` and `package-lock.json`
+   both record it. Add nothing else: `ajv-formats` is not needed,
+   because formats are not asserted.
+3. Add `tests/utils/schema-validator.js`, which compiles
+   `schemas/form-schema.json` once with Ajv's draft 2020-12 class, in
+   strict mode, with `allErrors: true` and `validateFormats: false`,
+   and exports a function that takes a parsed form and returns
+   `{ valid, errors }`, the errors as Ajv reports them. If strict mode
+   refuses the schema itself, the cause is a mistake in the schema:
+   fix it in `schemas/form-schema.json` without changing what any
+   existing file is allowed to hold, and say so in the step's notes.
+   Strict mode is not turned off to get past it.
+4. Add `tests/schema.spec.js`, which uses no browser page:
+   - the schema compiles;
+   - every file in `renderer/samples/` whose name ends in
+     `.form.json` validates, each as its own test named after the
+     file, with the validator's errors in the failure message. The
+     list is read from the directory, so a new sample is covered
+     without editing the spec;
+   - a sample that is deliberately invalid is named in the spec with
+     the reason, and the test asserts that it fails, and on the error
+     it is meant to fail on. Whether any sample is deliberately
+     invalid is found by reading it and the documents that describe it
+     (`broken-prefill.form.json`, for one, holds pre-filled values
+     that fail the form's own `validation`, which is not the same as
+     failing the schema). A sample that fails without having been
+     made to is fixed in the sample, without changing what it
+     demonstrates, and named in the step's notes;
+   - three small forms built in the test show the validator is not
+     passing everything: one with an unknown property on a field, one
+     with a `followUp` missing its `note`, and one with a `value` on
+     an `html-block`, each refused.
+5. Update the documents:
+   - `schemas/README.md`, under "Sample Forms": every sample is
+     validated against the schema by `tests/schema.spec.js`, and a new
+     sample is picked up from the directory.
+   - `README.md`, under "Contributing": a schema change, or a new or
+     changed sample, is checked by `npm test`, and
+     `npx playwright test tests/schema.spec.js` runs that check alone.
+
+The fixtures that specs build inside a test, and the files the
+renderer saves, are not validated by this session. A test that wants
+to check one can call the helper from step 3.
+
+No release session is planned. Nothing is published to a package feed.
+
+**Shown to work by:** the run of record (the `node` suite, `npm test`),
+including `tests/schema.spec.js` with one passing test per sample and
+the three refusals; after the framework pushes, `gh run list` shows the
+workflow green on the pushed commit.
