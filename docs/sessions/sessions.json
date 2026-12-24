@@ -356,9 +356,9 @@
     {
       "number": 17,
       "title": "Pass the accessibility suite on the Linux runner",
-      "status": "in-progress",
+      "status": "complete",
       "startedAt": "2026-12-24T04:39:52.340000-05:00",
-      "completedAt": null,
+      "completedAt": "2026-12-24T05:23:19.464000-05:00",
       "orchestrator": {
         "engine": "claude-code",
         "provider": "anthropic",
