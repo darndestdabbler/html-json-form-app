@@ -103,9 +103,7 @@
             font-size: 13px;
             color: rgba(255, 255, 255, 0.85);
             font-style: italic;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
+            overflow-wrap: anywhere;
             max-width: 260px;
         }
 
@@ -178,10 +176,13 @@
             box-shadow: 0 10px 18px rgba(23, 50, 61, 0.18);
         }
 
+        /* Date and time controls use :focus: focus sits on a part inside them,
+           and not every browser then matches :focus-visible on the control. */
         .button:focus-visible,
         .jump-select:focus-visible,
         .text-input:focus-visible,
         .field-control:focus-visible,
+        .field-control:is([type="date"], [type="time"], [type="datetime-local"]):focus,
         .nav-button:focus-visible {
             outline: 3px solid var(--accent-strong);
             outline-offset: 2px;
@@ -1442,6 +1443,16 @@
 
             .field-error {
                 color: #7f1d1d;
+            }
+
+            /* Code prints as large as the text around it. The named fonts
+               matter: a browser shrinks text whose only font is "monospace"
+               (to 12px in Firefox on Linux) before applying the em size. */
+            .field-question-html code,
+            .html-block code,
+            .branding-footer code {
+                font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+                font-size: 1em;
             }
 
             .field-follow-up {

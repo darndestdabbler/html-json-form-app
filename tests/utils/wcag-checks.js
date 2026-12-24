@@ -184,6 +184,39 @@ async function overlappingText(page) {
   });
 }
 
+// Starts keyboard navigation from the top of the page: focusing the body moves
+// the browser's sequential-navigation starting point there (a blur alone
+// leaves it on the control last used, such as Open Form).
+async function focusTopOfPage(page) {
+  await page.evaluate(() => {
+    window.scrollTo(0, 0);
+    document.body.setAttribute('tabindex', '-1');
+    document.body.focus();
+    document.body.removeAttribute('tabindex');
+  });
+}
+
+// Whether this browser puts links on Tab, tried on a link added as the first
+// thing on the page and then removed. Safari's default leaves links off, and
+// WebKit's builds differ by platform.
+async function browserTabsToLinks(page) {
+  await page.evaluate(() => {
+    const link = document.createElement('a');
+    link.id = 'tab-probe-link';
+    link.href = '#';
+    link.textContent = 'Tab probe';
+    document.body.prepend(link);
+  });
+  await focusTopOfPage(page);
+  await page.keyboard.press('Tab');
+  return page.evaluate(() => {
+    const link = document.getElementById('tab-probe-link');
+    const reached = document.activeElement === link;
+    link.remove();
+    return reached;
+  });
+}
+
 // SC 2.1.1, 2.1.2, 2.4.3: pressing Tab from the top of the page reaches every
 // visible, enabled control in document order and leaves each one.
 //
@@ -195,10 +228,11 @@ async function overlappingText(page) {
 // makes focusable) are allowed and not counted.
 const MAX_PRESSES_ON_ONE_CONTROL = 8;
 //
-// With `tabsToLinks: false` (WebKit, which leaves links off Tab as Safari does
-// by default) links are not expected stops; each is returned in `links` with
-// its tabIndex, so a link taken out of the tab order is still caught.
-async function keyboardWalk(page, { tabsToLinks = true } = {}) {
+// Where the browser leaves links off Tab, links are not expected stops; each
+// is returned in `links` with its tabIndex, so a link taken out of the tab
+// order is still caught.
+async function keyboardWalk(page) {
+  const tabsToLinks = await browserTabsToLinks(page);
   const { keys: expected, links } = await page.evaluate((tabsToLinks) => {
     const interactiveRoles = ['button', 'link', 'checkbox', 'radio', 'switch', 'tab', 'textbox', 'combobox', 'listbox', 'slider', 'spinbutton', 'menuitem'];
     // A control made from a role alone (<div role="button">) is a candidate
@@ -237,15 +271,9 @@ async function keyboardWalk(page, { tabsToLinks = true } = {}) {
       if (!tabsToLinks && el.matches('a[href]')) links.push({ key, tabIndex: el.tabIndex });
       else if (keys[keys.length - 1] !== key) keys.push(key);
     }
-    // Start from the top of the page: focusing the body moves the browser's
-    // sequential-navigation starting point there (a blur alone leaves it on
-    // the control last used, such as Open Form).
-    window.scrollTo(0, 0);
-    document.body.setAttribute('tabindex', '-1');
-    document.body.focus();
-    document.body.removeAttribute('tabindex');
     return { keys, links };
   }, tabsToLinks);
+  await focusTopOfPage(page);
 
   const visited = [];
   const traps = [];

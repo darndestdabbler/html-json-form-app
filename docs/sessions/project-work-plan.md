@@ -28,6 +28,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 14 | Support Chrome, Edge, Safari and Firefox, and test each engine | no | 2026-12-04 |
 | 15 | An optional `assignment` block that says where a copy came from | no | 2026-12-23 |
 | 16 | A validation core with no DOM, that a server can run | no | 2026-12-24 |
+| 17 | Pass the accessibility suite on the Linux runner | no | 2026-12-24 |
 
 ### Session 1 — Author or import the change plan
 
@@ -149,3 +150,9 @@ Add an optional top-level `assignment` object to schemas/form-schema.json, so a 
 **Releasable: no.**
 
 Move the renderer's validation rules into a DOM-free core that a server can run: a script element of its own in renderer/index.html, between the lines `// BEGIN validation core` and `// END validation core`, defining one global, validationCore, whose validateForm(formData, lockedSectionIds) returns { errors, hiddenFields }. The renderer then calls the core and only displays its result, the replaced code is deleted, and row-limit errors block submission. tests/validation-core.spec.js runs the extracted core in a bare Node vm context and compares it with what the page shows for the samples; the postMessage spec covers a submit request on a form below minRows. The renderer and schema READMEs and the project guidance document the core and its contract.
+
+### Session 17 — Pass the accessibility suite on the Linux runner
+
+**Releasable: no.**
+
+Make the accessibility suite pass on Linux, where CI runs it. Reproduce the CI failures in the Playwright Linux container with Podman; let the top bar file name wrap instead of clipping; have the keyboard walk ask the browser whether links are on Tab; keep code in authored HTML as large as the text around it in print; give date and time controls their focus ring in Linux WebKit; run the whole suite in the container on the changed tree; and record the lesson and the container command in lessons-learned.md and README.md. No test is skipped, no assertion is weakened, the page tests for no browser by name, and @playwright/test keeps its version.

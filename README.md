@@ -134,6 +134,11 @@ A change to `schemas/form-schema.json`, or a new or changed sample in `renderer/
 npx playwright test tests/schema.spec.js
 ```
 
+CI runs on Linux, where fonts and WebKit differ from Windows and macOS. To run the suite as CI does, from the repository root in PowerShell (or a macOS or Linux shell), with [Podman](https://podman.io/) running (the image tag is the installed `@playwright/test` version):
+```bash
+podman run --rm --ipc=host -e CI=1 -v .:/repo:ro mcr.microsoft.com/playwright:v1.65.2-resolute sh -c 'apt-get update && apt-get install -y fonts-dejavu-core && mkdir /work && tar -c -C /repo --exclude=./node_modules --exclude=./.[a-z]* . | tar -x -C /work && cd /work && npm ci && npx playwright test'
+```
+
 Every push and pull request to `master` runs the tests in GitHub Actions (`.github/workflows/ci.yml`); a push to `master` that passes them deploys `renderer/` to GitHub Pages.
 
 Work is planned and executed in numbered sessions under `docs/sessions/`, driven by the dabbler framework; the orchestrator instruction files (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`) say how. The inlined DOMPurify (currently version 3.4.5, SHA-256 `10d5177ae761d2095c7f5225e46803471a46e52a51b238299722791490911eb4`) is refreshed quarterly or on any DOMPurify security advisory by running `scripts/update-dompurify.ps1` (Windows) or `scripts/update-dompurify.sh` (POSIX), which downloads a pinned release, verifies its SHA-256, and re-inlines it between `<!-- BEGIN DOMPurify -->` / `<!-- END DOMPurify -->` sentinels in `renderer/index.html`. The maintenance scripts are the authority for the pinned DOMPurify version and SHA-256; if the README and scripts ever drift, the scripts govern.

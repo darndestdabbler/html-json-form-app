@@ -427,26 +427,27 @@ intentionally because the router configuration and behavior is shared.
     highest-precedence surface and the most common source of
     these errors.
 
-## WebKit Keeps Links Off Tab, And Playwright's WebKit Has No Option+Tab
+## WebKit Keeps Links Off Tab On Windows But Not On Linux, So The Walk Asks The Browser
 
 - **Context:** Session 14, running the keyboard walk of
-  `tests/wcag-checks.spec.js` (SC 2.1.1, 2.4.3) under the `webkit` project.
-- **Failure or friction:** The walk reported every `<a href>` as "Tab never
-  reaches" on the samples with links (`ai-question-html`,
-  `branded-footer-favicon`), then never stopped, because it ends only once
-  it has seen as many stops as it expected. Pressing `Alt+Tab` (Safari's
-  Option+Tab) did not help: the Windows and Linux WebKit builds Playwright
-  runs have no key that puts links on Tab.
-- **Lesson:** This is WebKit behaving as Safari does by default, not a
-  renderer fault. No test in this repo can show a link being reached by
-  keyboard in WebKit; only real Safari on a Mac can.
-- **Action for future sessions:** A Tab-walk test passes
-  `keyboardWalk(page, { tabsToLinks: browserName !== 'webkit' })`: under
-  WebKit links are left out of the expected stops and each is held to
-  `tabIndex >= 0` instead, and every other control still gets the full
-  in-order walk. Never fix this by adding `tabindex` to links, by skipping
-  the test in WebKit, or with `Alt+Tab`. Reaching links in real Safari is
-  the Safari + VoiceOver item of the manual checklist in
+  `tests/wcag-checks.spec.js` (SC 2.1.1, 2.4.3) under the `webkit` project;
+  corrected in Session 17.
+- **Failure or friction:** On Windows the walk reported every `<a href>` as
+  "Tab never reaches" on the samples with links (`ai-question-html`,
+  `branded-footer-favicon`). Session 14 took that for WebKit everywhere and
+  left links out of the expected stops whenever the engine was named
+  `webkit`. Playwright's Linux WebKit build does Tab to links, so the walk
+  failed in CI on every push.
+- **Lesson:** An engine's name does not say what its build does on a platform.
+  The Windows build leaves links off Tab, as Safari does by default, and has
+  no key that reaches them (`Alt+Tab` does not); the Linux build Tabs to
+  them.
+- **Action for future sessions:** `keyboardWalk(page)` tries Tab on a link of
+  its own and takes the answer from the browser: where links are on Tab they
+  are expected stops in document order, and where they are not each is held
+  to `tabIndex >= 0`. Test for the behaviour, never for the browser's name.
+  Never add `tabindex` to links or skip the test in WebKit. Reaching links in
+  real Safari is the Safari + VoiceOver item of the manual checklist in
   `docs/accessibility-conformance.md`.
 
 ## Firefox Exposes Tests That Read The Form Before It Has Rendered
@@ -465,3 +466,32 @@ intentionally because the router configuration and behavior is shared.
   content, wait with an `expect(...).toBeVisible()` on an element the read
   depends on (the section's Add Row button here), and run a new spec under
   `--project=firefox` as well as `chromium` before reporting it.
+
+## The Run Of Record Is Windows And CI Is Linux
+
+- **Context:** Sessions 14 to 16 closed on a green Windows run while the
+  GitHub Actions workflow failed the same 9 accessibility tests on every
+  push, and the site was not deployed. Found and fixed in Session 17.
+- **Failure or friction:** Fonts and browser builds differ between the two.
+  The runner's DejaVu Sans is wider, so the top bar file name clipped;
+  Firefox on Linux has a 12px default for bare `monospace`, not 13px, so
+  `<code>` printed under the minimum size; WebKit on Linux Tabs to links, and
+  does not match `:focus-visible` on a date control even when a person Tabs
+  to it, so the control had no focus ring.
+- **Lesson:** A green Windows run says nothing about layout, focus or keyboard
+  behaviour on Linux. The Playwright image alone is not the runner either: it
+  lacks DejaVu, and without `fonts-dejavu-core` the clipped file name does
+  not show.
+- **Action for future sessions:** A session that changes layout, focus or
+  keyboard behaviour runs the suite in the Linux container with Podman before
+  it reports. From the repository root, in PowerShell, with
+  `podman-machine-default` running and the image tag matching the installed
+  `@playwright/test`:
+
+  ```bash
+  podman run --rm --ipc=host -e CI=1 -v .:/repo:ro mcr.microsoft.com/playwright:v1.65.2-resolute sh -c 'apt-get update && apt-get install -y fonts-dejavu-core && mkdir /work && tar -c -C /repo --exclude=./node_modules --exclude=./.[a-z]* . | tar -x -C /work && cd /work && npm ci && npx playwright test'
+  ```
+
+  The repository is mounted read-only and copied inside the container, so
+  nothing is written to the working tree. After the push, `gh run list` shows
+  whether the workflow is green.

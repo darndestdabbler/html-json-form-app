@@ -43,17 +43,17 @@ test.describe('Reflow (SC 1.4.10, 1.4.4)', () => {
 
 test.describe('Keyboard (SC 2.1.1, 2.1.2, 2.4.3)', () => {
   for (const sample of SAMPLES) {
-    test(`keyboard: Tab from the top reaches and leaves every control in document order — ${sample}`, async ({ page, browserName }) => {
+    test(`keyboard: Tab from the top reaches and leaves every control in document order — ${sample}`, async ({ page }) => {
       await page.setViewportSize({ width: 1280, height: 900 });
       await openSample(page, sample);
 
-      // WebKit leaves links off Tab, as Safari does by default. Safari reaches
-      // them with Option+Tab; Playwright's WebKit (the Windows and Linux
-      // builds) has no such key, so there a link is held to staying in the
-      // tab order (tabIndex >= 0) and every other control to the full walk.
-      // Reaching links in real Safari is the manual checklist's Safari pass.
-      const tabsToLinks = browserName !== 'webkit';
-      const walk = await keyboardWalk(page, { tabsToLinks });
+      // The walk asks the browser whether links are on Tab. They are in
+      // Chromium, Firefox and WebKit's Linux build, and there they are
+      // expected stops. They are not in WebKit's Windows build, as in Safari
+      // by default; there a link is held to staying in the tab order
+      // (tabIndex >= 0) and every other control to the full walk. Reaching
+      // links in real Safari is the manual checklist's Safari pass.
+      const walk = await keyboardWalk(page);
       expect(walk.links.filter((link) => link.tabIndex < 0), `${sample}: links taken out of the tab order`).toEqual([]);
       expect(walk.expected.length, `${sample} has controls to reach`).toBeGreaterThan(0);
       // 2.1.2: focus never stays on one control.
@@ -267,4 +267,28 @@ test.describe('Text spacing (SC 1.4.12)', () => {
       expect(cutOff, `${sample}: controls cut off with spacing applied`).toEqual([]);
     });
   }
+
+  test('text spacing: a long file name with no spaces is shown whole in the top bar', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await openSample(page, 'simple-contact.form.json');
+    const name = `${'quarterlysupplierreview'.repeat(6)}.form.json`;
+    const chooserPromise = page.waitForEvent('filechooser');
+    await page.locator('#open-button').click();
+    await (await chooserPromise).setFiles({
+      name,
+      mimeType: 'application/json',
+      buffer: fs.readFileSync(path.resolve(__dirname, '..', 'renderer', 'samples', 'simple-contact.form.json')),
+    });
+    const fileName = page.locator('#topbar-filename');
+    await expect(fileName).toHaveText(name);
+    await applyTextSpacing(page);
+
+    expect(await fileName.evaluate((el) => el.scrollWidth - el.clientWidth), 'file name wider than its box').toBeLessThanOrEqual(1);
+    expect(await clippedText(page), 'text clipped').toEqual([]);
+    expect(await overlappingText(page), 'text overlaps').toEqual([]);
+    const nameBox = await fileName.boundingBox();
+    const barBox = await page.locator('#topbar').boundingBox();
+    expect(nameBox.y, 'file name starts inside the top bar').toBeGreaterThanOrEqual(barBox.y);
+    expect(nameBox.y + nameBox.height, 'file name ends inside the top bar').toBeLessThanOrEqual(barBox.y + barBox.height);
+  });
 });
