@@ -1011,3 +1011,181 @@ with every spec passing under the `chromium`, `firefox` and `webkit`
 projects and none skipped by engine; after the framework pushes,
 `gh run list` shows the workflow green on the pushed commit, its test
 job having run all three.
+
+### Session 15: An optional `assignment` block that says where a copy came from
+
+Asked for by the person, with Session 16: Dabbler Tracker, which embeds
+this renderer, needs both before its own session 14 can start (its
+`docs/planning/solution-plan.md`, section 9).
+
+A host that issues a form to a person stamps the copy with what it was
+issued for, so that a downloaded or offline copy still says where it
+came from. The schema refuses unknown top-level properties, so today a
+stamped copy would not validate. The block is information, never
+authorization: anyone holding the file can edit it, and a host decides
+what a person may do from its own records.
+
+The renderer does not show the block and does nothing with it but keep
+it. The `postMessage` protocol stays at version 1.
+
+> **For the person:** the three ids and `formVersion` are integers, as
+> Tracker's are. `assignment.formVersion` is the host's version number
+> and is separate from the existing top-level `formVersion`, which is a
+> string the form's author writes.
+
+1. Register.
+2. In `schemas/form-schema.json`, add an optional top-level
+   `assignment` object that allows no other property and, when present,
+   requires all five: `projectId`, `assignmentId`, `formId` and
+   `formVersion`, each an integer of at least 1, and `issuedTo`, a
+   non-empty string naming the person the copy was issued to. Its
+   description says it is information and not authorization. Nothing
+   else in the schema changes, so every existing file still validates.
+3. In `tests/schema.spec.js`, small forms built in the test show that a
+   full block validates, and that one missing `issuedTo` and one with
+   an unknown property are refused.
+4. Show that the renderer keeps the block unchanged, and fix
+   `renderer/index.html` only if it does not:
+   - in `tests/open-and-save.spec.js`, a form with the block still has
+     it after **Save**, and after it is marked complete;
+   - in `tests/postmessage-contract.spec.js`, `renderer.draftSaved` and
+     `renderer.submitted` carry it, and when a draft is restored the
+     block comes from the form the host sent, not from the draft.
+5. Update `schemas/README.md`: a row in "Top-Level Fields", and a short
+   "Assignment" section with an example, who writes the block, and that
+   it is never authority. In `README.md`, "Writing a form", say that an
+   AI author leaves it out: the host writes it.
+
+No release session is planned. Nothing is published to a package feed.
+
+**Shown to work by:** the run of record (the `node` suite, `npm test`),
+with the new schema, save and `postMessage` tests passing in all three
+engines; after the framework pushes, `gh run list` shows the workflow
+green on the pushed commit.
+
+### Session 16: A validation core with no DOM, that a server can run
+
+Asked for by the person, with Session 15. Dabbler Tracker must refuse
+an invalid submission on its server. A second rule engine in C# would
+drift from this one, so Tracker takes the renderer's own validation
+code out of `renderer/index.html` and runs it with Jint, a .NET
+JavaScript interpreter. That code cannot run there today:
+
+- `validateField` and `resolveReferencedValue` read the field registry
+  that rendering builds, and whether a field is hidden is stored on its
+  registry entry by a function that also changes the page.
+- `extractPlainText`, behind the required and length checks on rich
+  text, uses `DOMParser`, and its fallback gives different answers (it
+  leaves entities undecoded).
+- `revalidateRepeatingBounds` finds sections and writes messages in one
+  function.
+
+There is also a defect. A repeating section outside its `minRows` or
+`maxRows` disables **Mark Feedback as Complete**, but `saveForm` does
+not check it, so an embedded form whose host asks it to submit goes
+through. The renderer and a server running the core would then
+disagree.
+
+The renderer stays one file with no dependency, and keeps one copy of
+the rules: it calls the core itself. Messages do not change.
+
+> **For the person:** three choices are made here, and each can be
+> changed before the session starts.
+>
+> - Row limits block submission, which fixes the defect above.
+> - The core checks every section unless its caller names locked ones.
+>   The renderer names the sections still behind the access code, as
+>   today. A server names none, so it refuses a form whose locked
+>   sections still have required fields empty, although the renderer
+>   lets that form through. The access code is not a security boundary,
+>   and a server cannot trust a file's word on what was locked.
+> - An unconfirmed `requiresHumanReview` still blocks submission in the
+>   renderer only. It is not in the core, because the renderer removes
+>   the flags from what it submits.
+
+1. Register.
+2. In `renderer/index.html`, add the core as a `<script>` element of
+   its own, before the main script, whose whole content lies between
+   the lines `// BEGIN validation core` and `// END validation core`,
+   each appearing exactly once in the file. The text between them is a
+   complete script that:
+   - uses only the ECMAScript language and its built-in objects: no
+     `window`, `document`, `DOMParser`, `Intl`, `console`, timers or
+     current time, and nothing defined elsewhere in the page;
+   - defines one global, `validationCore`, whose `validateForm(formData,
+     lockedSectionIds = [])` changes nothing it is given and returns
+     `{ errors, hiddenFields }`, both plain JSON values;
+   - gives each error as `{ sectionId, tabId, rowIndex, fieldId, kind,
+     message }`, in form order. `kind` is `required`, `invalid`,
+     `below-min` or `above-max`; `tabId`, `rowIndex` and `fieldId` are
+     `null` where they do not apply. `hiddenFields` identifies, by the
+     same first four members, each field that `visible` or
+     `visibleWhen` hides.
+
+   Move the existing rules into it with their messages: `required`,
+   lengths, `pattern`, `min` and `max`, `notIn`, `oneOfFields`,
+   `crossFieldEquals`, `customRule`, `customRules`, `visible`,
+   `visibleWhen` and the row limits. It walks standard, tabbed and
+   repeating sections itself, skips display-only and unsupported field
+   types, and resolves a referenced field in the order
+   `resolveReferencedValue` does now: the same row, the same section,
+   anywhere outside a row, then the first match.
+3. Make `extractPlainText` in the core work without `DOMParser`, with
+   the results it gives today: `<br>` is a space, other tags are
+   removed and leave nothing, entities are decoded, and white space is
+   collapsed and trimmed. It decodes numeric references and `&amp;`,
+   `&lt;`, `&gt;`, `&quot;`, `&apos;` and `&nbsp;`, which covers what
+   the rich-text editor writes; any other named entity in a pre-filled
+   value is counted as written, and `schemas/README.md` says so.
+4. Make the renderer use the core. One call supplies what
+   `applyConditionalVisibility`, `revalidateAllFields`,
+   `revalidateRepeatingBounds` and `countRequiredRemaining` work out
+   today, and those functions only put the result on the page. Delete
+   the code this replaces. The functions the specs reach through
+   `window.__validationOperators` and
+   `window.__controlsAndBrandingPolish` stay reachable there, from the
+   core. In `saveForm`, row-limit errors block submission too, and
+   `renderer.validationBlocked` includes them in `errorCount`.
+5. Add `tests/validation-core.spec.js`:
+   - each marker appears once, and the text between them, taken from
+     the file as Tracker will take it, runs in a bare Node `vm` context
+     that has no browser objects;
+   - in that context, a passing and a failing case for each rule of
+     step 2, in standard, tabbed and repeating sections where it can
+     differ, with `extractPlainText`'s cases and a locked section named
+     and not named;
+   - for every sample without an access code, the core run in the `vm`
+     on the data the page holds gives the errors the page shows after
+     an attempt to submit;
+   - the input is unchanged by the call.
+
+   In `tests/postmessage-contract.spec.js`, a submit request on a form
+   below `minRows` gets `renderer.validationBlocked` with an
+   `errorCount` of 1, and no `renderer.submitted`.
+6. Update the documents. `renderer/README.md` gains "The validation
+   core": the markers, the call, what it returns, the language limits,
+   what a server passes for locked sections, and that a server
+   validates against its own copy of the form's rules, because a
+   submitted file carries its rules with it and they can be edited.
+   The markers, `validateForm` and its result are a contract with other
+   repositories, so `docs/planning/project-guidance.md` says that
+   changing them needs a new renderer release.
+
+Tracker's own work, running the core with Jint and comparing the two
+engines, is that repository's session.
+
+No release session is planned. Nothing is published to a package feed.
+Tracker pins a git tag, so after this session closes and the workflow
+is green, the person tags the commit and pushes the tag:
+
+    git tag -a renderer-v1.2.0 -m "Renderer 1.2.0: assignment block, DOM-free validation core; postMessage protocol version 1"
+    git push origin renderer-v1.2.0
+
+The version is a minor one: every existing form still loads, and the
+protocol does not change.
+
+**Shown to work by:** the run of record (the `node` suite, `npm test`),
+with `tests/validation-core.spec.js` and every existing validation,
+navigation and accessibility test passing in all three engines; after
+the framework pushes, `gh run list` shows the workflow green on the
+pushed commit.
