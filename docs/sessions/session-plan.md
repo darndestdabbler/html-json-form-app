@@ -1189,3 +1189,121 @@ with `tests/validation-core.spec.js` and every existing validation,
 navigation and accessibility test passing in all three engines; after
 the framework pushes, `gh run list` shows the workflow green on the
 pushed commit.
+
+### Session 17: Pass the accessibility suite on the Linux runner
+
+Asked for by the person: CI is red and is to be fixed.
+
+The workflow has failed on every push since Session 14 added Firefox
+and WebKit. The same 9 tests fail each time and the rest pass. All 9
+are accessibility checks, and all 9 fail only on Linux: the run of
+record is on Windows, where they pass, so Sessions 14 to 16 closed
+with the workflow red. The deploy job needs the test job, so the
+public site has not been updated since Session 13.
+
+On the run for commit 1b93f67:
+
+- **Text spacing (SC 1.4.12), 4 failures:** Firefox and WebKit, on
+  `branded-footer-favicon` and `richtext-and-repeating`.
+  `.topbar-filename` clips at `max-width: 260px` with an ellipsis, and
+  with the spacing applied the file name needs 264 to 265px in the
+  runner's fonts. Text is lost.
+- **Keyboard order (SC 2.4.3), 2 failures:** WebKit, on
+  `ai-question-html` and `branded-footer-favicon`. Tab reaches the
+  links. The test leaves links out of the expected stops whenever the
+  engine is named `webkit`, and the Session 14 entry in
+  `docs/planning/lessons-learned.md` says the Linux build keeps links
+  off Tab. It does not.
+- **Print text size, 1 failure:** Firefox, on `ai-question-html`.
+  `<code>` in `questionHtml` computes to 11.4px, under the 12px
+  minimum: `font-size: 0.95em` on a 12px base. Why only Firefox on
+  Linux reports it is not established.
+- **Focus indicator (SC 1.4.11), 2 failures:** WebKit, on
+  `expense-report` at 1280px and 430px. The date control
+  `#employee-info-base-trip-start-date` has no outline and no
+  box-shadow when the helper focuses it. Whether the renderer or the
+  helper is at fault is not established.
+
+The rules of Session 14 hold. A test is not skipped in an engine or on
+a platform to get the run green, and no assertion is weakened. The
+page gets no code that tests for a browser by name. The renderer stays
+one file with no dependency, and the version of `@playwright/test`
+does not change.
+
+> **For the person:** the Windows run of record cannot show these
+> fixed, so steps 2 and 7 run the suite in a Linux container. This
+> machine uses **Podman**, not Docker Desktop: the commands are
+> `podman`, and `podman-machine-default` must be running
+> (`podman machine start`). If the image cannot be pulled or the
+> container cannot be run, the step is reported blocked, and the fixes
+> are not reported on the strength of the Windows run alone.
+>
+> The file name in the top bar wraps onto further lines when it is
+> long, in place of the ellipsis. That is the person's choice.
+
+1. Register.
+2. Reproduce the 9 failures in Linux before changing a file. Run the
+   `mcr.microsoft.com/playwright` image tagged for the installed
+   version of `@playwright/test` with `podman run --rm`, the repository
+   mounted read-only. Inside the container, copy it to a directory of
+   the container's own, leaving out `node_modules`, then run `npm ci`
+   and `npx playwright test` there, with `CI=1` set as the workflow
+   has it. Nothing is written to the working tree. Name in the step's
+   notes each failure seen and the cause of the two not established
+   above. A failure CI shows that the container does not is named too,
+   with what differs.
+3. Top bar file name. In `renderer/index.html`, `.topbar-filename`
+   wraps inside its width and no longer clips: no `overflow: hidden`,
+   no ellipsis, and a long name with no spaces breaks where it must.
+   The top bar grows in height to hold it and nothing overlaps. It
+   stays hidden at 760px and below, as now. The text-spacing test does
+   not change.
+4. Keyboard walk. In `tests/utils/wcag-checks.js`, `keyboardWalk` finds
+   out whether this browser puts links on Tab by trying it on a link
+   it adds to the page and then removes, and no longer takes it from
+   its caller. Where links are on Tab they are expected stops, in
+   document order; where they are not, each is held to `tabIndex >= 0`
+   as now. `tests/wcag-checks.spec.js` stops passing `tabsToLinks` and
+   its comment says what is true.
+5. Print text size. In the `@media print` block of
+   `renderer/index.html`, `code` in a question's HTML, in an HTML
+   block and in the branded footer is no smaller than the text around
+   it. The print test does not change.
+6. Date control focus. If step 2 shows the indicator really missing in
+   Linux WebKit, fix it in `renderer/index.html` with the existing
+   focus styles and tokens, for every control of that kind. If it
+   shows the helper not putting the browser in keyboard focus there,
+   fix `tests/utils/focus-contrast.js`, with what it asserts in the
+   other engines unchanged. The step's notes say which it was and how
+   that was shown.
+7. Run the whole suite in the container as in step 2, on the changed
+   tree: every spec passes under `chromium`, `firefox` and `webkit`,
+   with none skipped. The Windows run still passes.
+8. In `docs/planning/lessons-learned.md`:
+   - correct "WebKit Keeps Links Off Tab": the Linux build Tabs to
+     links, and the walk asks the browser;
+   - add an entry: the run of record is Windows and CI is Linux, fonts
+     and WebKit differ between them, and a session that changes
+     layout, focus or keyboard behaviour runs the suite in the Linux
+     container with Podman before it reports, with the command.
+9. In `README.md`, under "Contributing", give that command in one
+   line.
+
+Making the Linux run part of the framework's run of record, and
+changing what the workflow runs, are not part of this session.
+
+No release session is planned. Nothing is published to a package feed.
+`renderer-v1.2.0` is already tagged at 1b93f67 and does not move.
+Steps 3 and 5 change the renderer's styles, so after this session
+closes and the workflow is green, the person tags the commit and
+pushes the tag:
+
+    git tag -a renderer-v1.2.1 -m "Renderer 1.2.1: top bar file name wraps, code keeps its size in print; postMessage protocol version 1"
+    git push origin renderer-v1.2.1
+
+The version is a patch: no form, schema or protocol change.
+
+**Shown to work by:** the run of record (the `node` suite, `npm test`)
+passing on Windows, and the container run of step 7 passing in all
+three engines; after the framework pushes, `gh run list` shows the
+workflow green on the pushed commit, with its deploy job run.
