@@ -56,7 +56,8 @@ adds a pass in real Safari. Older browser releases are not supported.
 5. Click **Save** at any time to write your progress back into the JSON
    file. Click **Mark Feedback as Complete** to lock in the final copy —
    the renderer will scroll you to the first unresolved problem if the
-   form still has errors or empty required fields.
+   form still has errors, empty required fields, or a repeating section
+   outside its `minRows` or `maxRows`.
 
 ## What the Renderer Supports
 
@@ -116,6 +117,73 @@ Supported operators: `<`, `<=`, `>`, `>=`, `==`, `!=`. Numeric literals
 are parsed as numbers; quoted strings are compared as strings; `true` and
 `false` become booleans. Rules are skipped when either side is empty so
 the user gets a chance to fill in the form.
+
+## The validation core
+
+The form rules live in one script inside `index.html` that uses nothing
+from the browser, so a server can run the same rules the page does. The
+renderer calls it too; there is no second copy.
+
+**Taking it out.** The core is the text between these two lines, each of
+which appears exactly once in the file:
+
+```text
+// BEGIN validation core
+// END validation core
+```
+
+That text is a complete script. It uses only the ECMAScript language and
+its built-in objects: no `window`, `document`, `DOMParser`, `Intl`,
+`console`, timers or current time. It defines one global,
+`validationCore`.
+
+**Calling it.**
+
+```js
+const { errors, hiddenFields } = validationCore.validateForm(formData, lockedSectionIds);
+```
+
+`formData` is a parsed `.form.json` document; the call does not change it.
+`lockedSectionIds` is optional: an array of section ids to leave out.
+
+- `errors` is in form order, a section's row-limit error after its rows,
+  and is empty when the form is valid. Each error is
+  `{ sectionId, tabId, rowIndex, fieldId, kind, message }`.
+- `hiddenFields` lists each field that `visible` or `visibleWhen` hides,
+  as `{ sectionId, tabId, rowIndex, fieldId }`. A hidden field has no
+  errors.
+
+`tabId`, `rowIndex` (counted from 0) and `fieldId` are `null` where they
+do not apply. `kind` is one of:
+
+| `kind` | Meaning |
+| --- | --- |
+| `required` | A required field is empty |
+| `invalid` | A value breaks one of the field's `validation` rules |
+| `below-min` | A repeating section has fewer rows than `minRows`; `fieldId` is `null` |
+| `above-max` | A repeating section has more rows than `maxRows`; `fieldId` is `null` |
+
+**On a server.**
+
+- Validate against your own copy of the form. A submitted file carries its
+  rules with it, and they can be edited: take the values from the
+  submission and the rules from the definition you hold.
+- Pass no locked sections. The access code is not a security boundary, and
+  a file's word on what was locked cannot be trusted. A form whose locked
+  sections still have required fields empty is then refused, although the
+  renderer, which names the sections still behind the code, lets it
+  through.
+- The core checks the form's rules, not the shape of the file or whether a
+  value is one of a field's `options`. Check the shape against
+  `schemas/form-schema.json` first; the call throws on a document with no
+  `sections` array.
+- An unconfirmed `requiresHumanReview` is not an error here. It blocks
+  submission in the renderer only, which removes the flags from what it
+  submits.
+
+The two marker lines, `validateForm` and its result are a contract with
+other repositories. `validationCore` has other members for the renderer's
+own use, and they may change without notice.
 
 ## Testing
 

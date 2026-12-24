@@ -512,6 +512,51 @@ test.describe('postMessage contract', () => {
     expect(submittedFired).toBe(false);
   });
 
+  test('A submit request on a form below minRows is blocked and counted as one error', async ({ page }) => {
+    await setupHostPage(page);
+    const loadRequestId = randomUUID();
+    const submitRequestId = randomUUID();
+
+    await postToRenderer(page, { type: 'host.hello', protocolVersion: 1 });
+    await waitForMessage(page, 'renderer.ready');
+    await postToRenderer(page, {
+      type: 'host.loadForm',
+      protocolVersion: 1,
+      requestId: loadRequestId,
+      definition: {
+        formTitle: 'Below minRows',
+        formVersion: '1.0',
+        status: 'in-progress',
+        sections: [{
+          sectionId: 'items',
+          sectionTitle: 'Items',
+          sectionType: 'repeating',
+          minRows: 2,
+          fields: [{ fieldId: 'item', fieldLabel: 'Item', fieldType: 'text' }],
+          rows: [{ item: 'One' }],
+        }],
+      },
+    });
+    await waitForMessage(page, 'renderer.formLoaded', loadRequestId);
+
+    await postToRenderer(page, {
+      type: 'host.requestSubmit',
+      protocolVersion: 1,
+      requestId: submitRequestId,
+    });
+
+    const blocked = /** @type {any} */ (await waitForMessage(page, 'renderer.validationBlocked', submitRequestId));
+    expect(blocked.errorCount).toBe(1);
+    expect(blocked.missingRequiredCount).toBe(0);
+    await expect(page.frameLocator('#r').locator('.repeat-bounds-error')).toBeInViewport();
+
+    const submitted = await page.evaluate(() => {
+      // @ts-ignore
+      return (window.__received || []).some((m) => m.type === 'renderer.submitted');
+    });
+    expect(submitted).toBe(false);
+  });
+
   test('renderer.dirtyChanged emits only on toggle (false→true and true→false)', async ({ page }) => {
     await setupHostPage(page);
     const iframe = page.frameLocator('#r');

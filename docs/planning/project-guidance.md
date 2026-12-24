@@ -200,6 +200,12 @@ human before proceeding.
   and emit a new object on save.
 - Keep logic that could be unit-tested separate from logic that touches
   the DOM.
+- Validation rules live only in the validation core of
+  `renderer/index.html`, which must run without a browser. Its two marker
+  lines, `validateForm` and the result it returns are a contract with other
+  repositories, which take the core from a tagged renderer: changing any of
+  them needs a new renderer release. See `renderer/README.md` → *The
+  validation core*.
 - Any HTML surface populated from `.form.json` content (e.g.
   `questionHtml`, the `html-block` field type, the `richtext` field
   re-render, `footer.html`) is rendered via `sanitizeAndAppend` with

@@ -27,7 +27,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 13 | Hold the renderer to WCAG 2.1 Level AA | no | 2026-12-04 |
 | 14 | Support Chrome, Edge, Safari and Firefox, and test each engine | no | 2026-12-04 |
 | 15 | An optional `assignment` block that says where a copy came from | no | 2026-12-23 |
-| 16 | A validation core with no DOM, that a server can run | — | not declared |
+| 16 | A validation core with no DOM, that a server can run | no | 2026-12-24 |
 
 ### Session 1 — Author or import the change plan
 
@@ -143,3 +143,9 @@ Support Chrome, Edge, Safari and Firefox, and prove it by running the whole Play
 **Releasable: no.**
 
 Add an optional top-level `assignment` object to schemas/form-schema.json, so a host can stamp a form copy with what it was issued for: projectId, assignmentId, formId and formVersion (integers of at least 1) and issuedTo (a non-empty string), all five required when the block is present and no other property allowed. It is information, never authorization. Schema tests show a full block validates and that a missing issuedTo or an unknown property is refused; browser tests show the renderer keeps the block unchanged through Save, completion, renderer.draftSaved, renderer.submitted and a draft restore, where the host's block wins. The renderer is expected to need no change, and the postMessage protocol stays at version 1. schemas/README.md and README.md document the block.
+
+### Session 16 — A validation core with no DOM, that a server can run
+
+**Releasable: no.**
+
+Move the renderer's validation rules into a DOM-free core that a server can run: a script element of its own in renderer/index.html, between the lines `// BEGIN validation core` and `// END validation core`, defining one global, validationCore, whose validateForm(formData, lockedSectionIds) returns { errors, hiddenFields }. The renderer then calls the core and only displays its result, the replaced code is deleted, and row-limit errors block submission. tests/validation-core.spec.js runs the extracted core in a bare Node vm context and compares it with what the page shows for the samples; the postMessage spec covers a submit request on a form below minRows. The renderer and schema READMEs and the project guidance document the core and its contract.

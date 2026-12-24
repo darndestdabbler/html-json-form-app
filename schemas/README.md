@@ -107,6 +107,7 @@ The full record, criterion by criterion, is
 - `options[]`: `{ "value": "...", "label": "..." }`
 - `navigation.groups[]`: named jump targets with `groupId`, `groupLabel`, and a `target` object containing `sectionId`, `fieldId`, and optional `tabId`
 - `validation`: supports length, regex, numeric/date range, input-mask, `customRule` / `customRuleMessage` (single rule), `customRules` (array of `{ "rule", "message" }` pairs for multiple rules on one field — used for repeating-row range checks where each row field is validated against top-level fields in other sections), and the prefilled-form operators `notIn`, `oneOfFields`, and `crossFieldEquals` described below
+- `validation` on a `richtext` field: `required`, the length rules and `pattern` look at the text without its markup. Numeric character references and `&amp;`, `&lt;`, `&gt;`, `&quot;`, `&apos;` and `&nbsp;` are decoded first, which covers what the rich-text editor writes; any other named entity in a pre-filled value, such as `&copy;`, is counted as written (six characters)
 - `visibleWhen`: supports `equals`, `notEquals`, `in`, `notEmpty`, and `empty`
 
 ## Prefilled-form validation operators

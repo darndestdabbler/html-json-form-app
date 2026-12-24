@@ -162,6 +162,13 @@
       "dateTime": "2026-12-23T20:50:43.721000-05:00",
       "task": "Add an optional top-level `assignment` object to schemas/form-schema.json, so a host can stamp a form copy with what it was issued for: projectId, assignmentId, formId and formVersion (integers of at least 1) and issuedTo (a non-empty string), all five required when the block is present and no other property allowed. It is information, never authorization. Schema tests show a full block validates and that a missing issuedTo or an unknown property is refused; browser tests show the renderer keeps the block unchanged through Save, completion, renderer.draftSaved, renderer.submitted and a draft restore, where the host's block wins. The renderer is expected to need no change, and the postMessage protocol stays at version 1. schemas/README.md and README.md document the block.",
       "releasable": false
+    },
+    {
+      "kind": "task-declaration",
+      "sessionNumber": 16,
+      "dateTime": "2026-12-24T04:04:01.845000-05:00",
+      "task": "Move the renderer's validation rules into a DOM-free core that a server can run: a script element of its own in renderer/index.html, between the lines `// BEGIN validation core` and `// END validation core`, defining one global, validationCore, whose validateForm(formData, lockedSectionIds) returns { errors, hiddenFields }. The renderer then calls the core and only displays its result, the replaced code is deleted, and row-limit errors block submission. tests/validation-core.spec.js runs the extracted core in a bare Node vm context and compares it with what the page shows for the samples; the postMessage spec covers a submit request on a form below minRows. The renderer and schema READMEs and the project guidance document the core and its contract.",
+      "releasable": false
     }
   ]
 }
