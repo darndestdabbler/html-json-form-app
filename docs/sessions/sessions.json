@@ -334,9 +334,9 @@
     {
       "number": 16,
       "title": "A validation core with no DOM, that a server can run",
-      "status": "in-progress",
+      "status": "complete",
       "startedAt": "2026-12-24T04:01:59.687000-05:00",
-      "completedAt": null,
+      "completedAt": "2026-12-24T04:19:15.527000-05:00",
       "orchestrator": {
         "engine": "claude-code",
         "provider": "anthropic",
