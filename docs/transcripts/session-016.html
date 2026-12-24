@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 016 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 016 transcript</h1>
+<p class="stamp">Rendered 2026-12-24T09:19:19.064Z by dabbler-ai-router 3.46.2 at 45b33c0ef7dac6c6039926cee5e8828b9a9aa7c6.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-24T04:02:05.048-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 16: A validation core with no DOM, that a server can run</h3>
+<p>Asked for by the person, with Session 15. Dabbler Tracker must refuse an invalid submission on its server. A second rule engine in C# would drift from this one, so Tracker takes the renderer's own validation code out of <code>renderer/index.html</code> and runs it with Jint, a .NET JavaScript interpreter. That code cannot run there today:</p>
+<ul><li><code>validateField</code> and <code>resolveReferencedValue</code> read the field registry that rendering builds, and whether a field is hidden is stored on its registry entry by a function that also changes the page.</li><li><code>extractPlainText</code>, behind the required and length checks on rich text, uses <code>DOMParser</code>, and its fallback gives different answers (it leaves entities undecoded).</li><li><code>revalidateRepeatingBounds</code> finds sections and writes messages in one function.</li></ul>
+<p>There is also a defect. A repeating section outside its <code>minRows</code> or <code>maxRows</code> disables <strong>Mark Feedback as Complete</strong>, but <code>saveForm</code> does not check it, so an embedded form whose host asks it to submit goes through. The renderer and a server running the core would then disagree.</p>
+<p>The renderer stays one file with no dependency, and keeps one copy of the rules: it calls the core itself. Messages do not change.</p>
+<p>&gt; <strong>For the person:</strong> three choices are made here, and each can be &gt; changed before the session starts. &gt; &gt; - Row limits block submission, which fixes the defect above. &gt; - The core checks every section unless its caller names locked ones. &gt;   The renderer names the sections still behind the access code, as &gt;   today. A server names none, so it refuses a form whose locked &gt;   sections still have required fields empty, although the renderer &gt;   lets that form through. The access code is not a security boundary, &gt;   and a server cannot trust a file's word on what was locked. &gt; - An unconfirmed <code>requiresHumanReview</code> still blocks submission in the &gt;   renderer only. It is not in the core, because the renderer removes &gt;   the flags from what it submits.</p>
+<ol><li>Register.</li><li>In <code>renderer/index.html</code>, add the core as a <code>&lt;script&gt;</code> element of its own, before the main script, whose whole content lies between the lines <code>// BEGIN validation core</code> and <code>// END validation core</code>, each appearing exactly once in the file. The text between them is a complete script that:</li></ol>
+<ul><li>uses only the ECMAScript language and its built-in objects: no <code>window</code>, <code>document</code>, <code>DOMParser</code>, <code>Intl</code>, <code>console</code>, timers or current time, and nothing defined elsewhere in the page;</li><li>defines one global, <code>validationCore</code>, whose <code>validateForm(formData, lockedSectionIds = [])</code> changes nothing it is given and returns <code>{ errors, hiddenFields }</code>, both plain JSON values;</li><li>gives each error as <code>{ sectionId, tabId, rowIndex, fieldId, kind, message }</code>, in form order. <code>kind</code> is <code>required</code>, <code>invalid</code>, <code>below-min</code> or <code>above-max</code>; <code>tabId</code>, <code>rowIndex</code> and <code>fieldId</code> are <code>null</code> where they do not apply. <code>hiddenFields</code> identifies, by the same first four members, each field that <code>visible</code> or <code>visibleWhen</code> hides.</li></ul>
+<p>Move the existing rules into it with their messages: <code>required</code>, lengths, <code>pattern</code>, <code>min</code> and <code>max</code>, <code>notIn</code>, <code>oneOfFields</code>, <code>crossFieldEquals</code>, <code>customRule</code>, <code>customRules</code>, <code>visible</code>, <code>visibleWhen</code> and the row limits. It walks standard, tabbed and repeating sections itself, skips display-only and unsupported field types, and resolves a referenced field in the order <code>resolveReferencedValue</code> does now: the same row, the same section, anywhere outside a row, then the first match.</p>
+<ol><li>Make <code>extractPlainText</code> in the core work without <code>DOMParser</code>, with the results it gives today: <code>&lt;br&gt;</code> is a space, other tags are removed and leave nothing, entities are decoded, and white space is collapsed and trimmed. It decodes numeric references and <code>&amp;amp;</code>, <code>&amp;lt;</code>, <code>&amp;gt;</code>, <code>&amp;quot;</code>, <code>&amp;apos;</code> and <code>&amp;nbsp;</code>, which covers what the rich-text editor writes; any other named entity in a pre-filled value is counted as written, and <code>schemas/README.md</code> says so.</li><li>Make the renderer use the core. One call supplies what <code>applyConditionalVisibility</code>, <code>revalidateAllFields</code>, <code>revalidateRepeatingBounds</code> and <code>countRequiredRemaining</code> work out today, and those functions only put the result on the page. Delete the code this replaces. The functions the specs reach through <code>window.__validationOperators</code> and <code>window.__controlsAndBrandingPolish</code> stay reachable there, from the core. In <code>saveForm</code>, row-limit errors block submission too, and <code>renderer.validationBlocked</code> includes them in <code>errorCount</code>.</li><li>Add <code>tests/validation-core.spec.js</code>:</li></ol>
+<ul><li>each marker appears once, and the text between them, taken from the file as Tracker will take it, runs in a bare Node <code>vm</code> context that has no browser objects;</li><li>in that context, a passing and a failing case for each rule of step 2, in standard, tabbed and repeating sections where it can differ, with <code>extractPlainText</code>'s cases and a locked section named and not named;</li><li>for every sample without an access code, the core run in the <code>vm</code> on the data the page holds gives the errors the page shows after an attempt to submit;</li><li>the input is unchanged by the call.</li></ul>
+<p>In <code>tests/postmessage-contract.spec.js</code>, a submit request on a form below <code>minRows</code> gets <code>renderer.validationBlocked</code> with an <code>errorCount</code> of 1, and no <code>renderer.submitted</code>.</p>
+<ol><li>Update the documents. <code>renderer/README.md</code> gains &quot;The validation core&quot;: the markers, the call, what it returns, the language limits, what a server passes for locked sections, and that a server validates against its own copy of the form's rules, because a submitted file carries its rules with it and they can be edited. The markers, <code>validateForm</code> and its result are a contract with other repositories, so <code>docs/planning/project-guidance.md</code> says that changing them needs a new renderer release.</li></ol>
+<p>Tracker's own work, running the core with Jint and comparing the two engines, is that repository's session.</p>
+<p>No release session is planned. Nothing is published to a package feed. Tracker pins a git tag, so after this session closes and the workflow is green, the person tags the commit and pushes the tag:</p>
+<p>git tag -a renderer-v1.2.0 -m &quot;Renderer 1.2.0: assignment block, DOM-free validation core; postMessage protocol version 1&quot; git push origin renderer-v1.2.0</p>
+<p>The version is a minor one: every existing form still loads, and the protocol does not change.</p>
+<p><strong>Shown to work by:</strong> the run of record (the <code>node</code> suite, <code>npm test</code>), with <code>tests/validation-core.spec.js</code> and every existing validation, navigation and accessibility test passing in all three engines; after the framework pushes, <code>gh run list</code> shows the workflow green on the pushed commit.</p>
+<h2>Work Plan</h2>
+<p>Move the renderer's validation rules into a DOM-free core that a server can run: a script element of its own in renderer/index.html, between the lines <code>// BEGIN validation core</code> and <code>// END validation core</code>, defining one global, validationCore, whose validateForm(formData, lockedSectionIds) returns { errors, hiddenFields }. The renderer then calls the core and only displays its result, the replaced code is deleted, and row-limit errors block submission. tests/validation-core.spec.js runs the extracted core in a bare Node vm context and compares it with what the page shows for the samples; the postMessage spec covers a submit request on a form below minRows. The renderer and schema READMEs and the project guidance document the core and its contract.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/html-json-form-app/commit/3dc050fbe7a532eb6337a9fab759b6262e18b382"><code>3dc050fbe7a532eb6337a9fab759b6262e18b382</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Validation core</td><td><p>In renderer/index.html add the validation core as its own script element before the main script, with the markers, the validateForm walk, the existing rules and messages, and an extractPlainText that needs no DOMParser. Add tests/validation-core.spec.js: the markers appear once, the extracted text runs in a bare vm context, each rule has a passing and a failing case in the section types where it can differ, extractPlainText's cases, locked sections named and not named, and the input is unchanged.</p></td><td></td><td><code>node node_modules/@playwright/test/cli.js test tests/validation-core.spec.js</code></td><td>yes</td></tr>
+<tr><td>Renderer uses core</td><td><p>Make the renderer call the core once per refresh and only put the result on the page; delete the rules, visibility, reference and emptiness code it replaces, keeping the functions the specs reach on window available from the core. Row-limit errors block saveForm and count in renderer.validationBlocked's errorCount. Add the below-minRows submit test to tests/postmessage-contract.spec.js, and to tests/validation-core.spec.js the comparison of the core with the errors the page shows for every sample without an access code.</p></td><td></td><td><code>node node_modules/@playwright/test/cli.js test tests/validation-core.spec.js tests/postmessage-contract.spec.js tests/batch-validation.spec.js tests/controls-and-branding-polish.spec.js tests/navigation.spec.js tests/access-code-gate.spec.js</code></td><td>yes</td></tr>
+<tr><td>Documents</td><td><p>Add &quot;The validation core&quot; to renderer/README.md (markers, call, result, language limits, locked sections on a server, validating against the server's own copy of the rules), say in schemas/README.md which entities rich-text length checks decode, and say in docs/planning/project-guidance.md that changing the markers, validateForm or its result needs a new renderer release.</p></td><td></td><td><code>node -e const fs=require('fs');const need={'renderer/README.md':['## The validation core','// BEGIN validation core','// END validation core','validateForm','lockedSectionIds','hiddenFields'],'schemas/README.md':['&amp;nbsp;','counted as written'],'docs/planning/project-guidance.md':['validateForm','new renderer release']};let bad=0;for(const [f,ss] of Object.entries(need)){const t=fs.readFileSync(f,'utf8').replace(/\s+/g,' ');for(const s of ss)if(!t.includes(s)){console.error(f+' lacks '+s);bad=1}}process.exit(bad)</code></td><td>yes</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[09:02:05]</span> <span class="muted">run-started</span> session=016 mode=pull</div>
+<div class="line"><span class="at">[09:02:05]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[09:04:01]</span> <span class="muted">run-resumed</span> session=016 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[09:04:01]</span> <span class="muted">answer-taken</span> seq=1 steps=3</div>
+<div class="line"><span class="at">[09:04:01]</span> <span class="muted">plan-accepted</span> steps=[&quot;validation-core&quot;,&quot;renderer-uses-core&quot;,&quot;documents&quot;]</div>
+<div class="line"><span class="at">[09:04:02]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[09:04:02]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=validation-core</div>
+<div class="line"><span class="at">[09:06:05]</span> <span class="muted">run-resumed</span> session=016 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[09:06:05]</span> <span class="muted">answer-taken</span> seq=2 step=validation-core status=done notes=Core script added before the main script with its markers; 213 spec runs pass in three engines, run from a bare vm context without console, Intl or Date</div>
+<div class="line"><span class="at">[09:06:05]</span> <span class="muted">check-started</span> step=validation-core argv=[&quot;node&quot;,&quot;node_modules/@playwright/test/cli.js&quot;,&quot;test&quot;,&quot;tests/validation-core.spec.js&quot;]</div>
+<div class="line"><span class="at">[09:06:19]</span> <span class="muted">check-ended</span> step=validation-core argv=[&quot;node&quot;,&quot;node_modules/@playwright/test/cli.js&quot;,&quot;test&quot;,&quot;tests/validation-core.spec.js&quot;] outcome=<span class="good">passed</span> seconds=14</div>
+<div class="line"><span class="at">[09:06:19]</span> <span class="muted">report-accepted</span> seq=2 step=validation-core files=[] notes=Core script added before the main script with its markers; 213 spec runs pass in three engines, run from a bare vm context without console, Intl or Date</div>
+<div class="line"><span class="at">[09:06:19]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=renderer-uses-core</div>
+<div class="line"><span class="at">[09:11:20]</span> <span class="muted">run-resumed</span> session=016 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[09:11:20]</span> <span class="muted">answer-taken</span> seq=3 step=renderer-uses-core status=done notes=The renderer calls validateForm once per refresh and displays its result; the replaced rules are deleted; row limits block submission; the whole suite passes (1287) in three engines</div>
+<div class="line"><span class="at">[09:11:20]</span> <span class="muted">check-started</span> step=renderer-uses-core argv=[&quot;node&quot;,&quot;node_modules/@playwright/test/cli.js&quot;,&quot;test&quot;,&quot;tests/validation-core.spec.js&quot;,&quot;tests/postmessage-contract.spec.js&quot;,&quot;tests/batch-validation.spec.js&quot;,&quot;tests/controls-and-branding-polish.spec.js&quot;,&quot;tests/navigation.spec.js&quot;,&quot;tests/access-code-gate.spec.js&quot;]</div>
+<div class="line"><span class="at">[09:12:40]</span> <span class="muted">check-ended</span> step=renderer-uses-core argv=[&quot;node&quot;,&quot;node_modules/@playwright/test/cli.js&quot;,&quot;test&quot;,&quot;tests/validation-core.spec.js&quot;,&quot;tests/postmessage-contract.spec.js&quot;,&quot;tests/batch-validation.spec.js&quot;,&quot;tests/controls-and-branding-polish.spec.js&quot;,&quot;tests/navigation.spec.js&quot;,&quot;tests/access-code-gate.spec.js&quot;] outcome=<span class="good">passed</span> seconds=80</div>
+<div class="line"><span class="at">[09:12:41]</span> <span class="muted">report-accepted</span> seq=3 step=renderer-uses-core files=[] notes=The renderer calls validateForm once per refresh and displays its result; the replaced rules are deleted; row limits block submission; the whole suite passes (1287) in three engines</div>
+<div class="line"><span class="at">[09:12:41]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=documents</div>
+<div class="line"><span class="at">[09:12:58]</span> <span class="muted">run-resumed</span> session=016 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[09:12:58]</span> <span class="muted">answer-taken</span> seq=4 step=documents status=done notes=The core and its contract are documented in the renderer README, the decoded entities in the schema README, and the release rule in the project guidance</div>
+<div class="line"><span class="at">[09:12:59]</span> <span class="muted">check-started</span> step=documents argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const fs=require('fs');const need={'renderer/README.md':['## The validation core','// BEGIN validation core','// END validation core','validateForm','lockedSectionIds','hiddenFields'],'schemas/README.md':['&amp;nbsp;','counted as written'],'docs/planning/project-guidance.md':['validateForm','new renderer release']};let bad=0;for(const [f,ss] of Object.entries(need)){const t=fs.readFileSync(f,'utf8').replace(/\\s+/g,' ');for(const s of ss)if(!t.includes(s)){console.error(f+' lacks '+s);bad=1}}process.exit(bad)&quot;]</div>
+<div class="line"><span class="at">[09:12:59]</span> <span class="muted">check-ended</span> step=documents argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const fs=require('fs');const need={'renderer/README.md':['## The validation core','// BEGIN validation core','// END validation core','validateForm','lockedSectionIds','hiddenFields'],'schemas/README.md':['&amp;nbsp;','counted as written'],'docs/planning/project-guidance.md':['validateForm','new renderer release']};let bad=0;for(const [f,ss] of Object.entries(need)){const t=fs.readFileSync(f,'utf8').replace(/\\s+/g,' ');for(const s of ss)if(!t.includes(s)){console.error(f+' lacks '+s);bad=1}}process.exit(bad)&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[09:13:00]</span> <span class="muted">report-accepted</span> seq=4 step=documents files=[] notes=The core and its contract are documented in the renderer README, the decoded entities in the schema README, and the release rule in the project guidance</div>
+<div class="line"><span class="at">[09:13:00]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[09:13:00]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[09:13:00]</span> <span class="muted">job-started</span> name=verification pid=17972 log=.dabbler/runs/s16/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[09:15:27]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s16/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[09:15:27]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[09:15:27]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[09:15:28]</span> <span class="muted">run-of-record</span> suite=node stage=final-full why=node declares no select command=npm test</div>
+<div class="line"><span class="at">[09:15:28]</span> <span class="muted">job-started</span> name=run of record: node pid=52868 log=.dabbler/runs/s16/driver/jobs/run-of-record-node.log</div>
+<div class="line"><span class="at">[09:19:09]</span> <span class="muted">job-finished</span> name=run of record: node exit=<span class="good">0</span> log=.dabbler/runs/s16/driver/jobs/run-of-record-node.log</div>
+<div class="line"><span class="at">[09:19:09]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[09:19:10]</span> <span class="muted">committing</span> subject=Session 16: A validation core with no DOM, that a server can run</div>
+<div class="line"><span class="at">[09:19:10]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[09:19:13]</span> <span class="muted">landed</span> commit=3dc050fbe7a532eb6337a9fab759b6262e18b382</div>
+<div class="line"><span class="at">[09:19:13]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[09:19:13]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[09:19:13]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[09:19:13]</span> <span class="muted">job-started</span> name=close pid=52264 log=.dabbler/runs/s16/driver/jobs/close.log</div>
+<div class="line"><span class="at">[09:19:19]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s16/driver/jobs/close.log</div>
+<div class="line"><span class="at">[09:19:19]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[09:19:19]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gemini-4-neon</td><td>google</td><td>api</td><td><details><summary>5 findings</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>**Nit:** In `tests/validation-core.spec.js`, `CASES` covers `date min` and `time max` but never exercises `datetime` (`min` or `max`); dropping `&quot;datetime&quot;` from the `field.fieldType === &quot;date&quot; || field.fieldType === &quot;datetime&quot; || field.fieldType === &quot;time&quot;` check in `validateField` would not fail any test in the diff. Proposed case: with the core loaded in the bare `vm` context, pass `field('f', 'datetime', '2026-01-01T08:00', { validation: { min: '2026-01-01T09:00', max: '2026-01-01T17:00' } })`, `'2026-01-01T18:00'`, and `'2026-01-01T12:00'`, expecting `'Please choose 2026-01-01T09:00 or later.'`, `'Please choose 2026-01-01T17:00 or earlier.'`, and no error respectively.</td><td>not answered</td></tr>
+<tr><td>1</td><td><strong>minor</strong></td><td>**Nit:** In `tests/validation-core.spec.js`, the comment on `validateForm` states that a locked section is left out altogether so a reference to one of its fields finds nothing, but the locked-section test only checks that errors inside locked sections are suppressed. Proposed case: given a form with section `'locked'` containing `field('gate', 'text', 'yes')` and section `'open'` containing `field('dep', 'text', '', { required: true, visibleWhen: { fieldId: 'gate', operator: 'equals', value: 'yes' } })`, `validate(data)` should return a `required` error on `'dep'` with `hiddenFields: []`, while `validate(data, ['locked'])` should return `errors: []` with `'dep'` in `hiddenFields`.</td><td>not answered</td></tr>
+<tr><td>2</td><td><strong>minor</strong></td><td>**Nit:** In `tests/validation-core.spec.js`, the `try/catch` around `new RegExp(validation.pattern)` in `validateField` has no test pinning that a malformed pattern does not throw out of `validateForm`. Proposed case: with `field('f', 'text', 'abc', { validation: { pattern: '[' } })`, `validate(...)` should return `{ errors: [], hiddenFields: [] }` without throwing.</td><td>not answered</td></tr>
+<tr><td>3</td><td><strong>minor</strong></td><td>**Nit:** In `renderer/index.html`, `extractPlainText` uses a case-insensitive regex (`&amp;(amp|lt|gt|quot|apos|nbsp);/gi`) with a lowercase-only lookup table (`NAMED_ENTITIES`), so uppercase HTML5 entities like `&amp;AMP;` or `&amp;LT;` match the regex and fall back to returning `match` unchanged rather than decoding as `DOMParser` does. This is immaterial for the rich-text editor's lowercase output and unlikely to matter in practice, though matching only lowercase (or adding uppercase keys for HTML5's four uppercase-valid entities `AMP`, `LT`, `GT`, `QUOT`) would make the regex and table consistent.</td><td>not answered</td></tr>
+<tr><td>4</td><td><strong>minor</strong></td><td>**Nit:** In `renderer/index.html`, `validateForm(formData, lockedSectionIds = [])` throws if a caller explicitly passes `null` for `lockedSectionIds` (e.g., from a C#/Jint host forwarding a null nullable array); `const locked = Array.isArray(lockedSectionIds) ? lockedSectionIds : []` would guard that edge case without changing the signature or contract.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>node</td><td>final-full</td><td><span class="good">passed</span></td><td>221s</td><td></td><td></td><td></td><td><span class="mono">npm test</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-node</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>

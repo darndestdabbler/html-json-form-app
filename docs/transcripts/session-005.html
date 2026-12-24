@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 005 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 005 transcript</h1>
+<p class="stamp">Rendered 2026-12-02T09:44:24.763Z by dabbler-ai-router 3.42.0 at 5c872f1575751a2cd83eea14d40232ea12a147ad.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-02T04:41:39.226-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 5: Continuous integration and GitHub Pages</h3>
+<p>Changes 3 and 4 of <code>docs/planning/solution-plan.md</code>. They share <code>.github/workflows/ci.yml</code>.</p>
+<p>The site is served at the custom domain <code>formapp.darndestdabbler.org</code>, from the domain root. The domain is set in the repository's Pages settings, so the workflow writes no <code>CNAME</code> file.</p>
+<p>&gt; <strong>Prerequisites for the person, before this session starts:</strong> &gt; &gt; - The repository is private. Make it public, or confirm a paid plan &gt;   that allows Pages on a private repository. The site is public &gt;   either way. &gt; - At the DNS host for <code>darndestdabbler.org</code> (DreamHost), add a <code>CNAME</code> &gt;   record for <code>formapp</code> pointing to <code>darndestdabbler.github.io</code>. &gt; - In the repository's Pages settings, set the source to GitHub &gt;   Actions and the custom domain to <code>formapp.darndestdabbler.org</code>. &gt;   Tick &quot;Enforce HTTPS&quot; once the certificate is issued. &gt; &gt; <code>darndestdabbler.org</code> is already verified for GitHub Pages on the &gt; account (the <code>_github-pages-challenge-darndestdabbler</code> TXT record, &gt; added for <code>clock.darndestdabbler.org</code>), so no new verification &gt; record is needed.</p>
+<ol><li>Register.</li><li>Write <code>.github/workflows/ci.yml</code> with a <code>test</code> job. It runs on push and pull request to <code>master</code>, on <code>ubuntu-latest</code>, and its steps are: check out, set up Node, <code>npm ci</code>, <code>npx playwright install --with-deps chromium</code>, <code>npm test</code>.</li><li>Add a <code>deploy</code> job to the same file. It needs <code>test</code>, runs only on a push to <code>master</code>, and publishes <code>renderer/</code> to GitHub Pages with <code>actions/configure-pages</code>, <code>actions/upload-pages-artifact</code> and <code>actions/deploy-pages</code>. It has the <code>pages: write</code> and <code>id-token: write</code> permissions and the <code>github-pages</code> environment.</li><li>Update <code>README.md</code>:</li></ol>
+<ul><li>Add the public URL, <code>https://formapp.darndestdabbler.org/</code>, with a <code>?sample=samples/simple-contact.form.json</code> example.</li><li>Replace the end-user local quick start with that URL.</li><li>Keep the contributor's local loop (<code>npm run serve</code>, <code>npm test</code>) under Contributing.</li></ul>
+<p><strong>Shown to work by:</strong> after the framework pushes, <code>gh run list</code> shows the workflow green on the pushed commit, and <code>https://formapp.darndestdabbler.org/</code> serves <code>index.html</code> over HTTPS and loads the sample.</p>
+<p>The <code>$id</code> in <code>schemas/form-schema.json</code> keeps its <code>github.io</code> URL. It is an identifier, not a served address, and this session does not change it.</p>
+<p>No release session is planned. Nothing is published to a package feed: production is the GitHub Pages deployment from <code>master</code>, made by Session 5's workflow.</p>
+<h2>Work Plan</h2>
+<p>Add continuous integration and GitHub Pages hosting (changes 3 and 4 of docs/planning/solution-plan.md). A new .github/workflows/ci.yml has a test job that runs on push and pull request to master on ubuntu-latest (checkout, setup Node, npm ci, npx playwright install --with-deps chromium, npm test) and a deploy job that needs test, runs only on a push to master, and publishes renderer/ to GitHub Pages with actions/configure-pages, actions/upload-pages-artifact and actions/deploy-pages under the pages: write and id-token: write permissions and the github-pages environment. The custom domain formapp.darndestdabbler.org is set in the repository's Pages settings, so no CNAME file is written. README.md gains the public URL https://formapp.darndestdabbler.org/ with a ?sample=samples/simple-contact.form.json example in place of the end-user local quick start, and keeps the contributor's local loop (npm run serve, npm test) under Contributing. The $id in schemas/form-schema.json is unchanged.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/html-json-form-app/commit/d000c4b0e05aa44768cb62564547088e69d2b4b6"><code>d000c4b0e05aa44768cb62564547088e69d2b4b6</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Ci test job</td><td><p>Create .github/workflows/ci.yml with a workflow that runs on push and pull_request to master, and a single 'test' job on ubuntu-latest whose steps are: actions/checkout, actions/setup-node (an LTS Node with npm cache), npm ci, npx playwright install --with-deps chromium, npm test.</p></td><td><span class="mono">.github/workflows/ci.yml</span></td><td><code>python -c import yaml; d = yaml.safe_load(open('.github/workflows/ci.yml', encoding='utf-8')); on = d.get('on', d.get(True)); assert on['push']['branches'] == ['master'], on; assert on['pull_request']['branches'] == ['master'], on; t = d['jobs']['test']; assert t['runs-on'] == 'ubuntu-latest'; s = str(t['steps']); missing = [x for x in ['actions/checkout', 'actions/setup-node', 'npm ci', 'npx playwright install --with-deps chromium', 'npm test'] if x not in s]; assert not missing, missing</code></td><td>yes</td></tr>
+<tr><td>Pages deploy job</td><td><p>Add a 'deploy' job to .github/workflows/ci.yml. It needs test, runs only when the event is a push to refs/heads/master, has permissions pages: write and id-token: write (plus contents: read), uses the github-pages environment with the deployed page URL, and its steps are actions/checkout, actions/configure-pages, actions/upload-pages-artifact with path renderer, and actions/deploy-pages. Write no CNAME file.</p></td><td><span class="mono">.github/workflows/ci.yml</span></td><td><code>python -c import yaml; d = yaml.safe_load(open('.github/workflows/ci.yml', encoding='utf-8')); j = d['jobs']['deploy']; assert j['needs'] in ('test', ['test']), j['needs']; assert 'push' in j['if'] and 'refs/heads/master' in j['if'], j['if']; p = j['permissions']; assert p['pages'] == 'write' and p['id-token'] == 'write', p; env = j['environment']; assert (env if isinstance(env, str) else env['name']) == 'github-pages', env; s = str(j['steps']); missing = [x for x in ['actions/configure-pages', 'actions/upload-pages-artifact', 'actions/deploy-pages', 'renderer'] if x not in s]; assert not missing, missing</code><br><code>python -c import os; assert not os.path.exists('CNAME') and not os.path.exists('renderer/CNAME')</code></td><td>yes</td></tr>
+<tr><td>Readme public url</td><td><p>Update README.md: add the public URL https://formapp.darndestdabbler.org/ with an example link https://formapp.darndestdabbler.org/?sample=samples/simple-contact.form.json; replace the end-user local quick start (npx http-server / localhost) with that URL; keep the contributor's local loop (npm run serve, npm test) under Contributing.</p></td><td><span class="mono">README.md</span></td><td><code>python -c t = open('README.md', encoding='utf-8').read(); c = t.split('## Contributing', 1); assert len(c) == 2, 'no Contributing section'; pre, contrib = c; assert 'https://formapp.darndestdabbler.org/' in pre; assert 'https://formapp.darndestdabbler.org/?sample=samples/simple-contact.form.json' in t; assert 'localhost' not in pre and 'npx http-server' not in pre; assert 'npm run serve' in contrib and 'npm test' in contrib</code></td><td>yes</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[09:41:39]</span> <span class="muted">run-started</span> session=005 mode=pull</div>
+<div class="line"><span class="at">[09:41:39]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[09:42:14]</span> <span class="muted">run-resumed</span> session=005 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[09:42:14]</span> <span class="muted">answer-taken</span> steps=3</div>
+<div class="line"><span class="at">[09:42:14]</span> <span class="muted">plan-accepted</span> steps=[&quot;ci-test-job&quot;,&quot;pages-deploy-job&quot;,&quot;readme-public-url&quot;]</div>
+<div class="line"><span class="at">[09:42:15]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[09:42:15]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=ci-test-job</div>
+<div class="line"><span class="at">[09:42:23]</span> <span class="muted">run-resumed</span> session=005 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[09:42:23]</span> <span class="muted">answer-taken</span> seq=2 step=ci-test-job status=done notes=Added CI workflow with test job: checkout, setup-node (lts, npm cache), npm ci, playwright chromium install, npm test</div>
+<div class="line"><span class="at">[09:42:24]</span> <span class="muted">check-started</span> step=ci-test-job argv=[&quot;python&quot;,&quot;-c&quot;,&quot;import yaml; d = yaml.safe_load(open('.github/workflows/ci.yml', encoding='utf-8')); on = d.get('on', d.get(True)); assert on['push']['branches'] == ['master'], on; assert on['pull_request']['branches'] == ['master'], on; t = d['jobs']['test']; assert t['runs-on'] == 'ubuntu-latest'; s = str(t['steps']); missing = [x for x in ['actions/checkout', 'actions/setup-node', 'npm ci', 'npx playwright install --with-deps chromium', 'npm test'] if x not in s]; assert not missing, missing&quot;]</div>
+<div class="line"><span class="at">[09:42:24]</span> <span class="muted">check-ended</span> step=ci-test-job argv=[&quot;python&quot;,&quot;-c&quot;,&quot;import yaml; d = yaml.safe_load(open('.github/workflows/ci.yml', encoding='utf-8')); on = d.get('on', d.get(True)); assert on['push']['branches'] == ['master'], on; assert on['pull_request']['branches'] == ['master'], on; t = d['jobs']['test']; assert t['runs-on'] == 'ubuntu-latest'; s = str(t['steps']); missing = [x for x in ['actions/checkout', 'actions/setup-node', 'npm ci', 'npx playwright install --with-deps chromium', 'npm test'] if x not in s]; assert not missing, missing&quot;] outcome=<span class="good">passed</span> seconds=0</div>
+<div class="line"><span class="at">[09:42:24]</span> <span class="muted">report-accepted</span> seq=2 step=ci-test-job files=[&quot;.github/workflows/ci.yml&quot;] notes=Added CI workflow with test job: checkout, setup-node (lts, npm cache), npm ci, playwright chromium install, npm test</div>
+<div class="line"><span class="at">[09:42:24]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=pages-deploy-job</div>
+<div class="line"><span class="at">[09:42:31]</span> <span class="muted">run-resumed</span> session=005 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[09:42:31]</span> <span class="muted">answer-taken</span> seq=3 step=pages-deploy-job status=done notes=Added deploy job: needs test, push to master only, pages/id-token write, github-pages environment, uploads renderer/ and deploys; no CNAME</div>
+<div class="line"><span class="at">[09:42:32]</span> <span class="muted">check-started</span> step=pages-deploy-job argv=[&quot;python&quot;,&quot;-c&quot;,&quot;import yaml; d = yaml.safe_load(open('.github/workflows/ci.yml', encoding='utf-8')); j = d['jobs']['deploy']; assert j['needs'] in ('test', ['test']), j['needs']; assert 'push' in j['if'] and 'refs/heads/master' in j['if'], j['if']; p = j['permissions']; assert p['pages'] == 'write' and p['id-token'] == 'write', p; env = j['environment']; assert (env if isinstance(env, str) else env['name']) == 'github-pages', env; s = str(j['steps']); missing = [x for x in ['actions/configure-pages', 'actions/upload-pages-artifact', 'actions/deploy-pages', 'renderer'] if x not in s]; assert not missing, missing&quot;]</div>
+<div class="line"><span class="at">[09:42:32]</span> <span class="muted">check-ended</span> step=pages-deploy-job argv=[&quot;python&quot;,&quot;-c&quot;,&quot;import yaml; d = yaml.safe_load(open('.github/workflows/ci.yml', encoding='utf-8')); j = d['jobs']['deploy']; assert j['needs'] in ('test', ['test']), j['needs']; assert 'push' in j['if'] and 'refs/heads/master' in j['if'], j['if']; p = j['permissions']; assert p['pages'] == 'write' and p['id-token'] == 'write', p; env = j['environment']; assert (env if isinstance(env, str) else env['name']) == 'github-pages', env; s = str(j['steps']); missing = [x for x in ['actions/configure-pages', 'actions/upload-pages-artifact', 'actions/deploy-pages', 'renderer'] if x not in s]; assert not missing, missing&quot;] outcome=<span class="good">passed</span> seconds=0</div>
+<div class="line"><span class="at">[09:42:32]</span> <span class="muted">check-started</span> step=pages-deploy-job argv=[&quot;python&quot;,&quot;-c&quot;,&quot;import os; assert not os.path.exists('CNAME') and not os.path.exists('renderer/CNAME')&quot;]</div>
+<div class="line"><span class="at">[09:42:33]</span> <span class="muted">check-ended</span> step=pages-deploy-job argv=[&quot;python&quot;,&quot;-c&quot;,&quot;import os; assert not os.path.exists('CNAME') and not os.path.exists('renderer/CNAME')&quot;] outcome=<span class="good">passed</span> seconds=0</div>
+<div class="line"><span class="at">[09:42:33]</span> <span class="muted">report-accepted</span> seq=3 step=pages-deploy-job files=[&quot;.github/workflows/ci.yml&quot;] notes=Added deploy job: needs test, push to master only, pages/id-token write, github-pages environment, uploads renderer/ and deploys; no CNAME</div>
+<div class="line"><span class="at">[09:42:33]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=readme-public-url</div>
+<div class="line"><span class="at">[09:42:43]</span> <span class="muted">run-resumed</span> session=005 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[09:42:43]</span> <span class="muted">answer-taken</span> seq=4 step=readme-public-url status=done notes=README quick start now points to the hosted URL with a sample link; local serve/test loop moved under Contributing</div>
+<div class="line"><span class="at">[09:42:43]</span> <span class="muted">check-started</span> step=readme-public-url argv=[&quot;python&quot;,&quot;-c&quot;,&quot;t = open('README.md', encoding='utf-8').read(); c = t.split('## Contributing', 1); assert len(c) == 2, 'no Contributing section'; pre, contrib = c; assert 'https://formapp.darndestdabbler.org/' in pre; assert 'https://formapp.darndestdabbler.org/?sample=samples/simple-contact.form.json' in t; assert 'localhost' not in pre and 'npx http-server' not in pre; assert 'npm run serve' in contrib and 'npm test' in contrib&quot;]</div>
+<div class="line"><span class="at">[09:42:44]</span> <span class="muted">check-ended</span> step=readme-public-url argv=[&quot;python&quot;,&quot;-c&quot;,&quot;t = open('README.md', encoding='utf-8').read(); c = t.split('## Contributing', 1); assert len(c) == 2, 'no Contributing section'; pre, contrib = c; assert 'https://formapp.darndestdabbler.org/' in pre; assert 'https://formapp.darndestdabbler.org/?sample=samples/simple-contact.form.json' in t; assert 'localhost' not in pre and 'npx http-server' not in pre; assert 'npm run serve' in contrib and 'npm test' in contrib&quot;] outcome=<span class="good">passed</span> seconds=0</div>
+<div class="line"><span class="at">[09:42:44]</span> <span class="muted">report-accepted</span> seq=4 step=readme-public-url files=[&quot;README.md&quot;] notes=README quick start now points to the hosted URL with a sample link; local serve/test loop moved under Contributing</div>
+<div class="line"><span class="at">[09:42:44]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[09:42:44]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[09:42:45]</span> <span class="muted">job-started</span> name=verification pid=35396 log=.dabbler/runs/s5/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[09:43:44]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s5/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[09:43:44]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[09:43:44]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[09:43:44]</span> <span class="muted">run-of-record</span> suite=node stage=final-full why=node declares no select command=npm test</div>
+<div class="line"><span class="at">[09:43:44]</span> <span class="muted">job-started</span> name=run of record: node pid=68240 log=.dabbler/runs/s5/driver/jobs/run-of-record-node.log</div>
+<div class="line"><span class="at">[09:44:15]</span> <span class="muted">job-finished</span> name=run of record: node exit=<span class="good">0</span> log=.dabbler/runs/s5/driver/jobs/run-of-record-node.log</div>
+<div class="line"><span class="at">[09:44:15]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[09:44:16]</span> <span class="muted">committing</span> subject=Session 5: Continuous integration and GitHub Pages</div>
+<div class="line"><span class="at">[09:44:16]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[09:44:19]</span> <span class="muted">landed</span> commit=d000c4b0e05aa44768cb62564547088e69d2b4b6</div>
+<div class="line"><span class="at">[09:44:19]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[09:44:19]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[09:44:19]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[09:44:19]</span> <span class="muted">job-started</span> name=close pid=54756 log=.dabbler/runs/s5/driver/jobs/close.log</div>
+<div class="line"><span class="at">[09:44:24]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s5/driver/jobs/close.log</div>
+<div class="line"><span class="at">[09:44:24]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[09:44:24]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gpt-6.1-terra</td><td>openai</td><td>api</td><td><details><summary>1 finding</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>An older commit can overwrite a newer deployment if its test job finishes later. **Location:** `.github/workflows/ci.yml`, deploy-job concurrency. The concurrency group serializes deployments but does not order the preceding test jobs. **Fix:** Supersede older push runs or otherwise prevent an outdated commit from deploying.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>node</td><td>final-full</td><td><span class="good">passed</span></td><td>30s</td><td></td><td></td><td></td><td><span class="mono">npm test</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-node</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>

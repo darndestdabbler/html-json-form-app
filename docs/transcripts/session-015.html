@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 015 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 015 transcript</h1>
+<p class="stamp">Rendered 2026-12-24T01:58:14.358Z by dabbler-ai-router 3.46.2 at 8d81e117fa7de9b0b02be2a0b1f0c160899a6d36.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-23T20:50:10.437-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 15: An optional <code>assignment</code> block that says where a copy came from</h3>
+<p>Asked for by the person, with Session 16: Dabbler Tracker, which embeds this renderer, needs both before its own session 14 can start (its <code>docs/planning/solution-plan.md</code>, section 9).</p>
+<p>A host that issues a form to a person stamps the copy with what it was issued for, so that a downloaded or offline copy still says where it came from. The schema refuses unknown top-level properties, so today a stamped copy would not validate. The block is information, never authorization: anyone holding the file can edit it, and a host decides what a person may do from its own records.</p>
+<p>The renderer does not show the block and does nothing with it but keep it. The <code>postMessage</code> protocol stays at version 1.</p>
+<p>&gt; <strong>For the person:</strong> the three ids and <code>formVersion</code> are integers, as &gt; Tracker's are. <code>assignment.formVersion</code> is the host's version number &gt; and is separate from the existing top-level <code>formVersion</code>, which is a &gt; string the form's author writes.</p>
+<ol><li>Register.</li><li>In <code>schemas/form-schema.json</code>, add an optional top-level <code>assignment</code> object that allows no other property and, when present, requires all five: <code>projectId</code>, <code>assignmentId</code>, <code>formId</code> and <code>formVersion</code>, each an integer of at least 1, and <code>issuedTo</code>, a non-empty string naming the person the copy was issued to. Its description says it is information and not authorization. Nothing else in the schema changes, so every existing file still validates.</li><li>In <code>tests/schema.spec.js</code>, small forms built in the test show that a full block validates, and that one missing <code>issuedTo</code> and one with an unknown property are refused.</li><li>Show that the renderer keeps the block unchanged, and fix <code>renderer/index.html</code> only if it does not:</li></ol>
+<ul><li>in <code>tests/open-and-save.spec.js</code>, a form with the block still has it after <strong>Save</strong>, and after it is marked complete;</li><li>in <code>tests/postmessage-contract.spec.js</code>, <code>renderer.draftSaved</code> and <code>renderer.submitted</code> carry it, and when a draft is restored the block comes from the form the host sent, not from the draft.</li></ul>
+<ol><li>Update <code>schemas/README.md</code>: a row in &quot;Top-Level Fields&quot;, and a short &quot;Assignment&quot; section with an example, who writes the block, and that it is never authority. In <code>README.md</code>, &quot;Writing a form&quot;, say that an AI author leaves it out: the host writes it.</li></ol>
+<p>No release session is planned. Nothing is published to a package feed.</p>
+<p><strong>Shown to work by:</strong> the run of record (the <code>node</code> suite, <code>npm test</code>), with the new schema, save and <code>postMessage</code> tests passing in all three engines; after the framework pushes, <code>gh run list</code> shows the workflow green on the pushed commit.</p>
+<h2>Work Plan</h2>
+<p>Add an optional top-level <code>assignment</code> object to schemas/form-schema.json, so a host can stamp a form copy with what it was issued for: projectId, assignmentId, formId and formVersion (integers of at least 1) and issuedTo (a non-empty string), all five required when the block is present and no other property allowed. It is information, never authorization. Schema tests show a full block validates and that a missing issuedTo or an unknown property is refused; browser tests show the renderer keeps the block unchanged through Save, completion, renderer.draftSaved, renderer.submitted and a draft restore, where the host's block wins. The renderer is expected to need no change, and the postMessage protocol stays at version 1. schemas/README.md and README.md document the block.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/html-json-form-app/commit/6ac56461a4cd7f56cc8afd731ec9df6c43ce5724"><code>6ac56461a4cd7f56cc8afd731ec9df6c43ce5724</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Schema</td><td><p>In schemas/form-schema.json add the optional top-level <code>assignment</code> object as session plan item 2 says, changing nothing else. In tests/schema.spec.js, with small forms built in the test, show that a full block validates and that one missing issuedTo and one with an unknown property are refused.</p></td><td><span class="mono">schemas/form-schema.json</span><br><span class="mono">tests/schema.spec.js</span></td><td><code>node node_modules/@playwright/test/cli.js test tests/schema.spec.js --project=chromium</code></td><td>yes</td></tr>
+<tr><td>Save</td><td><p>In tests/open-and-save.spec.js show that a form with an assignment block still has it, unchanged, in the file written by Save and in the file written when it is marked complete.</p></td><td><span class="mono">tests/open-and-save.spec.js</span></td><td><code>node node_modules/@playwright/test/cli.js test tests/open-and-save.spec.js</code></td><td>yes</td></tr>
+<tr><td>Postmessage</td><td><p>In tests/postmessage-contract.spec.js show that renderer.draftSaved and renderer.submitted carry the assignment block unchanged, and that when a draft is restored the block comes from the form the host sent, not from the draft.</p></td><td><span class="mono">tests/postmessage-contract.spec.js</span></td><td><code>node node_modules/@playwright/test/cli.js test tests/postmessage-contract.spec.js</code></td><td>yes</td></tr>
+<tr><td>Docs</td><td><p>In schemas/README.md add an <code>assignment</code> row to Top-Level Fields and a short Assignment section with an example, who writes the block, and that it is never authority. In README.md, Writing a form, say that an AI author leaves it out because the host writes it.</p></td><td><span class="mono">schemas/README.md</span><br><span class="mono">README.md</span></td><td><code>node -e const fs=require('fs');const sec=(f,h)=&gt;{const t=fs.readFileSync(f,'utf8').replace(/\r/g,'');const i=t.indexOf('\n'+h+'\n');if(i&lt;0)throw new Error(f+' has no '+h);const e=t.slice(i+1).search(/\n##/);return e&lt;0?t.slice(i):t.slice(i,i+1+e)};if(!sec('schemas/README.md','## Top-Level Fields').includes('| `assignment` | No |'))throw new Error('no assignment row');const s=sec('schemas/README.md','## Assignment');const m=s.match(/```json\n([\s\S]*?)```/);if(!m)throw new Error('no example');const a=JSON.parse(m[1]).assignment;const r=require('./tests/utils/schema-validator').validateForm({formTitle:'x',assignment:a,sections:[{sectionId:'s',sectionTitle:'S',sectionType:'standard',fields:[{fieldId:'f',fieldLabel:'F',fieldType:'text'}]}]});if(!a||!r.valid)throw new Error('example does not validate '+JSON.stringify(r.errors));if(!/authori/i.test(s))throw new Error('does not say it is not authority');if(!sec('README.md','### Writing a form').includes('`assignment`'))throw new Error('README.md does not mention assignment')</code></td><td>yes</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[01:50:10]</span> <span class="muted">run-started</span> session=015 mode=pull</div>
+<div class="line"><span class="at">[01:50:10]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[01:50:43]</span> <span class="muted">run-resumed</span> session=015 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[01:50:43]</span> <span class="muted">answer-taken</span> seq=1 steps=4</div>
+<div class="line"><span class="at">[01:50:43]</span> <span class="muted">plan-accepted</span> steps=[&quot;schema&quot;,&quot;save&quot;,&quot;postmessage&quot;,&quot;docs&quot;]</div>
+<div class="line"><span class="at">[01:50:43]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[01:50:43]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=schema</div>
+<div class="line"><span class="at">[01:51:13]</span> <span class="muted">run-resumed</span> session=015 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[01:51:13]</span> <span class="muted">answer-taken</span> seq=2 step=schema status=done notes=Added the optional assignment object and its schema tests</div>
+<div class="line"><span class="at">[01:51:13]</span> <span class="muted">check-started</span> step=schema argv=[&quot;node&quot;,&quot;node_modules/@playwright/test/cli.js&quot;,&quot;test&quot;,&quot;tests/schema.spec.js&quot;,&quot;--project=chromium&quot;]</div>
+<div class="line"><span class="at">[01:51:20]</span> <span class="muted">check-ended</span> step=schema argv=[&quot;node&quot;,&quot;node_modules/@playwright/test/cli.js&quot;,&quot;test&quot;,&quot;tests/schema.spec.js&quot;,&quot;--project=chromium&quot;] outcome=<span class="good">passed</span> seconds=7</div>
+<div class="line"><span class="at">[01:51:20]</span> <span class="muted">report-accepted</span> seq=2 step=schema files=[&quot;schemas/form-schema.json&quot;,&quot;tests/schema.spec.js&quot;] notes=Added the optional assignment object and its schema tests</div>
+<div class="line"><span class="at">[01:51:20]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=save</div>
+<div class="line"><span class="at">[01:52:01]</span> <span class="muted">run-resumed</span> session=015 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[01:52:01]</span> <span class="muted">answer-taken</span> seq=3 step=save status=done notes=Save and Mark complete both keep the assignment block, with no renderer change</div>
+<div class="line"><span class="at">[01:52:02]</span> <span class="muted">check-started</span> step=save argv=[&quot;node&quot;,&quot;node_modules/@playwright/test/cli.js&quot;,&quot;test&quot;,&quot;tests/open-and-save.spec.js&quot;]</div>
+<div class="line"><span class="at">[01:52:20]</span> <span class="muted">check-ended</span> step=save argv=[&quot;node&quot;,&quot;node_modules/@playwright/test/cli.js&quot;,&quot;test&quot;,&quot;tests/open-and-save.spec.js&quot;] outcome=<span class="good">passed</span> seconds=18</div>
+<div class="line"><span class="at">[01:52:20]</span> <span class="muted">report-accepted</span> seq=3 step=save files=[&quot;tests/open-and-save.spec.js&quot;] notes=Save and Mark complete both keep the assignment block, with no renderer change</div>
+<div class="line"><span class="at">[01:52:20]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=postmessage</div>
+<div class="line"><span class="at">[01:53:03]</span> <span class="muted">run-resumed</span> session=015 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[01:53:03]</span> <span class="muted">answer-taken</span> seq=4 step=postmessage status=done notes=draftSaved and submitted carry the assignment block; a restored draft takes it from the host form; no renderer change needed</div>
+<div class="line"><span class="at">[01:53:03]</span> <span class="muted">check-started</span> step=postmessage argv=[&quot;node&quot;,&quot;node_modules/@playwright/test/cli.js&quot;,&quot;test&quot;,&quot;tests/postmessage-contract.spec.js&quot;]</div>
+<div class="line"><span class="at">[01:53:29]</span> <span class="muted">check-ended</span> step=postmessage argv=[&quot;node&quot;,&quot;node_modules/@playwright/test/cli.js&quot;,&quot;test&quot;,&quot;tests/postmessage-contract.spec.js&quot;] outcome=<span class="good">passed</span> seconds=26</div>
+<div class="line"><span class="at">[01:53:29]</span> <span class="muted">report-accepted</span> seq=4 step=postmessage files=[&quot;tests/postmessage-contract.spec.js&quot;] notes=draftSaved and submitted carry the assignment block; a restored draft takes it from the host form; no renderer change needed</div>
+<div class="line"><span class="at">[01:53:29]</span> <span class="muted">instruction-issued</span> seq=5 kind=step step=docs</div>
+<div class="line"><span class="at">[01:53:47]</span> <span class="muted">run-resumed</span> session=015 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[01:53:47]</span> <span class="muted">answer-taken</span> seq=5 step=docs status=done notes=Documented the assignment block; an AI author leaves it out</div>
+<div class="line"><span class="at">[01:53:48]</span> <span class="muted">check-started</span> step=docs argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const fs=require('fs');const sec=(f,h)=&gt;{const t=fs.readFileSync(f,'utf8').replace(/\\r/g,'');const i=t.indexOf('\\n'+h+'\\n');if(i&lt;0)throw new Error(f+' has no '+h);const e=t.slice(i+1).search(/\\n##/);return e&lt;0?t.slice(i):t.slice(i,i+1+e)};if(!sec('schemas/README.md','## Top-Level Fields').includes('| `assignment` | No |'))throw new Error('no assignment row');const s=sec('schemas/README.md','## Assignment');const m=s.match(/```json\\n([\\s\\S]*?)```/);if(!m)throw new Error('no example');const a=JSON.parse(m[1]).assignment;const r=require('./tests/utils/schema-validator').validateForm({formTitle:'x',assignment:a,sections:[{sectionId:'s',sectionTitle:'S',sectionType:'standard',fields:[{fieldId:'f',fieldLabel:'F',fieldType:'text'}]}]});if(!a||!r.valid)throw new Error('example does not validate '+JSON.stringify(r.errors));if(!/authori/i.test(s))throw new Error('does not say it is not authority');if(!sec('README.md','### Writing a form').includes('`assignment`'))throw new Error('README.md does not mention assignment')&quot;]</div>
+<div class="line"><span class="at">[01:53:48]</span> <span class="muted">check-ended</span> step=docs argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const fs=require('fs');const sec=(f,h)=&gt;{const t=fs.readFileSync(f,'utf8').replace(/\\r/g,'');const i=t.indexOf('\\n'+h+'\\n');if(i&lt;0)throw new Error(f+' has no '+h);const e=t.slice(i+1).search(/\\n##/);return e&lt;0?t.slice(i):t.slice(i,i+1+e)};if(!sec('schemas/README.md','## Top-Level Fields').includes('| `assignment` | No |'))throw new Error('no assignment row');const s=sec('schemas/README.md','## Assignment');const m=s.match(/```json\\n([\\s\\S]*?)```/);if(!m)throw new Error('no example');const a=JSON.parse(m[1]).assignment;const r=require('./tests/utils/schema-validator').validateForm({formTitle:'x',assignment:a,sections:[{sectionId:'s',sectionTitle:'S',sectionType:'standard',fields:[{fieldId:'f',fieldLabel:'F',fieldType:'text'}]}]});if(!a||!r.valid)throw new Error('example does not validate '+JSON.stringify(r.errors));if(!/authori/i.test(s))throw new Error('does not say it is not authority');if(!sec('README.md','### Writing a form').includes('`assignment`'))throw new Error('README.md does not mention assignment')&quot;] outcome=<span class="good">passed</span> seconds=1</div>
+<div class="line"><span class="at">[01:53:49]</span> <span class="muted">report-accepted</span> seq=5 step=docs files=[&quot;schemas/README.md&quot;,&quot;README.md&quot;] notes=Documented the assignment block; an AI author leaves it out</div>
+<div class="line"><span class="at">[01:53:49]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[01:53:49]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[01:53:49]</span> <span class="muted">job-started</span> name=verification pid=23124 log=.dabbler/runs/s15/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[01:54:48]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s15/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[01:54:48]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[01:54:48]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[01:54:48]</span> <span class="muted">run-of-record</span> suite=node stage=final-full why=node declares no select command=npm test</div>
+<div class="line"><span class="at">[01:54:48]</span> <span class="muted">job-started</span> name=run of record: node pid=48040 log=.dabbler/runs/s15/driver/jobs/run-of-record-node.log</div>
+<div class="line"><span class="at">[01:58:06]</span> <span class="muted">job-finished</span> name=run of record: node exit=<span class="good">0</span> log=.dabbler/runs/s15/driver/jobs/run-of-record-node.log</div>
+<div class="line"><span class="at">[01:58:06]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[01:58:07]</span> <span class="muted">committing</span> subject=Session 15: An optional `assignment` block that says where a copy came…</div>
+<div class="line"><span class="at">[01:58:07]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[01:58:09]</span> <span class="muted">landed</span> commit=6ac56461a4cd7f56cc8afd731ec9df6c43ce5724</div>
+<div class="line"><span class="at">[01:58:09]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[01:58:09]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[01:58:09]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[01:58:09]</span> <span class="muted">job-started</span> name=close pid=27532 log=.dabbler/runs/s15/driver/jobs/close.log</div>
+<div class="line"><span class="at">[01:58:14]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s15/driver/jobs/close.log</div>
+<div class="line"><span class="at">[01:58:14]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[01:58:14]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gemini-4-neon</td><td>google</td><td>api</td><td><details><summary>3 findings</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>**Nit:** In `tests/postmessage-contract.spec.js`, the draft-restore test only checks the case where both `definition` and `draftData` have an `assignment` block; a renderer that fell back to `draftData.assignment` when `definition.assignment` is absent would still pass. Add a case starting from a `renderer.ready` handshake, sending `host.loadForm` with a `definition` that omits `assignment` and a `draftData` carrying both `assignment: { projectId: 9, assignmentId: 99, formId: 9, formVersion: 9, issuedTo: 'Someone Else' }` and `sections[0].fields[0].value = 'From the draft'`, then requesting `host.requestSaveDraft` and asserting `restoredSave.data.sections[0].fields[0].value === 'From the draft'` and `restoredSave.data.assignment === undefined`.</td><td>not answered</td></tr>
+<tr><td>1</td><td><strong>minor</strong></td><td>**Nit:** In `tests/open-and-save.spec.js`, the new test loads a form with `formVersion: '1.0'` and `assignment.issuedTo: 'Avery Stone'`, but does not assert that the block stays hidden in the UI or that top-level `formVersion` is preserved alongside `assignment.formVersion`. After `openFormWithFallback`, assert `await expect(page.locator('body')).not.toContainText('Avery Stone')`, and on both `draft` and `completed` assert `formVersion === '1.0'`.</td><td>not answered</td></tr>
+<tr><td>2</td><td><strong>minor</strong></td><td>**Nit:** In `tests/schema.spec.js`, the second test (`refuses an assignment id or version that is not an integer of at least 1, and an empty issuedTo`) asserts only `expect(result.valid).toBe(false)` without pinning `instancePath` or `keyword`, and only tests one invalid form per field (and only `issuedTo` for missing required properties). Asserting `instancePath: '/assignment/' + property` on each case and adding inputs for `assignment: null`, `formVersion: 0`, and missing `projectId`/`assignmentId`/`formId`/`formVersion` (expecting `keyword: 'required'` at `/assignment`) would tighten those checks.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>node</td><td>final-full</td><td><span class="good">passed</span></td><td>198s</td><td></td><td></td><td></td><td><span class="mono">npm test</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-node</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>

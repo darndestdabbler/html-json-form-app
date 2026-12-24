@@ -1,0 +1,25 @@
+{
+  "formTitle": "Text-only footer sample",
+  "formDescription": "Exercises the footer.text-only rendering path (no footer.html, no favicon).",
+  "formVersion": "1.0",
+  "status": "blank",
+  "configuration": { "activeTabs": {} },
+  "footer": {
+    "text": "Plain text footer for screen readers and sighted users alike."
+  },
+  "sections": [
+    {
+      "sectionId": "info",
+      "sectionTitle": "Information",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "comment",
+          "fieldLabel": "Comment",
+          "fieldType": "textarea",
+          "rows": 3
+        }
+      ]
+    }
+  ]
+}
