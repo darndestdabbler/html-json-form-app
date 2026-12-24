@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 007 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 007 transcript</h1>
+<p class="stamp">Rendered 2026-12-02T10:30:26.316Z by dabbler-ai-router 3.42.0 at 07bb4def3b5145dc951b64f3ab7f9ff7e64647d4.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-02T05:24:27.827-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 7: Say the renderer is for AI-authored forms, and point AI to how</h3>
+<p>Change 6 of <code>docs/planning/solution-plan.md</code>. The model is <code>darndestdabbler/uat-checklist-editor</code>, whose README has a &quot;For AI Agents&quot; section that links its schema.</p>
+<p>Form App has two kinds of user. An AI writes the form, and one or more people fill it in. Each person fills in their own copy of the file and gives their saved copy back to the AI.</p>
+<p>A person may stand between them. For example, a developer has an AI write the form, then shares the file by OneDrive or email with a link to <code>https://formapp.darndestdabbler.org/</code>, and collects the saved files the same way. Form App cannot know how a given form travels, so it does not try to describe each route: whoever sends the form gives the people filling it in explicit instructions for getting it and sending it back.</p>
+<ol><li>Register.</li><li>Add a <code>## For AI agents</code> section to <code>README.md</code>, after Quick start. It says:</li></ol>
+<ul><li>Form App is meant to be used by an AI to collect structured feedback from people. The AI writes a <code>.form.json</code> and gives each person their own copy. Each person opens it at <code>https://formapp.darndestdabbler.org/</code> with <strong>Choose a Form File</strong>, fills it in (in one sitting, or saving and reopening it to finish later), saves it to their own computer, and tells the AI they are done. Nothing is stored on a server.</li><li>When a person passes the form along (a developer who shares the file by OneDrive or email, for example), that person gives the people filling it in explicit instructions: download the <code>.json</code> file, open it in Form App, fill it in, click <strong>Save &amp; Mark Submitted</strong>, and send the saved file back (by email, for example). An AI that writes a form for someone to pass along drafts those instructions with it.</li><li>The AI can tell a finished copy by its <code>status</code> of <code>&quot;submitted&quot;</code>: <strong>Save &amp; Mark Submitted</strong> sets it, and only once the required fields are filled in. Plain <strong>Save</strong> leaves <code>&quot;in-progress&quot;</code>.</li><li>The schema is <code>https://github.com/darndestdabbler/html-json-form-app/blob/master/schemas/form-schema.json</code>, and <code>renderer/samples/</code> has working examples. Link each one, and do not copy the schema's field reference into the README.</li><li>Where the answers are in the saved file: each field's value, the submission status, and Submitted By, as the renderer writes them today.</li><li>One example prompt a person can give an AI, as in the uat-checklist-editor README.</li></ul>
+<ol><li>In <code>renderer/index.html</code>, rewrite the empty state (<code>#empty-state</code>) for its two readers. Keep it static HTML, so an AI fetching the page reads it, and keep the <strong>Choose a Form File</strong> button. Use the page's existing styles and add no new CSS system.</li></ol>
+<ul><li><strong>For the person</strong> (the main text): the heading &quot;Welcome to Form App!&quot;, then this text, in short paragraphs:</li></ul>
+<p>&gt; Form App allows artificial intelligence to create forms that &gt; collect feedback from human beings. If you are working with AI &gt; on a particular project, AI may want to get structured feedback &gt; from you. Form App makes the feedback process easier. &gt; &gt; To get started, you need to open a .json file created for you by &gt; AI. That JSON file tells Form App how to make the right kind of &gt; form to collect your feedback. Once the form loads, you complete &gt; the form as you would any online form. Then you save the form &gt; back to a .json file on your local computer. No data is ever &gt; saved on a server. &gt; &gt; Also, you can complete part of a form, save it, reload it, and &gt; complete the rest of the form. &gt; &gt; When you have finished your feedback, click <strong>Save &amp; Mark &gt; Submitted</strong>, then please let your AI know that you finished your &gt; feedback. If a person sent you the form, follow their &gt; instructions for sending it back.</p>
+<ul><li><strong>For AI</strong> (a smaller note after the button): &quot;For AI: this page renders forms you write as <code>.form.json</code>.&quot; It links to <code>https://github.com/darndestdabbler/html-json-form-app#for-ai-agents</code>, with the link text &quot;How to write a form&quot;.</li><li>The <code>?sample=</code> tip is for developers. It moves from the empty state to the README's Quick start, where the sample URL already is.</li><li>Name the app &quot;Form App&quot; where the page names itself before a form is loaded: the <code>&lt;title&gt;</code> (now &quot;Access Form JSON Renderer&quot;) and the <code>#app-name-heading</code> default (now &quot;Form Workspace&quot;). A form's own branding still replaces the heading when it loads.</li></ul>
+<ol><li>In <code>tests/smoke.spec.js</code>, extend the empty-state test to assert the &quot;Welcome to Form App!&quot; heading is visible, the page title is &quot;Form App&quot;, and the AI link's <code>href</code> is the README anchor above. Update any existing test that expects the old title, heading or sample tip.</li></ol>
+<p><strong>Shown to work by:</strong> the run of record (the <code>node</code> suite, <code>npm test</code>), which includes the new smoke assertion and the a11y suite on the empty state; after the framework pushes, <code>gh run list</code> shows the workflow green, and <code>https://formapp.darndestdabbler.org/</code> shows the statement and the link, and the link opens the README section.</p>
+<h2>Work Plan</h2>
+<p>Say that Form App is for forms an AI writes and people fill in, and point an AI to how to write one. README.md gains a <code>## For AI agents</code> section after Quick start: what Form App is for, how each person opens, fills in and saves their own copy at https://formapp.darndestdabbler.org/, the explicit instructions a person who passes a form along gives (and that an AI drafts for them), how the AI tells a finished copy by <code>status</code> &quot;submitted&quot;, links to the schema and to each sample in renderer/samples/, where the answers sit in the saved file (each field's <code>value</code>, repeating rows, <code>status</code>, <code>submittedBy</code>, <code>submittedDate</code>), and one example prompt; the developer <code>?sample=</code> tip moves into Quick start. In renderer/index.html the empty state is rewritten as static HTML for its two readers -- a &quot;Welcome to Form App!&quot; heading with the person-facing text in short paragraphs, the existing Choose a Form File button, and a smaller &quot;For AI&quot; note linking &quot;How to write a form&quot; to the README anchor -- using the page's existing styles, and the page names itself &quot;Form App&quot; in its &lt;title&gt; and its default #app-name-heading. tests/smoke.spec.js asserts the new heading, the title and the AI link's href.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/html-json-form-app/commit/c1479808761a61fd0e8cbbbbe199747351d4a20f"><code>c1479808761a61fd0e8cbbbbe199747351d4a20f</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Checks</th><th>Accepted</th></tr>
+<tr><td>Readme for ai agents</td><td><p>Add a <code>## For AI agents</code> section to README.md directly after Quick start, covering everything item 2 of the session plan lists: purpose and the per-person copy flow at https://formapp.darndestdabbler.org/ (Choose a Form File, fill in in one or several sittings, save locally, tell the AI; nothing stored on a server); the explicit instructions a person who passes the form along gives (download the .json, open it in Form App, fill it in, click Save &amp; Mark Submitted, send the saved file back), which an AI drafts with the form; <code>status</code> &quot;submitted&quot; set only by Save &amp; Mark Submitted once required fields are filled, plain Save leaving &quot;in-progress&quot;; links to the schema on GitHub and to each sample in renderer/samples/ without copying the field reference; where answers are in the saved file (each field's <code>value</code> inside <code>sections[].fields[]</code>, repeating sections' rows, <code>status</code>, <code>submittedBy</code>, <code>submittedDate</code>) as the renderer writes them today; one example prompt. Move the <code>?sample=</code> developer tip into Quick start beside the existing sample URL.</p></td><td><span class="mono">README.md</span></td><td><code>node -e const t=require('fs').readFileSync('README.md','utf8');const q=t.indexOf('## Quick start'),a=t.indexOf('## For AI agents');if(q&lt;0||a&lt;q)throw new Error('For AI agents section missing or not after Quick start');const s=t.slice(a);for(const n of ['https://formapp.darndestdabbler.org/','https://github.com/darndestdabbler/html-json-form-app/blob/master/schemas/form-schema.json','Save &amp; Mark Submitted','&quot;submitted&quot;','&quot;in-progress&quot;','submittedBy','renderer/samples/simple-contact.form.json']){if(!s.includes(n))throw new Error('For AI agents section lacks: '+n)}if(!t.slice(q,a).includes('?sample='))throw new Error('?sample= tip not in Quick start')</code></td><td>yes</td></tr>
+<tr><td>Empty state for two readers</td><td><p>In renderer/index.html, rewrite #empty-state as static HTML: an h2 &quot;Welcome to Form App!&quot;, the person-facing text from the session plan in short paragraphs (Save &amp; Mark Submitted in bold), the existing #empty-open-button kept, then a smaller note after the button (reusing the existing .sample-note class) reading &quot;For AI: this page renders forms you write as <code>.form.json</code>.&quot; with a link &quot;How to write a form&quot; to https://github.com/darndestdabbler/html-json-form-app#for-ai-agents. Remove the ?sample= tip from the empty state. Change &lt;title&gt; to &quot;Form App&quot; and the #app-name-heading default text to &quot;Form App&quot;. No new CSS system.</p></td><td><span class="mono">renderer/index.html</span></td><td><code>node -e const t=require('fs').readFileSync('renderer/index.html','utf8');const m=t.match(/&lt;section id=&quot;empty-state&quot;[\s\S]*?&lt;\/section&gt;/);if(!m)throw new Error('#empty-state missing');const e=m[0];for(const n of ['Welcome to Form App!','id=&quot;empty-open-button&quot;','href=&quot;https://github.com/darndestdabbler/html-json-form-app#for-ai-agents&quot;','How to write a form','No data is ever','Save &amp;amp; Mark']){if(!e.includes(n))throw new Error('empty state lacks: '+n)}if(e.includes('?sample='))throw new Error('?sample= tip still in empty state');if(!t.includes('&lt;title&gt;Form App&lt;/title&gt;'))throw new Error('title not Form App');if(!/id=&quot;app-name-heading&quot;[^&gt;]*&gt;Form App&lt;/.test(t))throw new Error('heading default not Form App')</code></td><td>yes</td></tr>
+<tr><td>Smoke test empty state</td><td><p>In tests/smoke.spec.js, extend the empty-state test to assert the &quot;Welcome to Form App!&quot; heading is visible, the page title is exactly &quot;Form App&quot;, and the AI link's href is https://github.com/darndestdabbler/html-json-form-app#for-ai-agents. No other test expects the old title, heading or sample tip (open-and-save.spec.js matches /Form/, which still holds), so only this file changes.</p></td><td><span class="mono">tests/smoke.spec.js</span><br><span class="mono">renderer/index.html</span></td><td><code>node node_modules/@playwright/test/cli.js test tests/smoke.spec.js</code></td><td>yes</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[10:24:27]</span> <span class="muted">run-started</span> session=007 mode=pull</div>
+<div class="line"><span class="at">[10:24:27]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[10:25:10]</span> <span class="muted">run-resumed</span> session=007 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[10:25:10]</span> <span class="muted">answer-taken</span> steps=3</div>
+<div class="line"><span class="at">[10:25:10]</span> <span class="muted">plan-accepted</span> steps=[&quot;readme-for-ai-agents&quot;,&quot;empty-state-for-two-readers&quot;,&quot;smoke-test-empty-state&quot;]</div>
+<div class="line"><span class="at">[10:25:10]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[10:25:10]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=readme-for-ai-agents</div>
+<div class="line"><span class="at">[10:25:47]</span> <span class="muted">run-resumed</span> session=007 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[10:25:47]</span> <span class="muted">answer-taken</span> seq=2 step=readme-for-ai-agents status=done notes=Added For AI agents section after Quick start; moved ?sample= tip into Quick start</div>
+<div class="line"><span class="at">[10:25:48]</span> <span class="muted">check-started</span> step=readme-for-ai-agents argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const t=require('fs').readFileSync('README.md','utf8');const q=t.indexOf('## Quick start'),a=t.indexOf('## For AI agents');if(q&lt;0||a&lt;q)throw new Error('For AI agents section missing or not after Quick start');const s=t.slice(a);for(const n of ['https://formapp.darndestdabbler.org/','https://github.com/darndestdabbler/html-json-form-app/blob/master/schemas/form-schema.json','Save &amp; Mark Submitted','\&quot;submitted\&quot;','\&quot;in-progress\&quot;','submittedBy','renderer/samples/simple-contact.form.json']){if(!s.includes(n))throw new Error('For AI agents section lacks: '+n)}if(!t.slice(q,a).includes('?sample='))throw new Error('?sample= tip not in Quick start')&quot;]</div>
+<div class="line"><span class="at">[10:25:48]</span> <span class="muted">check-ended</span> step=readme-for-ai-agents argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const t=require('fs').readFileSync('README.md','utf8');const q=t.indexOf('## Quick start'),a=t.indexOf('## For AI agents');if(q&lt;0||a&lt;q)throw new Error('For AI agents section missing or not after Quick start');const s=t.slice(a);for(const n of ['https://formapp.darndestdabbler.org/','https://github.com/darndestdabbler/html-json-form-app/blob/master/schemas/form-schema.json','Save &amp; Mark Submitted','\&quot;submitted\&quot;','\&quot;in-progress\&quot;','submittedBy','renderer/samples/simple-contact.form.json']){if(!s.includes(n))throw new Error('For AI agents section lacks: '+n)}if(!t.slice(q,a).includes('?sample='))throw new Error('?sample= tip not in Quick start')&quot;] outcome=<span class="good">passed</span> seconds=0</div>
+<div class="line"><span class="at">[10:25:49]</span> <span class="muted">report-accepted</span> seq=2 step=readme-for-ai-agents files=[&quot;README.md&quot;] notes=Added For AI agents section after Quick start; moved ?sample= tip into Quick start</div>
+<div class="line"><span class="at">[10:25:49]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=empty-state-for-two-readers</div>
+<div class="line"><span class="at">[10:26:30]</span> <span class="muted">run-resumed</span> session=007 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[10:26:30]</span> <span class="muted">answer-taken</span> seq=3 step=empty-state-for-two-readers status=done notes=Rewrote #empty-state for person and AI readers; renamed title, heading default and loaded-form title suffix to Form App</div>
+<div class="line"><span class="at">[10:26:31]</span> <span class="muted">check-started</span> step=empty-state-for-two-readers argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const t=require('fs').readFileSync('renderer/index.html','utf8');const m=t.match(/&lt;section id=\&quot;empty-state\&quot;[\\s\\S]*?&lt;\\/section&gt;/);if(!m)throw new Error('#empty-state missing');const e=m[0];for(const n of ['Welcome to Form App!','id=\&quot;empty-open-button\&quot;','href=\&quot;https://github.com/darndestdabbler/html-json-form-app#for-ai-agents\&quot;','How to write a form','No data is ever','Save &amp;amp; Mark']){if(!e.includes(n))throw new Error('empty state lacks: '+n)}if(e.includes('?sample='))throw new Error('?sample= tip still in empty state');if(!t.includes('&lt;title&gt;Form App&lt;/title&gt;'))throw new Error('title not Form App');if(!/id=\&quot;app-name-heading\&quot;[^&gt;]*&gt;Form App&lt;/.test(t))throw new Error('heading default not Form App')&quot;]</div>
+<div class="line"><span class="at">[10:26:31]</span> <span class="muted">check-ended</span> step=empty-state-for-two-readers argv=[&quot;node&quot;,&quot;-e&quot;,&quot;const t=require('fs').readFileSync('renderer/index.html','utf8');const m=t.match(/&lt;section id=\&quot;empty-state\&quot;[\\s\\S]*?&lt;\\/section&gt;/);if(!m)throw new Error('#empty-state missing');const e=m[0];for(const n of ['Welcome to Form App!','id=\&quot;empty-open-button\&quot;','href=\&quot;https://github.com/darndestdabbler/html-json-form-app#for-ai-agents\&quot;','How to write a form','No data is ever','Save &amp;amp; Mark']){if(!e.includes(n))throw new Error('empty state lacks: '+n)}if(e.includes('?sample='))throw new Error('?sample= tip still in empty state');if(!t.includes('&lt;title&gt;Form App&lt;/title&gt;'))throw new Error('title not Form App');if(!/id=\&quot;app-name-heading\&quot;[^&gt;]*&gt;Form App&lt;/.test(t))throw new Error('heading default not Form App')&quot;] outcome=<span class="good">passed</span> seconds=0</div>
+<div class="line"><span class="at">[10:26:32]</span> <span class="muted">report-accepted</span> seq=3 step=empty-state-for-two-readers files=[&quot;renderer/index.html&quot;] notes=Rewrote #empty-state for person and AI readers; renamed title, heading default and loaded-form title suffix to Form App</div>
+<div class="line"><span class="at">[10:26:32]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=smoke-test-empty-state</div>
+<div class="line"><span class="at">[10:28:38]</span> <span class="muted">run-resumed</span> session=007 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[10:28:38]</span> <span class="muted">answer-taken</span> seq=4 step=smoke-test-empty-state status=done notes=Smoke asserts Welcome heading, exact title Form App, AI link href, and no empty-state overflow; fixed overflow with grid-auto-rows: max-content on .content-area (plan amended)</div>
+<div class="line"><span class="at">[10:28:39]</span> <span class="muted">check-started</span> step=smoke-test-empty-state argv=[&quot;node&quot;,&quot;node_modules/@playwright/test/cli.js&quot;,&quot;test&quot;,&quot;tests/smoke.spec.js&quot;]</div>
+<div class="line"><span class="at">[10:28:45]</span> <span class="muted">check-ended</span> step=smoke-test-empty-state argv=[&quot;node&quot;,&quot;node_modules/@playwright/test/cli.js&quot;,&quot;test&quot;,&quot;tests/smoke.spec.js&quot;] outcome=<span class="good">passed</span> seconds=6</div>
+<div class="line"><span class="at">[10:28:45]</span> <span class="muted">report-accepted</span> seq=4 step=smoke-test-empty-state files=[&quot;tests/smoke.spec.js&quot;,&quot;renderer/index.html&quot;] notes=Smoke asserts Welcome heading, exact title Form App, AI link href, and no empty-state overflow; fixed overflow with grid-auto-rows: max-content on .content-area (plan amended)</div>
+<div class="line"><span class="at">[10:28:45]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[10:28:45]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[10:28:46]</span> <span class="muted">job-started</span> name=verification pid=47168 log=.dabbler/runs/s7/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[10:29:42]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s7/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[10:29:42]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[10:29:42]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[10:29:42]</span> <span class="muted">run-of-record</span> suite=node stage=final-full why=node declares no select command=npm test</div>
+<div class="line"><span class="at">[10:29:42]</span> <span class="muted">job-started</span> name=run of record: node pid=54116 log=.dabbler/runs/s7/driver/jobs/run-of-record-node.log</div>
+<div class="line"><span class="at">[10:30:16]</span> <span class="muted">job-finished</span> name=run of record: node exit=<span class="good">0</span> log=.dabbler/runs/s7/driver/jobs/run-of-record-node.log</div>
+<div class="line"><span class="at">[10:30:16]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[10:30:17]</span> <span class="muted">committing</span> subject=Session 7: Say the renderer is for AI-authored forms, and point AI to h…</div>
+<div class="line"><span class="at">[10:30:18]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[10:30:20]</span> <span class="muted">landed</span> commit=c1479808761a61fd0e8cbbbbe199747351d4a20f</div>
+<div class="line"><span class="at">[10:30:20]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[10:30:20]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[10:30:20]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[10:30:20]</span> <span class="muted">job-started</span> name=close pid=70188 log=.dabbler/runs/s7/driver/jobs/close.log</div>
+<div class="line"><span class="at">[10:30:26]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s7/driver/jobs/close.log</div>
+<div class="line"><span class="at">[10:30:26]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[10:30:26]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>gpt-6.1-terra</td><td>openai</td><td>api</td><td><details><summary>1 finding</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>The visible smoke test checks that the default app heading is visible, but not that it says “Form App.” **Location:** `tests/smoke.spec.js`. **Fix:** With no form loaded, assert that `#app-name-heading` has that text; the current test would also pass with “Form Workspace.” Other test files were not supplied.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>node</td><td>final-full</td><td><span class="good">passed</span></td><td>33s</td><td></td><td></td><td></td><td><span class="mono">npm test</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-node</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>
