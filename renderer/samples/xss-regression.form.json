@@ -1,0 +1,36 @@
+{
+  "formTitle": "XSS Regression Sample",
+  "formDescription": "Deliberately malicious payloads. Used to confirm the renderer's sanitizer strips script tags, event-handler attributes, javascript: URIs, style attributes, and mutation-XSS-via-template-parsing tricks. Do not point a real user at this file.",
+  "formVersion": "1.0",
+  "createdBy": "html-json-form-app regression",
+  "createdDate": "2026-05-19T00:00:00Z",
+  "submittedBy": "",
+  "submittedDate": "",
+  "status": "blank",
+  "configuration": {
+    "activeTabs": {}
+  },
+  "sections": [
+    {
+      "sectionId": "regression",
+      "sectionTitle": "Regression payloads",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "malicious-instructions",
+          "fieldLabel": "Malicious instructions block",
+          "fieldType": "html-block",
+          "questionHtml": "<p>Legitimate intro paragraph.</p><script>window.__xssRegressionPwned = true;</script><p style=\"color:red\">Paragraph with a stripped style attribute.</p><p><a href=\"javascript:alert('xss')\">Do not click — javascript URI</a></p><img src=\"x\" alt=\"broken\" onerror=\"window.__xssRegressionPwned = true\"><noscript><p title=\"</noscript><img src=x onerror=alert(1)>\">Mutation-XSS payload</p></noscript><p>Trailing legitimate paragraph.</p>"
+        },
+        {
+          "fieldId": "applicant-name",
+          "fieldLabel": "Applicant name",
+          "fieldType": "text",
+          "required": true,
+          "questionHtml": "<p>Enter the applicant's full legal name.</p><script>window.__xssRegressionPwned = true;</script><p onclick=\"window.__xssRegressionPwned = true\">Paragraph with stripped onclick.</p><a href=\"javascript:alert('xss')\">javascript link</a>",
+          "value": ""
+        }
+      ]
+    }
+  ]
+}
