@@ -137,4 +137,54 @@ test.describe('form schema', () => {
       }),
     );
   });
+
+  test('accepts a full assignment and refuses one missing issuedTo or with an unknown property', () => {
+    const assignment = { projectId: 3, assignmentId: 41, formId: 7, formVersion: 2, issuedTo: 'Avery Stone' };
+    const withAssignment = (value) =>
+      validateForm({
+        ...formWithField({ fieldId: 'name', fieldLabel: 'Name', fieldType: 'text' }),
+        assignment: value,
+      });
+
+    const full = withAssignment(assignment);
+    expect(full.valid, JSON.stringify(full.errors, null, 2)).toBe(true);
+
+    const { issuedTo, ...withoutIssuedTo } = assignment;
+    const missing = withAssignment(withoutIssuedTo);
+    expect(missing.valid).toBe(false);
+    expect(missing.errors).toContainEqual(
+      expect.objectContaining({
+        keyword: 'required',
+        instancePath: '/assignment',
+        params: { missingProperty: 'issuedTo' },
+      }),
+    );
+
+    const unknown = withAssignment({ ...assignment, role: 'approver' });
+    expect(unknown.valid).toBe(false);
+    expect(unknown.errors).toContainEqual(
+      expect.objectContaining({
+        keyword: 'additionalProperties',
+        instancePath: '/assignment',
+        params: { additionalProperty: 'role' },
+      }),
+    );
+  });
+
+  test('refuses an assignment id or version that is not an integer of at least 1, and an empty issuedTo', () => {
+    const assignment = { projectId: 3, assignmentId: 41, formId: 7, formVersion: 2, issuedTo: 'Avery Stone' };
+    for (const [property, value] of [
+      ['projectId', 0],
+      ['assignmentId', '41'],
+      ['formId', 1.5],
+      ['formVersion', '1.0'],
+      ['issuedTo', ''],
+    ]) {
+      const result = validateForm({
+        ...formWithField({ fieldId: 'name', fieldLabel: 'Name', fieldType: 'text' }),
+        assignment: { ...assignment, [property]: value },
+      });
+      expect(result.valid, `${property} ${JSON.stringify(value)} should be refused`).toBe(false);
+    }
+  });
 });

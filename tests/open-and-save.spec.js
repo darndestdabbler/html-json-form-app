@@ -130,6 +130,37 @@ test.describe('Open and Save Workflow', () => {
     await expect(page.locator('textarea[name="message"]')).toHaveValue(TEST_DATA.editedValues.message);
     await expect(page.locator('#submitted-by-input')).toHaveValue(TEST_DATA.editedValues.submittedBy);
   });
+
+  test('Saving and marking complete both keep the assignment block unchanged', async ({ page }, testInfo) => {
+    const assignment = { projectId: 3, assignmentId: 41, formId: 7, formVersion: 2, issuedTo: 'Avery Stone' };
+    const form = {
+      formTitle: 'Issued form',
+      formVersion: '1.0',
+      status: 'blank',
+      assignment,
+      sections: [{
+        sectionId: 'main',
+        sectionTitle: 'Main',
+        sectionType: 'standard',
+        fields: [{ fieldId: 'answer', fieldLabel: 'Answer', fieldType: 'text' }],
+      }],
+    };
+
+    await openFormWithFallback(page, {
+      name: 'issued.form.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify(form)),
+    });
+    await page.locator('input[name="answer"]').fill('Yes');
+
+    const draft = await readSavedForm(await saveDownloadedForm(page, testInfo));
+    expect(draft.status).toBe('in-progress');
+    expect(draft.assignment).toEqual(assignment);
+
+    const completed = await readSavedForm(await saveDownloadedForm(page, testInfo, '#mark-complete-button'));
+    expect(completed.status).toBe('submitted');
+    expect(completed.assignment).toEqual(assignment);
+  });
 });
 
 test.describe('Sample loader restriction', () => {

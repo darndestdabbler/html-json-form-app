@@ -59,6 +59,9 @@
     "accessCode": {
       "$ref": "#/$defs/accessCode"
     },
+    "assignment": {
+      "$ref": "#/$defs/assignment"
+    },
     "sections": {
       "type": "array",
       "minItems": 1,
@@ -112,6 +115,45 @@
           "type": "string",
           "format": "date-time",
           "description": "ISO 8601 UTC timestamp stamped by the renderer at the moment of successful unlock. Absent on a never-unlocked form. Records only the timestamp; the renderer never writes a token fingerprint, hash echo, or other audit-correlation data."
+        }
+      }
+    },
+    "assignment": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Optional record of what this copy of the form was issued for, written by the host that issued it. This is information, not authorization: anyone holding the file can edit it, so a host decides what a person may do from its own records. The renderer keeps the block unchanged and does not show it.",
+      "required": [
+        "projectId",
+        "assignmentId",
+        "formId",
+        "formVersion",
+        "issuedTo"
+      ],
+      "properties": {
+        "projectId": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The host's id for the project the form belongs to."
+        },
+        "assignmentId": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The host's id for the assignment this copy was issued under."
+        },
+        "formId": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The host's id for the form."
+        },
+        "formVersion": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The host's version number for the form. Separate from the top-level formVersion, which is a string the form's author writes."
+        },
+        "issuedTo": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Name of the person this copy was issued to."
         }
       }
     },

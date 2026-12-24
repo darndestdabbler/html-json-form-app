@@ -332,6 +332,56 @@ test.describe('postMessage contract', () => {
     expect(blocked).toBe(false);
   });
 
+  test('draftSaved and submitted carry the assignment, and a restored draft takes it from the host form', async ({ page }) => {
+    await setupHostPage(page);
+    const assignment = { projectId: 3, assignmentId: 41, formId: 7, formVersion: 2, issuedTo: 'Avery Stone' };
+    const definition = {
+      formTitle: 'Issued form',
+      formVersion: '1.0',
+      status: 'blank',
+      assignment,
+      sections: [{
+        sectionId: 'main',
+        sectionTitle: 'Main',
+        sectionType: 'standard',
+        fields: [{ fieldId: 'answer', fieldLabel: 'Answer', fieldType: 'text' }],
+      }],
+    };
+
+    /**
+     * @param {object} message
+     * @param {string} replyType
+     * @returns {Promise<any>}
+     */
+    async function request(message, replyType) {
+      const requestId = randomUUID();
+      await postToRenderer(page, { protocolVersion: 1, requestId, ...message });
+      return waitForMessage(page, replyType, requestId);
+    }
+
+    await postToRenderer(page, { type: 'host.hello', protocolVersion: 1 });
+    await waitForMessage(page, 'renderer.ready');
+
+    await request({ type: 'host.loadForm', definition }, 'renderer.formLoaded');
+    const firstSave = await request({ type: 'host.requestSaveDraft' }, 'renderer.draftSaved');
+    expect(firstSave.data.assignment).toEqual(assignment);
+
+    // The draft's block differs from the host's, and its answer shows the
+    // draft really was restored.
+    const draftData = structuredClone(firstSave.data);
+    draftData.assignment = { projectId: 9, assignmentId: 99, formId: 9, formVersion: 9, issuedTo: 'Someone Else' };
+    draftData.sections[0].fields[0].value = 'From the draft';
+
+    await request({ type: 'host.loadForm', definition, draftData }, 'renderer.formLoaded');
+    const restoredSave = await request({ type: 'host.requestSaveDraft' }, 'renderer.draftSaved');
+    expect(restoredSave.data.sections[0].fields[0].value).toBe('From the draft');
+    expect(restoredSave.data.assignment).toEqual(assignment);
+
+    const submitted = await request({ type: 'host.requestSubmit' }, 'renderer.submitted');
+    expect(submitted.data.status).toBe('submitted');
+    expect(submitted.data.assignment).toEqual(assignment);
+  });
+
   test('Protocol version mismatch on host.loadForm produces renderer.error', async ({ page }) => {
     await setupHostPage(page);
     const requestId = randomUUID();

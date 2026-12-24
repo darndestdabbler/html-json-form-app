@@ -23,6 +23,7 @@ template, a future extractor — should conform to this schema.
 | `favicon` | No | Optional browser-tab favicon (URL or `data:` URI) injected into `<head>` on form load; see Favicon below |
 | `navigation` | No | Optional left-navigation metadata for large or tabbed forms |
 | `accessCode` | No | Optional per-recipient access-code gate; see Access Code Gate below. The renderer also writes `accessCode.unlockedAt` (ISO 8601 UTC) into this block at the moment of successful unlock so a saved `.form.json` records when the gate was passed |
+| `assignment` | No | What this copy was issued for, written by the host that issued it; see Assignment below |
 | `sections` | Yes | Ordered collection of form sections |
 
 ## Section Types
@@ -394,6 +395,36 @@ The optional top-level `accessCode` object enables a per-recipient unlock gate. 
 | `unlockedAt` | `string` (ISO 8601 UTC) | Written by the renderer at the moment of successful unlock. Absent on a never-unlocked form. Carries only a timestamp — no token fingerprint, no hash echo, no claim that the timestamp can attribute a submission to any specific person |
 
 `accessCode` is additive: existing `.form.json` files without it load with no unlock prompt and no behavior change. All four schema-defined fields (`hashAlgorithm`, `hash`, `unlockMessage`, `lockedSections`) are required when the block is present; `unlockedAt` is optional and written by the renderer rather than the form author.
+
+## Assignment
+
+The optional top-level `assignment` object says what a copy of a form was issued for, so that a downloaded or offline copy still says where it came from. The host that issues the form to a person writes it. A form author, human or AI, leaves it out.
+
+```json
+{
+  "assignment": {
+    "projectId": 3,
+    "assignmentId": 41,
+    "formId": 7,
+    "formVersion": 2,
+    "issuedTo": "Avery Stone"
+  }
+}
+```
+
+| Property | Type | Notes |
+| --- | --- | --- |
+| `projectId` | `integer`, at least 1 | The host's id for the project |
+| `assignmentId` | `integer`, at least 1 | The host's id for the assignment |
+| `formId` | `integer`, at least 1 | The host's id for the form |
+| `formVersion` | `integer`, at least 1 | The host's version number for the form. Separate from the top-level `formVersion`, which is a string the form's author writes |
+| `issuedTo` | `string`, not empty | Name of the person the copy was issued to |
+
+All five are required when the block is present, and no other property is allowed.
+
+**The block is information, never authority.** Anyone holding the file can edit it, so a host decides what a person may do from its own records, not from this block.
+
+The renderer does not show the block. It keeps it unchanged in saved files and in the data it sends to an embedding host. When a host restores a draft, the block comes from the form definition the host sends, not from the draft.
 
 ## Sample Forms
 

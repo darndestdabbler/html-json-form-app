@@ -26,6 +26,8 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 12 | Validate every sample against the schema | no | 2026-12-04 |
 | 13 | Hold the renderer to WCAG 2.1 Level AA | no | 2026-12-04 |
 | 14 | Support Chrome, Edge, Safari and Firefox, and test each engine | no | 2026-12-04 |
+| 15 | An optional `assignment` block that says where a copy came from | no | 2026-12-23 |
+| 16 | A validation core with no DOM, that a server can run | — | not declared |
 
 ### Session 1 — Author or import the change plan
 
@@ -135,3 +137,9 @@ Support Chrome, Edge, Safari and Firefox, and prove it by running the whole Play
 
 - 2026-12-04 — step 'firefox-pass': its files: The only Firefox failure is a race in the Add Row test of tests/a11y.spec.js (rows counted before the form rendered); the fix is in that spec, and no renderer or helper change was needed. (claude-code (anthropic, claude-opus-5-5))
 - 2026-12-04 — step 'webkit-pass': its files: WebKit's only failures were the keyboard walk on the two samples with links (WebKit keeps links off Tab); the fix is in the walk helper and its spec, and no renderer or focus-contrast change was needed. (claude-code (anthropic, claude-opus-5-5))
+
+### Session 15 — An optional `assignment` block that says where a copy came from
+
+**Releasable: no.**
+
+Add an optional top-level `assignment` object to schemas/form-schema.json, so a host can stamp a form copy with what it was issued for: projectId, assignmentId, formId and formVersion (integers of at least 1) and issuedTo (a non-empty string), all five required when the block is present and no other property allowed. It is information, never authorization. Schema tests show a full block validates and that a missing issuedTo or an unknown property is refused; browser tests show the renderer keeps the block unchanged through Save, completion, renderer.draftSaved, renderer.submitted and a draft restore, where the host's block wins. The renderer is expected to need no change, and the postMessage protocol stays at version 1. schemas/README.md and README.md document the block.

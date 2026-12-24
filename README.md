@@ -78,6 +78,8 @@ The schema is [`schemas/form-schema.json`](https://github.com/darndestdabbler/ht
 - [`contrast-failing.form.json`](renderer/samples/contrast-failing.form.json) — a brand palette that fails the contrast checks
 - [`xss-regression.form.json`](renderer/samples/xss-regression.form.json) — malicious payloads the sanitizer strips; a test fixture, not a model to copy
 
+Leave out the top-level `assignment` block. The host that issues the form to a person writes it; if a file you are revising already has one, keep it as it is.
+
 ### Keeping a form accessible
 
 The renderer meets WCAG 2.1 AA for what it draws; what you write is yours. See [`docs/accessibility-conformance.md`](docs/accessibility-conformance.md) for the full list.
