@@ -688,6 +688,57 @@
             font-size: 0.95em;
         }
 
+        .walkthrough {
+            display: grid;
+            gap: 18px;
+            min-width: 0;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .walkthrough-step {
+            min-width: 0;
+            padding: 14px 18px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            background: rgba(15, 23, 42, 0.04);
+            overflow-wrap: anywhere;
+        }
+
+        .walkthrough-title {
+            margin: 0 0 10px;
+            font-weight: 700;
+        }
+
+        .walkthrough-number {
+            margin-inline-end: 6px;
+            color: var(--muted);
+        }
+
+        .walkthrough-image {
+            display: block;
+            max-width: 100%;
+            height: auto;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+        }
+
+        .walkthrough-caption {
+            margin: 10px 0 0;
+        }
+
+        .walkthrough-missing {
+            padding: 14px 18px;
+            border: 1px dashed var(--border-strong);
+            border-radius: var(--radius-sm);
+            background: #ffffff;
+        }
+
+        .walkthrough-missing-alt {
+            margin: 0 0 6px;
+        }
+
         /* Supported ways to call text out in authored HTML (questionHtml,
            html-block, branding.footer.html). Named for meaning, not look;
            documented in schemas/README.md. Tints keep printing. */
@@ -1403,6 +1454,41 @@
         }
 
         @media print {
+            /* On screen the page is one window tall and the form scrolls
+               inside it. Printed that way, only the first page comes out. */
+            html,
+            body,
+            .workspace,
+            .content-area {
+                display: block;
+                height: auto;
+                overflow: visible;
+            }
+
+            .section-card {
+                overflow: visible;
+            }
+
+            /* Browsers overlap the items of a grid that spans pages, so what
+               stacks on screen as a grid prints as blocks. */
+            .form-sections,
+            .section-grid,
+            .walkthrough,
+            .field {
+                display: block;
+            }
+
+            .canvas-header,
+            .section-card,
+            .section-grid > .field,
+            .field > * + * {
+                margin-top: 8px;
+            }
+
+            .section-grid > .field + .field {
+                margin-top: 18px;
+            }
+
             body {
                 background: #ffffff;
                 color: #111111;
@@ -1429,6 +1515,8 @@
                 box-shadow: none;
                 border-color: #cccccc;
                 background: #ffffff;
+                page-break-inside: avoid;
+                break-inside: avoid;
                 page-break-after: avoid;
                 break-after: avoid;
             }
@@ -1491,9 +1579,24 @@
 
             .field,
             .checkbox-row,
-            .label-field {
+            .label-field,
+            .walkthrough-step,
+            .walkthrough-image {
                 page-break-inside: avoid;
                 break-inside: avoid;
+            }
+
+            /* The space below keeps the printed footer, which every page
+               repeats over its last lines, off the step's caption. */
+            .walkthrough-step {
+                padding: 0 0 36px;
+                border: 0;
+                background: none;
+            }
+
+            .walkthrough-title {
+                page-break-after: avoid;
+                break-after: avoid;
             }
 
             .print-footer {
@@ -1838,10 +1941,23 @@
                 return { errors, hiddenFields };
             }
 
-            // The section's value fields in form order, one per row where it repeats.
-            function collectSectionFields(section) {
+            // The walkthroughs that `visible` or `visibleWhen` hides. validateForm
+            // leaves them out, as it does every field with no value.
+            function findHiddenWalkthroughs(formData, lockedSectionIds = []) {
+                const sections = formData.sections.filter((section) => !lockedSectionIds.includes(section.sectionId));
+                const fields = sections.flatMap((section) => collectSectionFields(section));
+                const isWalkthrough = (field) => Boolean(field) && field.fieldType === "walkthrough";
+                return sections
+                    .flatMap((section) => collectSectionFields(section, isWalkthrough))
+                    .filter((entry) => isFieldHidden(fields, entry))
+                    .map(({ sectionId, tabId, rowIndex, fieldId }) => ({ sectionId, tabId, rowIndex, fieldId }));
+            }
+
+            // The section's value fields (or those isWanted picks) in form order,
+            // one per row where it repeats.
+            function collectSectionFields(section, isWanted = isValueField) {
                 const collect = (fields, tabId, row, rowIndex) => (fields || [])
-                    .filter(isValueField)
+                    .filter((field) => isWanted(field))
                     .map((field) => ({
                         sectionId: section.sectionId ?? null,
                         tabId,
@@ -2212,6 +2328,7 @@
             // validateForm is the contract; the rest is for the renderer.
             return {
                 validateForm,
+                findHiddenWalkthroughs,
                 isValueField,
                 isValueEmpty,
                 isRichtextEmpty,
@@ -2271,7 +2388,7 @@
         } = validationCore;
 
         function isDisplayOnlyField(field) {
-            return Boolean(field) && (field.fieldType === "label" || field.fieldType === "html-block");
+            return Boolean(field) && ["label", "html-block", "walkthrough"].includes(field.fieldType);
         }
 
         // ---------------------------------------------------------------
@@ -3404,6 +3521,18 @@
                 return fieldWrapper;
             }
 
+            if (field.fieldType === "walkthrough") {
+                fieldWrapper.dataset.fieldType = "walkthrough";
+                const label = document.createElement("div");
+                label.className = "field-label";
+                label.id = `${buildControlId(context, field)}-label`;
+                label.textContent = field.fieldLabel || "";
+                const steps = renderWalkthroughSteps(field.steps);
+                steps.setAttribute("aria-labelledby", label.id);
+                fieldWrapper.append(label, steps);
+                return fieldWrapper;
+            }
+
             const controlId = buildControlId(context, field);
             const valueRef = createValueRef(context, field);
             const bundle = createFieldControlBundle(context, field, controlId, valueRef);
@@ -3501,6 +3630,103 @@
             applyFollowUpPresentation(entry);
 
             return fieldWrapper;
+        }
+
+        // A walkthrough is data, not authored HTML: every element is built here
+        // and every string in it is shown as plain text.
+        function renderWalkthroughSteps(steps) {
+            const list = document.createElement("ol");
+            list.className = "walkthrough";
+            // Safari stops announcing a list once its markers are styled away.
+            list.setAttribute("role", "list");
+
+            (Array.isArray(steps) ? steps : []).forEach((step, index) => {
+                const item = document.createElement("li");
+                item.className = "walkthrough-step";
+
+                const title = document.createElement("p");
+                title.className = "walkthrough-title";
+                const number = document.createElement("span");
+                number.className = "walkthrough-number";
+                number.textContent = `Step ${index + 1}`;
+                title.append(number, " ", step.title || "");
+                item.append(title, renderWalkthroughImage(step.image || {}));
+
+                if (step.caption) {
+                    const caption = document.createElement("p");
+                    caption.className = "walkthrough-caption";
+                    caption.textContent = step.caption;
+                    item.appendChild(caption);
+                }
+
+                list.appendChild(item);
+            });
+
+            return list;
+        }
+
+        function renderWalkthroughImage(image) {
+            const src = resolveWalkthroughImageSrc(image.src);
+            if (!src) {
+                return renderMissingImage(image.alt, "This image was not loaded: its address is not one a form may use.");
+            }
+
+            const img = document.createElement("img");
+            img.className = "walkthrough-image";
+            img.alt = image.alt || "";
+            img.addEventListener("error", function handleImageError() {
+                img.replaceWith(renderMissingImage(image.alt, "This image could not be loaded."));
+            });
+            img.src = src;
+            return img;
+        }
+
+        function renderMissingImage(alt, message) {
+            const box = document.createElement("div");
+            box.className = "walkthrough-missing";
+
+            const altText = document.createElement("p");
+            altText.className = "walkthrough-missing-alt";
+            altText.textContent = alt || "";
+
+            const note = document.createElement("p");
+            note.className = "field-help";
+            note.textContent = message;
+
+            box.append(altText, note);
+            return box;
+        }
+
+        // The full address of an image a walkthrough may load, or "" when src is
+        // not an https: address, a data: address of a PNG, JPEG, GIF or WebP
+        // image, or an address relative to this page.
+        function resolveWalkthroughImageSrc(src) {
+            if (!isNonEmptyString(src)) {
+                return "";
+            }
+
+            const parse = (address, base) => {
+                try {
+                    return new URL(address, base);
+                } catch (error) {
+                    return null;
+                }
+            };
+
+            const absolute = parse(src);
+            if (absolute) {
+                const isAllowed = absolute.protocol === "https:"
+                    || /^data:image\/(png|jpeg|gif|webp)[;,]/i.test(absolute.href);
+                return isAllowed ? absolute.href : "";
+            }
+
+            // "//host/image.png" has no scheme but names another host, so it is
+            // not relative to this page.
+            const page = new URL(document.baseURI);
+            const relative = parse(src, page);
+            return relative && relative.protocol === page.protocol && relative.host === page.host
+                ? relative.href
+                : "";
         }
 
         function buildEntryKey(context, field) {
@@ -5307,6 +5533,7 @@
             state.validation = validationCore.validateForm(state.formData, lockedSectionIds);
 
             applyConditionalVisibility();
+            applyWalkthroughVisibility(lockedSectionIds);
             revalidateAllFields();
             revalidateRepeatingBounds();
             updateValidationSummary();
@@ -5317,6 +5544,15 @@
             for (const entry of state.registryEntries) {
                 entry.isConditionallyHidden = hiddenKeys.has(entry.entryKey);
                 entry.wrapper.classList.toggle("is-conditionally-hidden", entry.isConditionallyHidden);
+            }
+        }
+
+        function applyWalkthroughVisibility(lockedSectionIds) {
+            const hiddenKeys = new Set(
+                validationCore.findHiddenWalkthroughs(state.formData, lockedSectionIds).map(buildLocationKey)
+            );
+            for (const wrapper of formSections.querySelectorAll('.field[data-field-type="walkthrough"]')) {
+                wrapper.classList.toggle("is-conditionally-hidden", hiddenKeys.has(buildLocationKey(wrapper.dataset)));
             }
         }
 

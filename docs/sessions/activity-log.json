@@ -176,6 +176,13 @@
       "dateTime": "2026-12-24T04:49:03.314000-05:00",
       "task": "Make the accessibility suite pass on Linux, where CI runs it. Reproduce the CI failures in the Playwright Linux container with Podman; let the top bar file name wrap instead of clipping; have the keyboard walk ask the browser whether links are on Tab; keep code in authored HTML as large as the text around it in print; give date and time controls their focus ring in Linux WebKit; run the whole suite in the container on the changed tree; and record the lesson and the container command in lessons-learned.md and README.md. No test is skipped, no assertion is weakened, the page tests for no browser by name, and @playwright/test keeps its version.",
       "releasable": false
+    },
+    {
+      "kind": "task-declaration",
+      "sessionNumber": 18,
+      "dateTime": "2026-12-25T08:56:15.522000-05:00",
+      "task": "Add a display-only `walkthrough` field type that shows a workflow as an ordered series of steps, each with a number, a title, an image and an optional caption. The schema gains the type; the renderer builds every element itself from plain text, loads only https:, data: PNG/JPEG/GIF/WebP and relative image addresses, shows the alt text and a message where an image is refused or fails, hides and shows the field by visibleWhen, prints every step, and keeps the field unchanged in what is saved and submitted. A sample with screenshots of the renderer's own samples, tests in all three engines, and the documents go with it. The sanitizer's list, the postMessage protocol version and what the validation core returns for existing forms do not change. The slide show and video are Sessions 19 and 20.",
+      "releasable": false
     }
   ]
 }

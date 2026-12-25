@@ -29,6 +29,24 @@ function formWithField(field) {
   };
 }
 
+/** A walkthrough that uses every property its steps may have. */
+function walkthrough() {
+  return {
+    fieldId: 'flow',
+    fieldLabel: 'The new flow',
+    fieldType: 'walkthrough',
+    steps: [
+      {
+        stepId: 'open',
+        title: 'Open the list',
+        image: { src: 'media/open.png', alt: 'A list of three requests', sha256: '0123456789abcdef'.repeat(4) },
+        caption: 'The newest request is first.',
+      },
+      { stepId: 'choose', title: 'Choose one', image: { src: 'https://example.com/choose.png', alt: 'One request, open' } },
+    ],
+  };
+}
+
 test.describe('form schema', () => {
   test('compiles and refuses an empty object', () => {
     // Requiring the helper compiles the schema in strict mode; a schema mistake throws here.
@@ -136,6 +154,92 @@ test.describe('form schema', () => {
         params: { additionalProperty: 'value' },
       }),
     );
+  });
+
+  test('accepts a full walkthrough', () => {
+    const result = validateForm(formWithField({ ...walkthrough(), visible: true, visibleWhen: { fieldId: 'other', operator: 'notEmpty' } }));
+    expect(result.valid, JSON.stringify(result.errors, null, 2)).toBe(true);
+  });
+
+  test('refuses a walkthrough with no steps, or a step missing a required property', () => {
+    const steps = '/sections/0/fields/0/steps';
+    expect(validateForm(formWithField({ ...walkthrough(), steps: [] })).errors).toContainEqual(
+      expect.objectContaining({ keyword: 'minItems', instancePath: steps }),
+    );
+
+    for (const [path, missingProperty] of [
+      [`${steps}/0`, 'stepId'],
+      [`${steps}/0`, 'title'],
+      [`${steps}/0`, 'image'],
+      [`${steps}/0/image`, 'src'],
+      [`${steps}/0/image`, 'alt'],
+    ]) {
+      const field = walkthrough();
+      const [step] = field.steps;
+      delete (path.endsWith('/image') ? step.image : step)[missingProperty];
+      const result = validateForm(formWithField(field));
+      expect(result.valid, `no ${missingProperty}`).toBe(false);
+      expect(result.errors).toContainEqual(
+        expect.objectContaining({ keyword: 'required', instancePath: path, params: { missingProperty } }),
+      );
+    }
+  });
+
+  test('refuses an empty title or alt, and a sha256 that is not 64 lower case hexadecimal digits', () => {
+    for (const change of [
+      (step) => { step.title = ''; },
+      (step) => { step.image.alt = ''; },
+      (step) => { step.image.sha256 = 'a'.repeat(63); },
+      (step) => { step.image.sha256 = 'A'.repeat(64); },
+    ]) {
+      const field = walkthrough();
+      change(field.steps[0]);
+      expect(validateForm(formWithField(field)).valid, change.toString()).toBe(false);
+    }
+  });
+
+  test('refuses two steps of one walkthrough with the same stepId, in a section and in a tab', () => {
+    const field = walkthrough();
+    field.steps[1].stepId = field.steps[0].stepId;
+    const tabbed = {
+      formTitle: 'Schema probe',
+      sections: [{
+        sectionId: 'probe',
+        sectionTitle: 'Probe',
+        sectionType: 'tabbed',
+        tabs: [{ tabId: 'one', tabTitle: 'One', fields: [field] }],
+      }],
+    };
+    for (const [form, path] of [
+      [formWithField(field), '/sections/0/fields/0/steps/1/stepId'],
+      [tabbed, '/sections/0/tabs/0/fields/0/steps/1/stepId'],
+    ]) {
+      const result = validateForm(form);
+      expect(result.valid).toBe(false);
+      expect(result.errors).toEqual([
+        expect.objectContaining({ keyword: 'uniqueStepId', instancePath: path, params: { stepId: 'open' } }),
+      ]);
+    }
+  });
+
+  test('refuses an unknown property on a walkthrough, its steps and their images', () => {
+    for (const [path, target] of [
+      ['', (field) => field],
+      ['/steps/0', (field) => field.steps[0]],
+      ['/steps/0/image', (field) => field.steps[0].image],
+    ]) {
+      const field = walkthrough();
+      target(field).colour = 'red';
+      const result = validateForm(formWithField(field));
+      expect(result.valid).toBe(false);
+      expect(result.errors).toContainEqual(
+        expect.objectContaining({
+          keyword: 'additionalProperties',
+          instancePath: `/sections/0/fields/0${path}`,
+          params: { additionalProperty: 'colour' },
+        }),
+      );
+    }
   });
 
   test('accepts a full assignment and refuses one missing issuedTo or with an unknown property', () => {

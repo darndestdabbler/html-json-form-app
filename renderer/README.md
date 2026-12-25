@@ -65,6 +65,8 @@ adds a pass in real Safari. Older browser releases are not supported.
 - Field types: `text`, `textarea`, `number`, `currency`, `date`, `time`,
   `datetime`, `email`, `phone`, `checkbox`, `checkbox-group`, `radio`,
   `dropdown`, and static `label`.
+- `walkthrough`: a workflow shown as numbered steps, each with a title, an
+  image and a caption, on screen and in print.
 - Validation: `required`, `minLength`/`maxLength`, `pattern`,
   `min`/`max`/`step`, `inputMask` for text and phone fields, and simple
   cross-field `customRule` expressions.

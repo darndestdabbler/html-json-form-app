@@ -29,6 +29,9 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 15 | An optional `assignment` block that says where a copy came from | no | 2026-12-23 |
 | 16 | A validation core with no DOM, that a server can run | no | 2026-12-24 |
 | 17 | Pass the accessibility suite on the Linux runner | no | 2026-12-24 |
+| 18 | A `walkthrough` field that shows a workflow as a series of steps | no | 2026-12-25 |
+| 19 | The slide show, and questions that point at a step | — | not declared |
+| 20 | A step can be a screen recording | — | not declared |
 
 ### Session 1 — Author or import the change plan
 
@@ -156,3 +159,9 @@ Move the renderer's validation rules into a DOM-free core that a server can run:
 **Releasable: no.**
 
 Make the accessibility suite pass on Linux, where CI runs it. Reproduce the CI failures in the Playwright Linux container with Podman; let the top bar file name wrap instead of clipping; have the keyboard walk ask the browser whether links are on Tab; keep code in authored HTML as large as the text around it in print; give date and time controls their focus ring in Linux WebKit; run the whole suite in the container on the changed tree; and record the lesson and the container command in lessons-learned.md and README.md. No test is skipped, no assertion is weakened, the page tests for no browser by name, and @playwright/test keeps its version.
+
+### Session 18 — A `walkthrough` field that shows a workflow as a series of steps
+
+**Releasable: no.**
+
+Add a display-only `walkthrough` field type that shows a workflow as an ordered series of steps, each with a number, a title, an image and an optional caption. The schema gains the type; the renderer builds every element itself from plain text, loads only https:, data: PNG/JPEG/GIF/WebP and relative image addresses, shows the alt text and a message where an image is refused or fails, hides and shows the field by visibleWhen, prints every step, and keeps the field unchanged in what is saved and submitted. A sample with screenshots of the renderer's own samples, tests in all three engines, and the documents go with it. The sanitizer's list, the postMessage protocol version and what the validation core returns for existing forms do not change. The slide show and video are Sessions 19 and 20.

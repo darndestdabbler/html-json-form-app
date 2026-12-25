@@ -33,14 +33,14 @@ lists each and the warning that tells them when the renderer can tell.
 
 | SC | Name | Level | Applies | How the renderer meets it | What shows it |
 | --- | --- | --- | --- | --- | --- |
-| 1.1.1 | Non-text content | A | Yes | Renderer icons are text or hidden from assistive technology; the logo takes `branding.logoAlt`, which the schema requires whenever `logoUrl` is set; an authored image with no `alt` is warned about at load. | `axe-core scan: ${sampleName}`; `collectAuthoredHtmlWarnings: image without alt, link without text, h4 before h3` |
+| 1.1.1 | Non-text content | A | Yes | Renderer icons are text or hidden from assistive technology; the logo takes `branding.logoAlt`, which the schema requires whenever `logoUrl` is set; an authored image with no `alt` is warned about at load. Every image in a `walkthrough` has an `alt`, which the schema requires and does not let be empty; an image that is refused or fails to load shows its `alt` as text. | `axe-core scan: ${sampleName}`; `collectAuthoredHtmlWarnings: image without alt, link without text, h4 before h3`; `shows the label, then every step in order with its number, title, image and caption`; `an image that fails to load shows its alt and a message, and the form still works`; `refuses an empty title or alt, and a sha256 that is not 64 lower case hexadecimal digits` |
 | 1.2.1 | Audio-only and video-only (prerecorded) | A | No: the sanitizer strips `audio`, `video`, `iframe`, `object` and `embed`, so a form cannot carry media. | — | `disallowed tags are stripped while surrounding text is preserved` |
 | 1.2.2 | Captions (prerecorded) | A | No: no media (see 1.2.1). | — | `disallowed tags are stripped while surrounding text is preserved` |
 | 1.2.3 | Audio description or media alternative (prerecorded) | A | No: no media (see 1.2.1). | — | `disallowed tags are stripped while surrounding text is preserved` |
 | 1.2.4 | Captions (live) | AA | No: no media (see 1.2.1). | — | `disallowed tags are stripped while surrounding text is preserved` |
 | 1.2.5 | Audio description (prerecorded) | AA | No: no media (see 1.2.1). | — | `disallowed tags are stripped while surrounding text is preserved` |
-| 1.3.1 | Info and relationships | A | Yes | Native labels, `fieldset`/`legend` and radio groups, real headings, `header`/`aside`/`main` landmarks, tab roles on tabbed sections, tables only from authored table markup; an authored `h4` with no `h3` before it is warned about. | `axe-core scan: ${sampleName}`; `axe-core state: each tab of a tabbed section`; `collectAuthoredHtmlWarnings: image without alt, link without text, h4 before h3` |
-| 1.3.2 | Meaningful sequence | A | Yes | The DOM order is the reading order; no CSS reorders content. Tab order follows document order. Whether the order makes sense is also a judgment: manual. | `keyboard: Tab from the top reaches and leaves every control in document order — ${sample}`; manual |
+| 1.3.1 | Info and relationships | A | Yes | Native labels, `fieldset`/`legend` and radio groups, real headings, `header`/`aside`/`main` landmarks, tab roles on tabbed sections, tables only from authored table markup; an authored `h4` with no `h3` before it is warned about. A `walkthrough` is an ordered list named by its field label. | `axe-core scan: ${sampleName}`; `shows the label, then every step in order with its number, title, image and caption`; `axe-core state: each tab of a tabbed section`; `collectAuthoredHtmlWarnings: image without alt, link without text, h4 before h3` |
+| 1.3.2 | Meaningful sequence | A | Yes | The DOM order is the reading order; no CSS reorders content. Tab order follows document order. The steps of a `walkthrough` are numbered in words and follow the order of the file. Whether the order makes sense is also a judgment: manual. | `shows the label, then every step in order with its number, title, image and caption`; `keyboard: Tab from the top reaches and leaves every control in document order — ${sample}`; manual |
 | 1.3.3 | Sensory characteristics | A | Yes | The renderer's instructions name controls by their text ("Add Row", "Mark Feedback as Complete"), not by shape, place or colour. Authored instructions are the author's. | manual |
 | 1.3.4 | Orientation | AA | Yes | No orientation lock; the layout reflows for portrait widths down to 320 px. | `reflow at ${width}px: ${sample}` |
 | 1.3.5 | Identify input purpose | AA | Yes | A text, email or phone field may set `autocomplete` in the form file; the schema accepts only HTML autofill token lists, and the renderer puts it on the control, in every repeating row too. Choosing it is the author's (see the author's part). | `input purpose: every field with autocomplete renders it on its control — ${sample}`; `accepts HTML autofill token lists and refuses anything else as autocomplete` |
@@ -48,8 +48,8 @@ lists each and the warning that tells them when the renderer can tell.
 | 1.4.2 | Audio control | A | No: no audio (the sanitizer strips media; see 1.2.1). | — | `disallowed tags are stripped while surrounding text is preserved` |
 | 1.4.3 | Contrast (minimum) | AA | Yes | The renderer's palette clears 4.5:1 (3:1 for large text) on every sample; no gradient sits under text, so axe can decide every element. Authored HTML cannot set colour. Brand colours that fail are warned about at load, non-blocking. | `axe-core scan: ${sampleName}`; `collectContrastWarnings: skips when colors missing, flags failing pairs, passes good pairs`; `validation summary surfaces non-blocking brand-contrast warnings` |
 | 1.4.4 | Resize text | AA | Yes | Sizes are in relative units and the layout reflows; 640 px wide is a 1280 px window at 200%. The page at 200% browser zoom is also checked by hand. | `reflow at ${width}px: ${sample}`; manual |
-| 1.4.5 | Images of text | AA | Yes | The renderer draws no images of text. A logo is exempt. An authored image of text is the author's. | manual |
-| 1.4.10 | Reflow | AA | Yes | At 320 px wide nothing scrolls sideways and no control is cut off; the top bar wraps and navigation becomes a Jump to Section control. | `reflow at ${width}px: ${sample}`; `axe-core state: the narrow layout with Jump to Section open` |
+| 1.4.5 | Images of text | AA | Yes | The renderer draws no images of text. A logo is exempt. An authored image of text is the author's; a screenshot or mockup in a `walkthrough` is essential to what it shows, and its `alt` says it in text. | manual |
+| 1.4.10 | Reflow | AA | Yes | At 320 px wide nothing scrolls sideways and no control is cut off; the top bar wraps and navigation becomes a Jump to Section control. A `walkthrough` image shrinks to the width of its step. | `reflow at ${width}px: ${sample}`; `an image wider than the form is drawn no wider than its step`; `axe-core state: the narrow layout with Jump to Section open` |
 | 1.4.11 | Non-text contrast | AA | Yes | Every input, select and editor border, in every tab, at load and with errors showing (and in the AI-suggested state), and every focus ring clear 3:1 against what is behind them, on brand surfaces too (the top-bar ring switches to black or white). Native checkboxes and radios are drawn by the browser, unrestyled, and so exempt. | `focus indicator and input boundary >= 3:1 on every kind of control at ${viewport.width}px — ${sampleName}`; `input boundary >= 3:1 on every input in its error and AI-suggested states`; `input boundary check reaches inputs on a later tab (guard)` |
 | 1.4.12 | Text spacing | AA | Yes | With line height 1.5, paragraph spacing 2em, letter spacing 0.12em and word spacing 0.16em applied to everything, no text is clipped or overlaps and no control is cut off. | `text spacing: ${sample}` |
 | 1.4.13 | Content on hover or focus | AA | Yes | The renderer shows no content of its own on hover or focus; the Add Row and Remove Row hints are native `title` tooltips, which the browser controls. | manual |
@@ -95,6 +95,7 @@ panel and the validation summary.
 | --- | --- | --- |
 | Brand colours (`branding.colors`) | 1.4.3 | A "Brand contrast" warning for each pair below 4.5:1, with the measured ratio. |
 | An image in question HTML, an html-block or the footer | 1.1.1 | An "Authored content" warning when an image has no `alt`. Use `alt=""` only for a decorative image. |
+| The `alt` of each `walkthrough` image | 1.1.1, 1.4.5 | Schema validation: `alt` is required and not empty. Whether it says what the image shows, including the text in a screenshot that matters, is checked by hand. |
 | A link in authored HTML | 2.4.4 | An "Authored content" warning when a link has no text (or holds no image with `alt`). |
 | Headings in authored HTML | 1.3.1 | An "Authored content" warning when an `h4` has no `h3` before it in the same block. |
 | A field's question HTML (`questionHtml`) | 4.1.2, 2.4.6 | An "Authored content" warning when it has no text; the renderer shows the `fieldLabel` in its place so the field keeps a name. |
@@ -159,7 +160,9 @@ manual above.
    no moving or flashing content and no second page has been added
    (2.2.1, 2.2.2, 2.3.1, 2.4.5).
 9. **Images of text and language.** Confirm the samples carry no images
-   of text and are written in English (1.4.5, 3.1.2).
+   of text other than the screenshots in `walkthrough.form.json`, that the
+   `alt` of each screenshot says what it shows, and that the samples are
+   written in English (1.1.1, 1.4.5, 3.1.2).
 10. **Real Safari with VoiceOver.** On a Mac with current Safari, or an
     iPhone with Safari, turn VoiceOver on and use the hosted renderer:
     - open `employee-onboarding.form.json` with **Open** (a file picker in
@@ -175,7 +178,7 @@ manual above.
 
 ## Sign-off
 
-Record last revised 2026-12-04. Each release adds a row once the automated
+Record last revised 2026-12-25. Each release adds a row once the automated
 suite passes and the manual checklist has been run. The real Safari pass
 (item 10) needs a Mac or an iPhone, and may be run by another person, so
 each release signs it in its own row of the second table.

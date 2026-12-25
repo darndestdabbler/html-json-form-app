@@ -1183,6 +1183,97 @@
       },
       "additionalProperties": false
     },
+    "walkthroughImage": {
+      "type": "object",
+      "description": "The image of one walkthrough step.",
+      "required": [
+        "src",
+        "alt"
+      ],
+      "properties": {
+        "src": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Where the image is: an https: address, a data: address of a PNG, JPEG, GIF or WebP image, or a relative address, which is resolved against the renderer's page and not against the form file. The renderer loads nothing else; it shows alt and a message instead."
+        },
+        "alt": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the image shows, in plain text. Never empty: a step's image is never decoration."
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "SHA-256 of the image's bytes, in lower case hexadecimal. The renderer does not check it; it is kept in what is saved and submitted, as a record of which image the person was shown."
+        }
+      },
+      "additionalProperties": false
+    },
+    "walkthroughStep": {
+      "type": "object",
+      "description": "One step of a walkthrough.",
+      "required": [
+        "stepId",
+        "title",
+        "image"
+      ],
+      "properties": {
+        "stepId": {
+          "$ref": "#/$defs/identifier",
+          "description": "Names the step. Each stepId is used once in its field; JSON Schema cannot state that, so whoever writes or checks a form checks it as well."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Plain text, shown beside the step number."
+        },
+        "image": {
+          "$ref": "#/$defs/walkthroughImage"
+        },
+        "caption": {
+          "type": "string",
+          "description": "Plain text shown under the image."
+        }
+      },
+      "additionalProperties": false
+    },
+    "walkthroughField": {
+      "type": "object",
+      "description": "Display-only field that shows a workflow as a series of steps, each with a title, an image and an optional caption. Carries no value and is skipped by validation and the pre-fill issues panel. Everything in it is data: the renderer builds the elements and shows titles and captions as plain text.",
+      "required": [
+        "fieldId",
+        "fieldLabel",
+        "fieldType",
+        "steps"
+      ],
+      "properties": {
+        "fieldId": {
+          "$ref": "#/$defs/identifier"
+        },
+        "fieldLabel": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fieldType": {
+          "const": "walkthrough"
+        },
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "description": "The steps, in the order they are shown.",
+          "items": {
+            "$ref": "#/$defs/walkthroughStep"
+          }
+        },
+        "visible": {
+          "type": "boolean"
+        },
+        "visibleWhen": {
+          "$ref": "#/$defs/visibleWhen"
+        }
+      },
+      "additionalProperties": false
+    },
     "field": {
       "oneOf": [
         {
@@ -1229,6 +1320,9 @@
         },
         {
           "$ref": "#/$defs/htmlBlockField"
+        },
+        {
+          "$ref": "#/$defs/walkthroughField"
         },
         {
           "$ref": "#/$defs/richtextField"

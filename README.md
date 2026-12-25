@@ -72,11 +72,14 @@ The schema is [`schemas/form-schema.json`](https://github.com/darndestdabbler/ht
 - [`richtext-and-repeating.form.json`](renderer/samples/richtext-and-repeating.form.json) — rich text and a repeating section with row bounds
 - [`ai-question-html.form.json`](renderer/samples/ai-question-html.form.json) — question text written as sanitized HTML
 - [`follow-up-review.form.json`](renderer/samples/follow-up-review.form.json) — a second-round form with follow-ups and navigation counts
+- [`walkthrough.form.json`](renderer/samples/walkthrough.form.json) — a workflow shown as numbered steps with screenshots, and a question about it
 - [`access-coded-sample.form.json`](renderer/samples/access-coded-sample.form.json) — a section behind an access code
 - [`branded-contact.form.json`](renderer/samples/branded-contact.form.json), [`branded-footer-favicon.form.json`](renderer/samples/branded-footer-favicon.form.json), [`branded-text-footer.form.json`](renderer/samples/branded-text-footer.form.json) — branding, footers and favicon
 - [`broken-prefill.form.json`](renderer/samples/broken-prefill.form.json) — pre-filled values that fail validation, shown in the pre-fill issues panel
 - [`contrast-failing.form.json`](renderer/samples/contrast-failing.form.json) — a brand palette that fails the contrast checks
 - [`xss-regression.form.json`](renderer/samples/xss-regression.form.json) — malicious payloads the sanitizer strips; a test fixture, not a model to copy
+
+To ask whether a workflow is right, use a `walkthrough` field: numbered steps, each with a title, an image and a caption, followed by your questions about them. Use it for mockups before the work starts and for screenshots after it is done. For each image, write `alt` that says what the image shows, for someone who cannot see it; it is required and never empty. A form you send as a file carries its images as `data:` or `https:` addresses, because the renderer cannot read files that sit beside the form. See [the field's reference](schemas/README.md#workflow-steps--walkthrough).
 
 Leave out the top-level `assignment` block. The host that issues the form to a person writes it; if a file you are revising already has one, keep it as it is.
 

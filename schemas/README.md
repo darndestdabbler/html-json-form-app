@@ -56,6 +56,7 @@ logic and any external producer stay consistent.
 | `currency` | `number` or `null` | Numeric entry formatted by the renderer |
 | `label` | `fieldLabel` text | Static instructional/display text rendered from `fieldLabel` |
 | `html-block` | none — display-only | Renders sanitized AI-authored HTML between fields. Requires `questionHtml`; forbids `value`. Skipped by validation and the pre-fill issues panel. See AI-authored question presentation below |
+| `walkthrough` | none — display-only | Shows a workflow as numbered steps, each with a title, an image and an optional caption. Requires `steps`; forbids `value`. Skipped by validation and the pre-fill issues panel. See Workflow steps below |
 
 ## Input purpose — `autocomplete`
 
@@ -90,6 +91,7 @@ the form:
 | What the author writes | Criterion | What tells them |
 | --- | --- | --- |
 | `branding.colors` | 1.4.3 | A "Brand contrast" warning for each pair below 4.5:1. |
+| The `alt` of each `walkthrough` image | 1.1.1 | Schema validation: required and not empty. Whether it says what the image shows, no check can tell. |
 | An image in `questionHtml`, an `html-block` or `footer.html` | 1.1.1 | An "Authored content" warning for an image with no `alt`. |
 | A link in authored HTML | 2.4.4 | An "Authored content" warning for a link with no text. |
 | Headings in authored HTML | 1.3.1 | An "Authored content" warning for an `h4` with no `h3` before it. |
@@ -330,6 +332,58 @@ img[src, alt, width, height] mark del ins
 
 Future allowlist changes go through a new session set and re-run the mutation-XSS regression tests.
 
+## Workflow steps — `walkthrough`
+
+A `walkthrough` shows a workflow as a series of images, so a person can say whether the flow is right: mockups before the work starts, or screenshots after it. Put the questions about it in the fields that follow.
+
+```json
+{
+  "fieldId": "request-flow",
+  "fieldLabel": "Approving a request",
+  "fieldType": "walkthrough",
+  "steps": [
+    {
+      "stepId": "open-list",
+      "title": "Open the list of requests",
+      "image": {
+        "src": "https://example.com/mockups/list.png",
+        "alt": "A list of three requests, the newest first, each with an Open button.",
+        "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+      },
+      "caption": "Requests waiting longer than two days are marked."
+    }
+  ]
+}
+```
+
+| Property | Required | Meaning |
+| --- | --- | --- |
+| `steps` | yes | At least one step, in the order they are shown. The renderer numbers them. |
+| `stepId` | yes | Names the step: lower case letters, digits and hyphens, used once in the field. |
+| `title` | yes | Plain text beside the step number. |
+| `image.src` | yes | Where the image is; see below. |
+| `image.alt` | yes | What the image shows. Never empty: a step's image is never decoration. |
+| `image.sha256` | no | SHA-256 of the image's bytes, as 64 lower case hexadecimal digits. The renderer does not check it. |
+| `caption` | no | Plain text under the image. |
+
+`visible` and `visibleWhen` work as on other fields. No other property is allowed at any level.
+
+**The three kinds of `src`.** The renderer loads nothing else.
+
+| `src` | Example | Use it when |
+| --- | --- | --- |
+| An `https:` address | `https://example.com/list.png` | The image is hosted where the person can reach it. |
+| A `data:` address of a PNG, JPEG, GIF or WebP image | `data:image/png;base64,…` | The form must carry its images, such as a file sent by email. |
+| A relative address | `samples/media/expense-1-open.png` | The image is served beside the renderer. |
+
+A relative address is resolved against the renderer's page, **not** against the form file: a browser gives a page no way to read the files beside one it was handed. A form opened from a folder therefore carries its images as `data:` or `https:`.
+
+Where an `src` is of another kind, or its image fails to load, the step shows `alt` and a message, and the rest of the form works.
+
+- **Everything is data.** Titles, captions and `alt` are shown as plain text; markup in them is not interpreted. The HTML sanitizer is not involved.
+- **The field is kept as it was written** when the form is saved, completed or submitted to a host. With `sha256` set, a host that signs a response has on record which image the person was shown.
+- **A repeated `stepId` passes a JSON Schema validator**, because JSON Schema has no keyword for that rule. Check it yourself when you write or accept a form; `tests/utils/schema-validator.js` shows how.
+
 ## Branding
 
 The optional top-level `branding` object lets a form definition lightly customize the renderer shell without requiring a build step or custom CSS. It is intentionally limited to avoid committing the renderer to a full theming system.
@@ -438,6 +492,7 @@ Sample `.form.json` files live under `renderer/samples/`:
 - `access-coded-sample.form.json` — a small form with an `accessCode` block; the visible intro section stays in the open while a gated `private-details` section requires the access code
 - `ai-question-html.form.json` — benign demonstration of `questionHtml` on typed fields and a standalone `html-block` between fields
 - `follow-up-review.form.json` — a second-round form: open and addressed `followUp`s (one in a tab that is not the first, one on a blank optional field), a `requiresHumanReview` value, and navigation whose counts and **Needs attention** filter show what is left
+- `walkthrough.form.json` — a `walkthrough` of four steps, with its images in `renderer/samples/media/` named by relative address, and a question about the flow after them
 - `xss-regression.form.json` — deliberately malicious sample for regression testing; surfaces `<script>`, `onerror=`, `javascript:` URIs, and a mutation-XSS template-parsing payload that the sanitizer must strip
 
 Every sample is validated against this schema by `tests/schema.spec.js`, which runs under `npm test`. The spec reads the list of samples from `renderer/samples/`, so a new `*.form.json` file there is checked without editing the spec. It compiles the schema with Ajv in strict mode and leaves `format` unchecked (draft 2020-12 treats it as an annotation); the `pattern`s carry those checks.

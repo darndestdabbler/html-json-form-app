@@ -114,6 +114,36 @@ words themselves should carry the urgency.
 
 ---
 
+## Showing a workflow step by step
+
+When you need someone to say whether a workflow is right, show it to them
+with a `walkthrough` field: mockups before the work starts, or screenshots
+once it is done. Each step has a title, an image and, if you want one, a
+caption. The renderer numbers the steps and prints all of them. Ask your
+questions in the fields after it, and refer to steps by number.
+
+- **Say what each image shows** in its `alt`: the screen, what is filled
+  in, and what has changed since the last step. Someone who cannot see the
+  image answers from this text, so it is required. "Screenshot 2" is not
+  enough.
+- **Choose an address that works where the form is opened.** An image may
+  have an `https:` address, a `data:` address (the image is inside the
+  form file; PNG, JPEG, GIF or WebP), or an address relative to the
+  renderer's page. The renderer cannot read images saved in the same
+  folder as the form, so a form you send by email or share as a file
+  needs `data:` or `https:`.
+- **Keep the pictures small.** A `data:` image makes the form file about a
+  third larger than the image itself.
+- **Write titles and captions as plain text.** Markup is shown as typed.
+
+If an image cannot be loaded, the person sees its `alt` and a message in
+its place.
+
+`renderer/samples/walkthrough.form.json` is a working example, and
+`schemas/README.md` lists every property.
+
+---
+
 ## Asking for a follow-up
 
 When a form comes back and an answer needs another look, add a

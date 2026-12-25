@@ -10,6 +10,7 @@ const { test, expect } = require('@playwright/test');
 
 const RENDERER_PATH = path.join(__dirname, '..', 'renderer', 'index.html');
 const SAMPLES_DIR = path.join(__dirname, '..', 'renderer', 'samples');
+const SAMPLE_NAMES = fs.readdirSync(SAMPLES_DIR).filter((name) => name.endsWith('.form.json'));
 const BEGIN = '// BEGIN validation core';
 const END = '// END validation core';
 
@@ -160,9 +161,41 @@ test.describe('validation core: rules', () => {
   }
 
   test('display-only and unsupported field types are skipped', () => {
-    const skipped = ['label', 'html-block', 'signature'].map((type) =>
+    const skipped = ['label', 'html-block', 'walkthrough', 'signature'].map((type) =>
       field(type, type, undefined, { required: true, visible: false }));
     expect(validate(form(standard('s', skipped)))).toEqual({ errors: [], hiddenFields: [] });
+  });
+
+  test('findHiddenWalkthroughs lists the walkthroughs a rule hides, and no other field', () => {
+    const shownWhen = (value) => ({ visibleWhen: { fieldId: 'choice', operator: 'equals', value } });
+    const walkthroughs = [
+      field('plain', 'walkthrough', undefined),
+      field('never', 'walkthrough', undefined, { visible: false }),
+      field('met', 'walkthrough', undefined, shownWhen('yes')),
+      field('unmet', 'walkthrough', undefined, shownWhen('no')),
+      field('text', 'text', '', shownWhen('no')),
+    ];
+    const data = form(
+      standard('s', [field('choice', 'text', 'yes'), ...walkthroughs]),
+      tabbed('t', { one: walkthroughs }),
+      repeating('r', [field('choice', 'text'), ...walkthroughs], [{ choice: 'yes' }, { choice: 'no' }]),
+    );
+    const hidden = (...locked) => JSON.parse(JSON.stringify(core.findHiddenWalkthroughs(data, ...locked)))
+      .map((entry) => [entry.sectionId, entry.tabId, entry.rowIndex, entry.fieldId]);
+    const outsideRows = [
+      ['s', null, null, 'never'],
+      ['s', null, null, 'unmet'],
+      ['t', 'one', null, 'never'],
+      ['t', 'one', null, 'unmet'],
+    ];
+    expect(hidden()).toEqual([
+      ...outsideRows,
+      ['r', null, 0, 'never'],
+      ['r', null, 0, 'unmet'],
+      ['r', null, 1, 'never'],
+      ['r', null, 1, 'met'],
+    ]);
+    expect(hidden(['r'])).toEqual(outsideRows);
   });
 
   test('minRows and maxRows', () => {
@@ -220,7 +253,7 @@ test.describe('validation core: rules', () => {
   });
 
   test('the call changes nothing it is given', () => {
-    for (const name of fs.readdirSync(SAMPLES_DIR)) {
+    for (const name of SAMPLE_NAMES) {
       const text = fs.readFileSync(path.join(SAMPLES_DIR, name), 'utf8');
       const data = JSON.parse(text);
       const locked = ['x'];
@@ -271,7 +304,7 @@ test.describe('validation core: extractPlainText', () => {
 });
 
 test.describe('validation core: the page shows what a server finds', () => {
-  const samples = fs.readdirSync(SAMPLES_DIR)
+  const samples = SAMPLE_NAMES
     .map((name) => ({ name, definition: JSON.parse(fs.readFileSync(path.join(SAMPLES_DIR, name), 'utf8')) }))
     .filter(({ definition }) => !definition.accessCode);
 

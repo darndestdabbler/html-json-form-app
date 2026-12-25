@@ -364,3 +364,40 @@ test.describe('Print & Archive — rendered footer structural assertions', () =>
   });
 
 });
+
+test.describe('Print & Archive — walkthrough', () => {
+  test('every step of the walkthrough sample is in the printed page, in order, with its title and caption', async ({ page }) => {
+    const [{ steps }] = require('../renderer/samples/walkthrough.form.json').sections[0].fields;
+    await page.goto('/index.html?sample=samples/walkthrough.form.json');
+    const images = page.locator('.walkthrough-image');
+    await expect(images).toHaveCount(steps.length);
+    await expect.poll(() => images.evaluateAll((all) =>
+      all.every((img) => /** @type {HTMLImageElement} */ (img).naturalWidth > 0))).toBe(true);
+    await page.emulateMedia({ media: 'print' });
+
+    for (const [index, { title, caption }] of steps.entries()) {
+      const item = page.locator('.walkthrough-step').nth(index);
+      await expect(item.locator('.walkthrough-title')).toHaveText(`Step ${index + 1} ${title}`);
+      await expect(item.locator('.walkthrough-title')).toBeVisible();
+      await expect(item.locator('.walkthrough-image')).toBeVisible();
+      if (caption) await expect(item.locator('.walkthrough-caption')).toHaveText(caption);
+      await expect(item.locator('.walkthrough-image')).toHaveCSS('break-inside', 'avoid');
+    }
+
+    // Everything prints only if the page itself is as tall as the form: on
+    // screen the form scrolls inside a page one window tall.
+    const { pageHeight, bottoms } = await page.evaluate(() => ({
+      pageHeight: document.documentElement.scrollHeight,
+      bottoms: [...document.querySelectorAll('.walkthrough-step, #form-sections')].map((el) => el.getBoundingClientRect().bottom),
+    }));
+    for (const bottom of bottoms) expect(bottom).toBeLessThanOrEqual(pageHeight);
+    const clipping = await page.locator('.walkthrough').evaluate((el) => {
+      const found = [];
+      for (let node = el.parentElement; node; node = node.parentElement) {
+        if (getComputedStyle(node).overflowY !== 'visible') found.push(node.id || node.className || node.tagName);
+      }
+      return found;
+    });
+    expect(clipping, 'ancestors that clip the printed steps').toEqual([]);
+  });
+});
