@@ -384,6 +384,36 @@ Where an `src` is of another kind, or its image fails to load, the step shows `a
 - **The field is kept as it was written** when the form is saved, completed or submitted to a host. With `sha256` set, a host that signs a response has on record which image the person was shown.
 - **A repeated `stepId` passes a JSON Schema validator**, because JSON Schema has no keyword for that rule. Check it yourself when you write or accept a form; `tests/utils/schema-validator.js` shows how.
 
+The person can also look through the steps in a slide show, opened from any step's image or from **View as slide show**.
+
+### Questions about one step — `aboutStep`
+
+Any field that takes an answer may say which step it is about:
+
+```json
+{
+  "fieldId": "sort-order",
+  "fieldLabel": "Is newest first the right order?",
+  "fieldType": "radio",
+  "aboutStep": { "fieldId": "request-flow", "stepId": "open-list" },
+  "options": [
+    { "value": "yes", "label": "Yes" },
+    { "value": "no", "label": "No" }
+  ]
+}
+```
+
+| Property | Required | Meaning |
+| --- | --- | --- |
+| `aboutStep.fieldId` | yes | The `fieldId` of a `walkthrough` in the form. |
+| `aboutStep.stepId` | yes | The `stepId` of one of its steps. |
+
+The renderer shows a button beside the question, such as **See step 1: Open the list of requests**, that opens the slide show at that step. In print the same words stay beside the question.
+
+- **A reference that names no such field or step shows no button**, and the form still opens. JSON Schema cannot check the reference, so check it yourself when you write a form.
+- **No button shows while its walkthrough does not**: while `visible` or `visibleWhen` hides it, or while its section waits for an access code.
+- It has no part in validation, and is kept as it was written when the form is saved or submitted.
+
 ## Branding
 
 The optional top-level `branding` object lets a form definition lightly customize the renderer shell without requiring a build step or custom CSS. It is intentionally limited to avoid committing the renderer to a full theming system.
@@ -492,7 +522,7 @@ Sample `.form.json` files live under `renderer/samples/`:
 - `access-coded-sample.form.json` — a small form with an `accessCode` block; the visible intro section stays in the open while a gated `private-details` section requires the access code
 - `ai-question-html.form.json` — benign demonstration of `questionHtml` on typed fields and a standalone `html-block` between fields
 - `follow-up-review.form.json` — a second-round form: open and addressed `followUp`s (one in a tab that is not the first, one on a blank optional field), a `requiresHumanReview` value, and navigation whose counts and **Needs attention** filter show what is left
-- `walkthrough.form.json` — a `walkthrough` of four steps, with its images in `renderer/samples/media/` named by relative address, and a question about the flow after them
+- `walkthrough.form.json` — a `walkthrough` of four steps, with its images in `renderer/samples/media/` named by relative address, a question about the whole flow after them, and a question about each of two steps (`aboutStep`)
 - `xss-regression.form.json` — deliberately malicious sample for regression testing; surfaces `<script>`, `onerror=`, `javascript:` URIs, and a mutation-XSS template-parsing payload that the sanitizer must strip
 
 Every sample is validated against this schema by `tests/schema.spec.js`, which runs under `npm test`. The spec reads the list of samples from `renderer/samples/`, so a new `*.form.json` file there is checked without editing the spec. It compiles the schema with Ajv in strict mode and leaves `format` unchecked (draft 2020-12 treats it as an annotation); the `pattern`s carry those checks.

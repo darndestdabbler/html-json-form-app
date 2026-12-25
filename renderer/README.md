@@ -66,7 +66,12 @@ adds a pass in real Safari. Older browser releases are not supported.
   `datetime`, `email`, `phone`, `checkbox`, `checkbox-group`, `radio`,
   `dropdown`, and static `label`.
 - `walkthrough`: a workflow shown as numbered steps, each with a title, an
-  image and a caption, on screen and in print.
+  image and a caption, on screen and in print. A step's image, or **View as
+  slide show**, opens the steps in a slide show over the page: Previous and
+  Next, or the Left, Right, Home and End keys; **Play**, which moves on every
+  5 seconds and never starts by itself; **Full screen**; and Close, or
+  Escape. A question with `aboutStep` has a button that opens it at that
+  step.
 - Validation: `required`, `minLength`/`maxLength`, `pattern`,
   `min`/`max`/`step`, `inputMask` for text and phone fields, and simple
   cross-field `customRule` expressions.
@@ -98,6 +103,20 @@ adds a pass in real Safari. Older browser releases are not supported.
   before it. See `docs/accessibility-conformance.md`.
 - Print-friendly layout: toolbars and navigation are hidden, all tab
   panels print so reviewers see every value on paper.
+
+## Full Screen In An Embedded Renderer
+
+A page that shows the renderer in a frame from another origin must let it
+fill the screen:
+
+```html
+<iframe src="https://forms.example.com/index.html?embedded=1" allow="fullscreen"></iframe>
+```
+
+Without `allow="fullscreen"`, or in a browser that does not let a page fill
+the screen (Safari on an iPhone), the slide show has no **Full screen**
+button. It still covers the renderer's window, and everything else in it
+works.
 
 ## Input Mask Behavior
 

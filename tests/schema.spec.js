@@ -242,6 +242,31 @@ test.describe('form schema', () => {
     }
   });
 
+  test('accepts aboutStep on every field type that takes an answer, and refuses it on the others', () => {
+    const aboutStep = { fieldId: 'flow', stepId: 'open' };
+    const options = [{ value: 'a', label: 'A' }];
+    const answered = ['text', 'textarea', 'number', 'date', 'time', 'datetime', 'checkbox', 'email', 'phone', 'currency', 'richtext']
+      .map((fieldType) => ({ fieldType }));
+    const chosen = ['checkbox-group', 'radio', 'dropdown'].map((fieldType) => ({ fieldType, options }));
+    for (const field of [...answered, ...chosen]) {
+      const result = validateForm(formWithField({ fieldId: 'q', fieldLabel: 'Q', ...field, aboutStep }));
+      expect(result.valid, `${field.fieldType}: ${JSON.stringify(result.errors, null, 2)}`).toBe(true);
+    }
+
+    const label = { fieldId: 'q', fieldLabel: 'Q', fieldType: 'label' };
+    for (const field of [label, { ...label, fieldType: 'html-block', questionHtml: '<p>Q</p>' }, walkthrough()]) {
+      expect(validateForm(formWithField({ ...field, aboutStep })).valid, field.fieldType).toBe(false);
+    }
+  });
+
+  test('refuses an aboutStep with no fieldId or stepId, or with an unknown property', () => {
+    const aboutStep = { fieldId: 'flow', stepId: 'open' };
+    for (const value of [{ fieldId: 'flow' }, { stepId: 'open' }, { ...aboutStep, title: 'Open' }, 'open']) {
+      const field = { fieldId: 'q', fieldLabel: 'Q', fieldType: 'text', aboutStep: value };
+      expect(validateForm(formWithField(field)).valid, JSON.stringify(value)).toBe(false);
+    }
+  });
+
   test('accepts a full assignment and refuses one missing issuedTo or with an unknown property', () => {
     const assignment = { projectId: 3, assignmentId: 41, formId: 7, formVersion: 2, issuedTo: 'Avery Stone' };
     const withAssignment = (value) =>

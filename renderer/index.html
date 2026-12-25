@@ -716,6 +716,26 @@
             color: var(--muted);
         }
 
+        .walkthrough-view {
+            justify-self: start;
+        }
+
+        .walkthrough-open {
+            position: relative;
+            display: block;
+            max-width: 100%;
+            padding: 0;
+            border: 0;
+            border-radius: var(--radius-sm);
+            background: none;
+            cursor: zoom-in;
+        }
+
+        .walkthrough-open:focus-visible {
+            outline: 3px solid var(--accent-strong);
+            outline-offset: 2px;
+        }
+
         .walkthrough-image {
             display: block;
             max-width: 100%;
@@ -737,6 +757,82 @@
 
         .walkthrough-missing-alt {
             margin: 0 0 6px;
+        }
+
+        .slide-show {
+            width: 100%;
+            max-width: none;
+            height: 100%;
+            max-height: none;
+            padding: 0;
+            border: 0;
+            color: var(--text);
+        }
+
+        .slide-show-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            height: 100%;
+            padding: 18px 22px;
+            overflow-y: auto;
+            background: #ffffff;
+            overflow-wrap: anywhere;
+        }
+
+        .slide-show-title,
+        .slide-show-caption {
+            margin: 0;
+        }
+
+        .slide-show-title {
+            font-size: 1.25rem;
+        }
+
+        .slide-show-title .walkthrough-number {
+            display: block;
+            font-size: 1rem;
+        }
+
+        /* Takes the height the text and buttons leave. In a very short window
+           it keeps a height that can be seen, and the panel scrolls. */
+        .slide-show-image {
+            flex: 1 0 12rem;
+            height: 0;
+        }
+
+        .slide-show-image .walkthrough-image {
+            width: 100%;
+            height: 100%;
+            border: 0;
+            border-radius: 0;
+            object-fit: contain;
+        }
+
+        .slide-show-controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .slide-show-controls .button[aria-disabled="true"] {
+            cursor: not-allowed;
+            opacity: 0.55;
+            transform: none;
+            box-shadow: none;
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            .slide-show-image > * {
+                animation: slide-show-step 200ms ease;
+            }
+        }
+
+        @keyframes slide-show-step {
+            from {
+                opacity: 0;
+            }
         }
 
         /* Supported ways to call text out in authored HTML (questionHtml,
@@ -1364,11 +1460,19 @@
             font-weight: 700;
         }
 
+        .field-about-step {
+            justify-self: start;
+            padding-block: 5px;
+            text-align: start;
+            overflow-wrap: anywhere;
+        }
+
+        .field-about-step,
         .field-follow-up-action {
             min-height: 32px;
-            padding: 0 12px;
+            padding-inline: 12px;
             border: 1px solid var(--accent);
-            border-radius: 999px;
+            border-radius: 16px;
             background: #ffffff;
             color: var(--accent-strong);
             font: inherit;
@@ -1376,11 +1480,14 @@
             cursor: pointer;
         }
 
+        .field-about-step:hover:enabled,
+        .field-about-step:focus-visible,
         .field-follow-up-action:hover:enabled,
         .field-follow-up-action:focus-visible {
             background: var(--accent-soft);
         }
 
+        .field-about-step:focus-visible,
         .field-follow-up-action:focus-visible {
             outline: 2px solid var(--accent-strong);
             outline-offset: 2px;
@@ -1507,6 +1614,8 @@
             .canvas-form-meta,
             .unsupported-note,
             .save-toast,
+            .walkthrough-view,
+            .slide-show,
             .branding-footer {
                 display: none !important;
             }
@@ -1550,6 +1659,17 @@
 
             .field-follow-up-action {
                 display: none;
+            }
+
+            /* Every step prints with its number, so on paper the button's
+               text still says which step the question is about. */
+            .field-about-step {
+                display: block;
+                min-height: 0;
+                padding: 0;
+                border: 0;
+                background: none;
+                color: inherit;
             }
 
             .tab-panel[hidden] {
@@ -1850,6 +1970,21 @@
     </div>
 
     <div id="save-toast" class="save-toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <dialog id="slide-show" class="slide-show" aria-labelledby="slide-show-title">
+        <div id="slide-show-panel" class="slide-show-panel">
+            <h2 id="slide-show-title" class="slide-show-title" aria-live="polite" aria-atomic="true"></h2>
+            <div id="slide-show-image" class="slide-show-image"></div>
+            <p id="slide-show-caption" class="slide-show-caption"></p>
+            <div class="slide-show-controls">
+                <button id="slide-show-previous" class="button secondary" type="button">Previous</button>
+                <button id="slide-show-next" class="button secondary" type="button" autofocus>Next</button>
+                <button id="slide-show-play" class="button secondary" type="button">Play</button>
+                <button id="slide-show-full-screen" class="button secondary" type="button" hidden>Full screen</button>
+                <button id="slide-show-close" class="button" type="button">Close</button>
+            </div>
+        </div>
+    </dialog>
 
     <footer id="print-footer" class="print-footer" aria-hidden="true">
         <p class="print-footer-line">
@@ -2574,6 +2709,21 @@
         const accessCodeGateForm = document.getElementById("access-code-gate-form");
         const accessCodeInput = document.getElementById("access-code-input");
 
+        const slideShow = document.getElementById("slide-show");
+        const slideShowTitle = document.getElementById("slide-show-title");
+        const slideShowImage = document.getElementById("slide-show-image");
+        const slideShowCaption = document.getElementById("slide-show-caption");
+        const slideShowPrevious = document.getElementById("slide-show-previous");
+        const slideShowNext = document.getElementById("slide-show-next");
+        const slideShowPlay = document.getElementById("slide-show-play");
+        const slideShowFullScreen = document.getElementById("slide-show-full-screen");
+        const slideShowClose = document.getElementById("slide-show-close");
+        const slideShowPanel = document.getElementById("slide-show-panel");
+        const SLIDE_PLAY_MS = 5000;
+        // What the open slide show is showing, the control that opened it, and
+        // the timer that moves it on while it plays.
+        const slides = { steps: [], index: 0, opener: null, playTimer: null };
+
         const supportsFileSystemAccess = "showOpenFilePicker" in window && "showSaveFilePicker" in window;
 
         openButton.addEventListener("click", openFormFile);
@@ -2590,6 +2740,18 @@
         fallbackFileInput.addEventListener("change", handleFallbackFileOpen);
         accessCodeGateForm.addEventListener("submit", handleAccessCodeFormSubmit);
         accessCodeInput.addEventListener("keydown", handleAccessCodeKeydown);
+        slideShowPrevious.addEventListener("click", () => moveToSlide(slides.index - 1));
+        slideShowNext.addEventListener("click", () => moveToSlide(slides.index + 1));
+        slideShowPlay.addEventListener("click", toggleSlidePlay);
+        slideShowFullScreen.hidden = !document.fullscreenEnabled;
+        slideShowFullScreen.addEventListener("click", toggleSlideFullScreen);
+        document.addEventListener("fullscreenchange", function handleFullScreenChange() {
+            slideShowFullScreen.textContent = document.fullscreenElement ? "Exit full screen" : "Full screen";
+        });
+        slideShowClose.addEventListener("click", () => slideShow.close());
+        slideShow.addEventListener("close", handleSlideShowClose);
+        // On the document: a click on the image leaves focus on no control.
+        document.addEventListener("keydown", handleSlideShowKeydown);
         jumpSelect.addEventListener("change", () => {
             if (jumpSelect.value) {
                 activateNavigationTarget(jumpSelect.value);
@@ -3188,6 +3350,7 @@
             canvasFormMeta.hidden = false;
             canvasMeta.hidden = false;
             formSections.hidden = false;
+            slideShow.close();
             formSections.replaceChildren();
 
             const brandingSubtitle = (formData.branding && typeof formData.branding.instructionalText === "string" && formData.branding.instructionalText)
@@ -3529,7 +3692,13 @@
                 label.textContent = field.fieldLabel || "";
                 const steps = renderWalkthroughSteps(field.steps);
                 steps.setAttribute("aria-labelledby", label.id);
-                fieldWrapper.append(label, steps);
+                const viewButton = document.createElement("button");
+                viewButton.type = "button";
+                viewButton.className = "button secondary walkthrough-view";
+                viewButton.textContent = "View as slide show";
+                viewButton.setAttribute("aria-describedby", label.id);
+                viewButton.addEventListener("click", () => openSlideShow(field.steps, 0, viewButton));
+                fieldWrapper.append(label, viewButton, steps);
                 return fieldWrapper;
             }
 
@@ -3579,6 +3748,11 @@
                 }
             } else if (bundle.label) {
                 fieldWrapper.appendChild(bundle.label);
+            }
+
+            const aboutStepButton = renderAboutStepButton(field.aboutStep);
+            if (aboutStepButton) {
+                fieldWrapper.appendChild(aboutStepButton);
             }
 
             fieldWrapper.appendChild(bundle.element);
@@ -3650,7 +3824,17 @@
                 number.className = "walkthrough-number";
                 number.textContent = `Step ${index + 1}`;
                 title.append(number, " ", step.title || "");
-                item.append(title, renderWalkthroughImage(step.image || {}));
+                item.append(title, renderWalkthroughImage(step.image || {}, function wrapInButton(img) {
+                    const button = document.createElement("button");
+                    button.type = "button";
+                    button.className = "walkthrough-open";
+                    const action = document.createElement("span");
+                    action.className = "sr-only";
+                    action.textContent = `View step ${index + 1} in the slide show: `;
+                    button.append(action, img);
+                    button.addEventListener("click", () => openSlideShow(steps, index, button));
+                    return button;
+                }));
 
                 if (step.caption) {
                     const caption = document.createElement("p");
@@ -3665,7 +3849,9 @@
             return list;
         }
 
-        function renderWalkthroughImage(image) {
+        // wrapImage may put the image inside another element; a message takes
+        // the place of both where the image cannot be shown.
+        function renderWalkthroughImage(image, wrapImage = (img) => img) {
             const src = resolveWalkthroughImageSrc(image.src);
             if (!src) {
                 return renderMissingImage(image.alt, "This image was not loaded: its address is not one a form may use.");
@@ -3674,11 +3860,12 @@
             const img = document.createElement("img");
             img.className = "walkthrough-image";
             img.alt = image.alt || "";
+            const shown = wrapImage(img);
             img.addEventListener("error", function handleImageError() {
-                img.replaceWith(renderMissingImage(image.alt, "This image could not be loaded."));
+                shown.replaceWith(renderMissingImage(image.alt, "This image could not be loaded."));
             });
             img.src = src;
-            return img;
+            return shown;
         }
 
         function renderMissingImage(alt, message) {
@@ -3727,6 +3914,128 @@
             return relative && relative.protocol === page.protocol && relative.host === page.host
                 ? relative.href
                 : "";
+        }
+
+        // The button that shows the step a question is about, or null when
+        // aboutStep names no step of a walkthrough the person may see.
+        function renderAboutStepButton(aboutStep) {
+            if (!aboutStep) {
+                return null;
+            }
+
+            const walkthrough = state.formData.sections
+                .filter((section) => !isSectionLocked(section.sectionId))
+                .flatMap((section) => [section, ...(section.tabs || [])])
+                .flatMap((holder) => holder.fields || [])
+                .find((field) => field.fieldType === "walkthrough" && field.fieldId === aboutStep.fieldId);
+            const steps = walkthrough && Array.isArray(walkthrough.steps) ? walkthrough.steps : [];
+            const index = steps.findIndex((step) => step.stepId === aboutStep.stepId);
+            if (index === -1) {
+                return null;
+            }
+
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "field-about-step";
+            button.dataset.walkthroughId = aboutStep.fieldId;
+            button.textContent = `See step ${index + 1}: ${steps[index].title || ""}`;
+            button.addEventListener("click", () => openSlideShow(steps, index, button));
+            return button;
+        }
+
+        function openSlideShow(steps, index, opener) {
+            slides.steps = steps;
+            slides.opener = opener;
+            slideShowPlay.hidden = steps.length < 2;
+            goToSlide(index);
+            slideShow.showModal();
+        }
+
+        function goToSlide(index) {
+            const step = slides.steps[index];
+            if (!step) {
+                return;
+            }
+
+            slides.index = index;
+            const number = document.createElement("span");
+            number.className = "walkthrough-number";
+            number.textContent = `Step ${index + 1} of ${slides.steps.length}`;
+            slideShowTitle.replaceChildren(number, " ", step.title || "");
+            slideShowImage.replaceChildren(renderWalkthroughImage(step.image || {}));
+            slideShowCaption.textContent = step.caption || "";
+            slideShowCaption.hidden = !step.caption;
+            // Not `disabled`, which would drop the focus of the button just used.
+            slideShowPrevious.setAttribute("aria-disabled", String(index === 0));
+            slideShowNext.setAttribute("aria-disabled", String(index === slides.steps.length - 1));
+        }
+
+        function handleSlideShowKeydown(event) {
+            if (!slideShow.open || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
+                return;
+            }
+
+            const target = {
+                ArrowLeft: slides.index - 1,
+                ArrowRight: slides.index + 1,
+                Home: 0,
+                End: slides.steps.length - 1
+            }[event.key];
+            if (target !== undefined) {
+                event.preventDefault();
+                moveToSlide(target);
+            }
+        }
+
+        // A move the person makes, which pauses Play.
+        function moveToSlide(index) {
+            pauseSlides();
+            goToSlide(index);
+        }
+
+        function toggleSlidePlay() {
+            if (slides.playTimer !== null) {
+                pauseSlides();
+                return;
+            }
+
+            const lastIndex = slides.steps.length - 1;
+            if (slides.index === lastIndex) {
+                goToSlide(0);
+            }
+            slideShowPlay.textContent = "Pause";
+            slides.playTimer = window.setInterval(function playNextSlide() {
+                goToSlide(slides.index + 1);
+                if (slides.index === lastIndex) {
+                    pauseSlides();
+                }
+            }, SLIDE_PLAY_MS);
+        }
+
+        function pauseSlides() {
+            window.clearInterval(slides.playTimer);
+            slides.playTimer = null;
+            slideShowPlay.textContent = "Play";
+        }
+
+        // Browsers refuse to fill the screen with a <dialog> itself, so what
+        // fills it is the panel that holds everything in the dialog.
+        function toggleSlideFullScreen() {
+            const change = document.fullscreenElement
+                ? document.exitFullscreen()
+                : slideShowPanel.requestFullscreen();
+            // Where the browser refuses, the slide show still covers the window.
+            change.catch(() => {});
+        }
+
+        // Safari does not focus a button that is clicked, so the browser alone
+        // would not return focus to it.
+        function handleSlideShowClose() {
+            pauseSlides();
+            if (document.fullscreenElement) {
+                document.exitFullscreen().catch(() => {});
+            }
+            slides.opener.focus();
         }
 
         function buildEntryKey(context, field) {
@@ -5551,8 +5860,17 @@
             const hiddenKeys = new Set(
                 validationCore.findHiddenWalkthroughs(state.formData, lockedSectionIds).map(buildLocationKey)
             );
+            const shownIds = new Set();
             for (const wrapper of formSections.querySelectorAll('.field[data-field-type="walkthrough"]')) {
-                wrapper.classList.toggle("is-conditionally-hidden", hiddenKeys.has(buildLocationKey(wrapper.dataset)));
+                const isHidden = hiddenKeys.has(buildLocationKey(wrapper.dataset));
+                wrapper.classList.toggle("is-conditionally-hidden", isHidden);
+                if (!isHidden) {
+                    shownIds.add(wrapper.dataset.fieldId);
+                }
+            }
+            // A question does not open a walkthrough the form is hiding.
+            for (const button of formSections.querySelectorAll(".field-about-step")) {
+                button.hidden = !shownIds.has(button.dataset.walkthroughId);
             }
         }
 

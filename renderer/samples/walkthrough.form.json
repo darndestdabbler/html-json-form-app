@@ -87,6 +87,36 @@
             "operator": "equals",
             "value": "no"
           }
+        },
+        {
+          "fieldId": "trip-details-enough",
+          "fieldLabel": "Does this step ask for everything you need to know about a trip?",
+          "fieldType": "radio",
+          "value": null,
+          "aboutStep": {
+            "fieldId": "expense-flow",
+            "stepId": "describe-trip"
+          },
+          "options": [
+            {
+              "value": "yes",
+              "label": "Yes"
+            },
+            {
+              "value": "no",
+              "label": "No, something is missing"
+            }
+          ]
+        },
+        {
+          "fieldId": "missing-categories",
+          "fieldLabel": "Which expense categories should this step offer?",
+          "fieldType": "textarea",
+          "value": "",
+          "aboutStep": {
+            "fieldId": "expense-flow",
+            "stepId": "add-expense"
+          }
         }
       ]
     }

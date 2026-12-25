@@ -53,15 +53,15 @@ lists each and the warning that tells them when the renderer can tell.
 | 1.4.11 | Non-text contrast | AA | Yes | Every input, select and editor border, in every tab, at load and with errors showing (and in the AI-suggested state), and every focus ring clear 3:1 against what is behind them, on brand surfaces too (the top-bar ring switches to black or white). Native checkboxes and radios are drawn by the browser, unrestyled, and so exempt. | `focus indicator and input boundary >= 3:1 on every kind of control at ${viewport.width}px — ${sampleName}`; `input boundary >= 3:1 on every input in its error and AI-suggested states`; `input boundary check reaches inputs on a later tab (guard)` |
 | 1.4.12 | Text spacing | AA | Yes | With line height 1.5, paragraph spacing 2em, letter spacing 0.12em and word spacing 0.16em applied to everything, no text is clipped or overlaps and no control is cut off. | `text spacing: ${sample}` |
 | 1.4.13 | Content on hover or focus | AA | Yes | The renderer shows no content of its own on hover or focus; the Add Row and Remove Row hints are native `title` tooltips, which the browser controls. | manual |
-| 2.1.1 | Keyboard | A | Yes | Every visible, enabled control is reached by Tab and works from the keyboard, including the rich-text editor, tabs, follow-up buttons and the access-code gate. | `keyboard: Tab from the top reaches and leaves every control in document order — ${sample}`; `No change needed and Reopen work from the keyboard` |
-| 2.1.2 | No keyboard trap | A | Yes | Tab leaves every control, the rich-text editor included (Tab is not captured there). | `keyboard: Tab from the top reaches and leaves every control in document order — ${sample}` |
+| 2.1.1 | Keyboard | A | Yes | Every visible, enabled control is reached by Tab and works from the keyboard, including the rich-text editor, tabs, follow-up buttons and the access-code gate. The slide show of a `walkthrough` opens, moves, plays, fills the screen and closes from the keyboard. | `keyboard: Tab from the top reaches and leaves every control in document order — ${sample}`; `Left, Right, Home and End move it, stop at either end, and Escape closes it`; `focus moves in, never reaches the page behind, and returns to what opened it`; `No change needed and Reopen work from the keyboard` |
+| 2.1.2 | No keyboard trap | A | Yes | Tab leaves every control, the rich-text editor included (Tab is not captured there). The open slide show keeps focus off the page it covers, as a modal dialog does, and Escape or Close always leaves it. | `keyboard: Tab from the top reaches and leaves every control in document order — ${sample}`; `focus moves in, never reaches the page behind, and returns to what opened it` |
 | 2.1.4 | Character key shortcuts | A | Yes | No single-character shortcuts: the editor's bold and italic need Ctrl or Cmd, and Esc in the access-code input acts only while it has focus. | manual |
 | 2.2.1 | Timing adjustable | A | No: nothing has a time limit. The save toast fades, but it reports what the save state already shows and asks for nothing. | — | manual |
-| 2.2.2 | Pause, stop, hide | A | No: nothing moves, blinks or updates on its own; transitions last at most 220 ms, and authored HTML cannot animate. | — | manual |
+| 2.2.2 | Pause, stop, hide | A | Yes | Nothing moves, blinks or updates on its own; transitions last at most 220 ms, and authored HTML cannot animate. The slide show plays only after a person presses Play: the same button then says Pause, any move by button or key pauses it too, and it stops at the last step. With reduced motion asked for, steps change with no fade. | `never starts by itself; moves on, says it is playing, and stops at the last step`; `is paused by Pause, Previous, Next, each key and Close`; `a step fades in, and does not for a person who asks for reduced motion`; manual |
 | 2.3.1 | Three flashes or below threshold | A | No: nothing flashes. | — | manual |
 | 2.4.1 | Bypass blocks | A | Yes | `header`, a labelled navigation `aside` and `main` landmarks, section headings, and a navigation pane (Jump to Section when narrow) that moves straight to any section. | `axe-core scan: ${sampleName}`; `Responsive jump control reaches the requested section on narrow screens` |
 | 2.4.2 | Page titled | A | Yes | "Form App" before a form is open, then "<form title> \| Form App". | `axe-core scan: ${sampleName}`; `axe-core state: the welcome page before a form is opened` |
-| 2.4.3 | Focus order | A | Yes | Tab follows document order; after an unlock, focus moves to the first revealed section; a pre-fill issue moves focus to its field. | `keyboard: Tab from the top reaches and leaves every control in document order — ${sample}`; `After unlock, keyboard focus moves to the first revealed section heading`; `Clicking an issue moves keyboard focus to the offending field` |
+| 2.4.3 | Focus order | A | Yes | Tab follows document order; after an unlock, focus moves to the first revealed section; a pre-fill issue moves focus to its field. Opening the slide show moves focus to its Next button, and closing it returns focus to the control that opened it. | `keyboard: Tab from the top reaches and leaves every control in document order — ${sample}`; `focus moves in, never reaches the page behind, and returns to what opened it`; `After unlock, keyboard focus moves to the first revealed section heading`; `Clicking an issue moves keyboard focus to the offending field` |
 | 2.4.4 | Link purpose (in context) | A | Yes | The renderer's own links have text; an authored link with no text (or no image `alt`) is warned about at load. | `axe-core scan: ${sampleName}`; `collectAuthoredHtmlWarnings: image without alt, link without text, h4 before h3` |
 | 2.4.5 | Multiple ways | AA | No: the renderer is one page, not a set of pages. | — | manual |
 | 2.4.6 | Headings and labels | AA | Yes | The renderer's own headings and button names describe what they head or do. Section titles and field labels are the author's words; the schema requires every field to have a label. | manual |
@@ -82,7 +82,7 @@ lists each and the warning that tells them when the renderer can tell.
 | 3.3.4 | Error prevention (legal, financial, data) | AA | Yes, where a form records a legal or financial commitment. | The renderer submits nothing to a server: it writes a file the person keeps. Mark Feedback as Complete is blocked while errors, required fields or AI-suggested values remain, and a completed form can be reopened, changed and saved again. | `Mark Feedback as Complete is blocked while any flag remains, after partial accept`; `Validation summary adopts the submitted state when a clean submitted form re-opens` |
 | 4.1.1 | Parsing | A | Yes (the 2023 errata treat it as always met for HTML) | The page is built through the DOM, never from concatenated markup with duplicate ids; axe's duplicate-id checks run on every sample. | `axe-core scan: ${sampleName}` |
 | 4.1.2 | Name, role, value | A | Yes | Native controls throughout; every field is named by its label or its question (a question with no text falls back to the label, with a warning); the rich-text editor is `role="textbox"` named by its label; tabs use `tablist`/`tab`; groups and radio groups are named; state (`aria-invalid`, `aria-selected`) is kept current. | `axe-core scan: ${sampleName}`; `axe-core state: each tab of a tabbed section`; `axe-core state: a repeating section after Add Row` |
-| 4.1.3 | Status messages | AA | Yes | The validation summary is a status region, and the save toast is `role="status"` with `aria-live="polite"`; neither takes focus. | `errors: each shown error marks its control invalid and describes it, in a status summary — ${sample}`; `axe-core state: a form marked complete` |
+| 4.1.3 | Status messages | AA | Yes | The validation summary is a status region, and the save toast is `role="status"` with `aria-live="polite"`; neither takes focus. In the slide show, the step's number and title are a polite live region, so each change of step is announced. | `errors: each shown error marks its control invalid and describes it, in a status summary — ${sample}`; `axe-core state: a form marked complete`; `the step's number and title are a polite live region, read whole` |
 
 ## What an author is responsible for
 
@@ -128,7 +128,13 @@ manual above.
      validation summary's change is announced without moving focus
      (3.3.1, 4.1.3);
    - saving announces the save toast (4.1.3);
-   - the reading order makes sense from top to bottom (1.3.2).
+   - the reading order makes sense from top to bottom (1.3.2);
+   - then, in `walkthrough.form.json`, open the slide show from a step's
+     image and from a **See step** button: it announces as a dialog with
+     the step's number and title, each move by button, key or Play
+     announces the new step once, the image's `alt` and the caption can be
+     read, and closing it returns to the control that opened it (2.1.1,
+     2.1.2, 2.2.2, 2.4.3, 4.1.3).
 2. **200% zoom.** In Chrome at a 1280 px wide window, zoom to 200% on
    `branded-contact.form.json` and `expense-report.form.json`: all text
    is readable, nothing overlaps or is cut off, and nothing needs a
@@ -157,7 +163,8 @@ manual above.
    pointer is moved off before release (1.4.13, 2.1.4, 2.5.1, 2.5.2,
    2.5.4).
 8. **Nothing timed, moving or flashing; one page.** Confirm no time limit,
-   no moving or flashing content and no second page has been added
+   no moving or flashing content and no second page has been added; the
+   slide show in `walkthrough.form.json` moves only after Play is pressed
    (2.2.1, 2.2.2, 2.3.1, 2.4.5).
 9. **Images of text and language.** Confirm the samples carry no images
    of text other than the screenshots in `walkthrough.form.json`, that the

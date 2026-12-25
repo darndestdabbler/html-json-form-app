@@ -119,8 +119,9 @@ words themselves should carry the urgency.
 When you need someone to say whether a workflow is right, show it to them
 with a `walkthrough` field: mockups before the work starts, or screenshots
 once it is done. Each step has a title, an image and, if you want one, a
-caption. The renderer numbers the steps and prints all of them. Ask your
-questions in the fields after it, and refer to steps by number.
+caption. The renderer numbers the steps and prints all of them, and the
+person can look through them in a slide show. Ask your questions in the
+fields after it.
 
 - **Say what each image shows** in its `alt`: the screen, what is filled
   in, and what has changed since the last step. Someone who cannot see the
@@ -135,6 +136,11 @@ questions in the fields after it, and refer to steps by number.
 - **Keep the pictures small.** A `data:` image makes the form file about a
   third larger than the image itself.
 - **Write titles and captions as plain text.** Markup is shown as typed.
+- **Ask about one step at a time where you can.** Give the question an
+  `aboutStep` with the walkthrough's `fieldId` and the step's `stepId`, and
+  a button beside it names the step and opens the slide show there. If the
+  button is missing, one of the two is misspelled, or the walkthrough is
+  hidden.
 
 If an image cannot be loaded, the person sees its `alt` and a message in
 its place.

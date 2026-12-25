@@ -166,6 +166,17 @@ test.describe('validation core: rules', () => {
     expect(validate(form(standard('s', skipped)))).toEqual({ errors: [], hiddenFields: [] });
   });
 
+  test('aboutStep changes nothing, whether or not its step exists', () => {
+    const withAbout = (extra) => validate(form(standard('s', [
+      field('flow', 'walkthrough', undefined, { steps: [{ stepId: 'one' }] }),
+      field('q', 'text', '', { required: true, ...extra }),
+    ])));
+    const plain = withAbout({});
+    expect(plain.errors).toHaveLength(1);
+    expect(withAbout({ aboutStep: { fieldId: 'flow', stepId: 'one' } })).toEqual(plain);
+    expect(withAbout({ aboutStep: { fieldId: 'gone', stepId: 'gone' } })).toEqual(plain);
+  });
+
   test('findHiddenWalkthroughs lists the walkthroughs a rule hides, and no other field', () => {
     const shownWhen = (value) => ({ visibleWhen: { fieldId: 'choice', operator: 'equals', value } });
     const walkthroughs = [

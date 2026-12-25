@@ -30,7 +30,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 16 | A validation core with no DOM, that a server can run | no | 2026-12-24 |
 | 17 | Pass the accessibility suite on the Linux runner | no | 2026-12-24 |
 | 18 | A `walkthrough` field that shows a workflow as a series of steps | no | 2026-12-25 |
-| 19 | The slide show, and questions that point at a step | — | not declared |
+| 19 | The slide show, and questions that point at a step | no | 2026-12-25 |
 | 20 | A step can be a screen recording | — | not declared |
 
 ### Session 1 — Author or import the change plan
@@ -165,3 +165,9 @@ Make the accessibility suite pass on Linux, where CI runs it. Reproduce the CI f
 **Releasable: no.**
 
 Add a display-only `walkthrough` field type that shows a workflow as an ordered series of steps, each with a number, a title, an image and an optional caption. The schema gains the type; the renderer builds every element itself from plain text, loads only https:, data: PNG/JPEG/GIF/WebP and relative image addresses, shows the alt text and a message where an image is refused or fails, hides and shows the field by visibleWhen, prints every step, and keeps the field unchanged in what is saved and submitted. A sample with screenshots of the renderer's own samples, tests in all three engines, and the documents go with it. The sanitizer's list, the postMessage protocol version and what the validation core returns for existing forms do not change. The slide show and video are Sessions 19 and 20.
+
+### Session 19 — The slide show, and questions that point at a step
+
+**Releasable: no.**
+
+Show the steps of a walkthrough in a slide show over the page, built on a <dialog> element with no library: opened from a step's image or from a View as slide show button, moved with buttons and keys, with a Play that never starts by itself and a Full screen button shown only where the browser allows it. Any field that takes an answer may carry aboutStep, naming a walkthrough's fieldId and a stepId in it, and the renderer then shows a button beside the question that opens the slide show at that step; a reference that names nothing shows no button. The validation core ignores aboutStep, and the sanitizer's list and the postMessage protocol do not change. The walkthrough sample gains a question for each of two steps, and tests in all three engines, a run of the suite in the Linux container and the documents go with it.

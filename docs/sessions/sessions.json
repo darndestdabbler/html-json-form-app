@@ -390,7 +390,31 @@
         "contextSizeUsed": "engine default"
       },
       "verificationVerdict": "VERIFIED",
-      "startCommit": "1c226cf4f3e4c8745da44c47ca6393e36eb98672",
+      "verification": {
+        "rounds": 1,
+        "verifierModel": "mai-code-2",
+        "verifierProvider": "microsoft",
+        "transport": "copilot-cli"
+      },
+      "frameworkVersion": "3.48.0",
+      "startCommit": "1c226cf4f3e4c8745da44c47ca6393e36eb98672"
+    },
+    {
+      "number": 19,
+      "title": "The slide show, and questions that point at a step",
+      "status": "in-progress",
+      "startedAt": "2026-12-25T10:03:25.492000-05:00",
+      "completedAt": null,
+      "orchestrator": {
+        "engine": "claude-code",
+        "provider": "anthropic",
+        "model": "claude-opus-5-6",
+        "identityProvenance": "direct",
+        "effortUsed": "engine default",
+        "contextSizeUsed": "engine default"
+      },
+      "verificationVerdict": "VERIFIED",
+      "startCommit": "8c4138d6b7cb4643b245efbf671cfa524d027fa3",
       "frameworkVersion": "3.48.0",
       "verification": {
         "rounds": 1,
@@ -398,15 +422,6 @@
         "verifierProvider": "microsoft",
         "transport": "copilot-cli"
       }
-    },
-    {
-      "number": 19,
-      "title": "The slide show, and questions that point at a step",
-      "status": "not-started",
-      "startedAt": null,
-      "completedAt": null,
-      "orchestrator": null,
-      "verificationVerdict": null
     },
     {
       "number": 20,

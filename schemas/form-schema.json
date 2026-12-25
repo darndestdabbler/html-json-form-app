@@ -656,6 +656,25 @@
             }
           }
         },
+        "aboutStep": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "fieldId",
+            "stepId"
+          ],
+          "description": "The walkthrough step this question is about. The renderer shows a button beside the question that names the step and opens the slide show at it. JSON Schema cannot check that the step exists; where it does not, no button is shown and the form still opens. Has no part in validation.",
+          "properties": {
+            "fieldId": {
+              "$ref": "#/$defs/identifier",
+              "description": "The fieldId of a walkthrough in this form."
+            },
+            "stepId": {
+              "$ref": "#/$defs/identifier",
+              "description": "The stepId of one of its steps."
+            }
+          }
+        },
         "questionHtml": {
           "type": "string",
           "minLength": 1,
