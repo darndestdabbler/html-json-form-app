@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 020 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 020 transcript</h1>
+<p class="stamp">Rendered 2026-12-25T16:34:23.357Z by dabbler-ai-router 3.48.0 at 24bc4e67c196e515b12e4ff7ea2fb0182ecd1554.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-25T10:47:06.566-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 20: A step can be a screen recording</h3>
+<p>Asked for by the person, with Session 18. A step of a <code>walkthrough</code> may be a recording of the screen in place of an image. The recording is never inside the form file: the step names where it is, and the page plays it in place, with the browser's own controls.</p>
+<p>&gt; <strong>For the person:</strong> three choices are made here. &gt; &gt; - A recording's <code>src</code> is an <code>https:</code> address or a relative one, and &gt;   never <code>data:</code>. Its type is MP4 or WebM. &gt; - A recording needs a <code>description</code>: what it shows, step by step, in &gt;   plain text. That is its text alternative, and it is what a printed &gt;   or offline copy has in place of the recording. &gt; - There is no player from another site, and no frame: a recording on &gt;   a video site is linked to from a caption, not played in the form.</p>
+<ol><li>Register.</li><li>In <code>schemas/form-schema.json</code>, a step has exactly one of <code>image</code> and <code>video</code>. A <code>video</code> requires <code>src</code>, <code>contentType</code> (<code>video/mp4</code> or <code>video/webm</code>), <code>description</code> (plain text, not empty) and <code>poster</code>, an image as Session 18 defines one, and may have <code>sha256</code> and <code>captions</code>, the address of a WebVTT file with its language. <code>tests/schema.spec.js</code> shows a full step validating, and a step with both, with neither, and with no <code>description</code>, each refused.</li><li>In <code>renderer/index.html</code>, a video step shows its poster with a play mark in the page, and plays in the slide show in a <code>&lt;video&gt;</code> element with controls, <code>preload=&quot;metadata&quot;</code> and its captions track where it has one. It never plays by itself. Play, of Session 19, stops at a video step until the person moves on, and leaving the step pauses the recording. The description is shown under it, always. An <code>src</code> of another kind, or a recording that fails to load, shows the poster, the description and a message. In print, the step shows its poster, its description and the recording's address.</li><li>The sample gains one video step: a WebM of a few seconds, recorded with Playwright from the renderer's own sample, under 1 MB, in <code>renderer/samples/media/</code>. Add to <code>tests/walkthrough.spec.js</code> and <code>tests/walkthrough-slideshow.spec.js</code>: the poster and description in the page; the recording plays in the slide show, is paused on leaving the step, and does not start by itself; Play stops at it; a <code>data:</code> address is not loaded; the printed page has the description and the address.</li><li>Update the documents: <code>schemas/README.md</code>, <code>README.md</code> and <code>docs/form-author-guide.md</code> gain the video step, with what a description is for; <code>docs/accessibility-conformance.md</code> gains it under 1.2.1 and 1.4.2.</li></ol>
+<p>This session changes layout, so it runs the suite in the Linux container with Podman before it reports.</p>
+<p>No release session is planned. Nothing is published to a package feed. Tracker pins a git tag, so after this session closes and the workflow is green, the person tags the commit and pushes the tag:</p>
+<p>git tag -a renderer-v1.3.0 -m &quot;Renderer 1.3.0: walkthrough field, slide show, aboutStep, video steps; postMessage protocol version 1&quot; git push origin renderer-v1.3.0</p>
+<p>The version is a minor one: every existing form still loads, and the protocol does not change.</p>
+<p><strong>Shown to work by:</strong> the run of record (the <code>node</code> suite, <code>npm test</code>), with the walkthrough tests passing in all three engines, and the container run passing; after the framework pushes, <code>gh run list</code> shows the workflow green on the pushed commit.</p>
+<h2>Work Plan</h2>
+<p>Let a step of a walkthrough be a screen recording in place of an image. The schema gives a step exactly one of image and video; a video names its address, type, text description and poster image, and may have a sha256 and captions. The renderer shows the poster with a play mark and the description in the page, and plays the recording in the slide show in a native video element with controls, never by itself; Play stops at a video step, and leaving the step pauses the recording. An address that is not https: or relative, or a recording that fails to load, leaves the poster, the description and a message. Print has the poster, the description and the address. The walkthrough sample gains one short WebM step, and tests in all three engines, a run of the suite in the Linux container with Podman and the documents go with it. The sanitizer's list, the postMessage protocol and the validation core do not change, and nothing is released or tagged.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/html-json-form-app/commit/3d656caecb6700e3c78603a8fb62de6cb5be39fb"><code>3d656caecb6700e3c78603a8fb62de6cb5be39fb</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Reported</th></tr>
+<tr><td>Schema</td><td><p>In schemas/form-schema.json, make a walkthrough step have exactly one of image and video. A video requires src, contentType (video/mp4 or video/webm), description (plain text, not empty) and poster (the existing walkthrough image), and may have sha256 and captions (the address of a WebVTT file and its language). In tests/schema.spec.js, show a full video step validating, and a step with both, with neither, and with no description each refused.</p></td><td><span class="mono">schemas/form-schema.json</span><br><span class="mono">tests/schema.spec.js</span></td><td>done</td></tr>
+<tr><td>Page and print</td><td><p>In renderer/index.html, show a video step in the page as its poster with a play mark, in the button that opens the slide show, with the description under it. Where the recording's address is not https: or relative, show the poster, the description and a message instead. In print, show the poster, the description and the recording's address.</p></td><td><span class="mono">renderer/index.html</span></td><td>done</td></tr>
+<tr><td>Slide show</td><td><p>In renderer/index.html, play a video step in the slide show in a native video element with controls, preload=metadata and its captions track where it has one, never starting by itself, with the description under it. Pause the recording on leaving the step and on closing; stop Play at a video step until the person moves on; leave the arrow, Home and End keys to the recording's own controls while they have focus; show the poster, the description and a message where the recording is refused or fails to load.</p></td><td><span class="mono">renderer/index.html</span></td><td>done</td></tr>
+<tr><td>Sample and tests</td><td><p>Record a WebM of a few seconds, under 1 MB, with Playwright from the renderer's own expense report sample, put it and its poster in renderer/samples/media/, and add it to walkthrough.form.json as one video step. Update tests/walkthrough.spec.js, tests/walkthrough-slideshow.spec.js and tests/print-and-archive.spec.js: the poster and description in the page; the recording plays in the slide show, does not start by itself and is paused on leaving the step; Play stops at it; a data: address is not loaded; a recording that fails shows the poster, description and message; the printed page has the description and the address.</p></td><td><span class="mono">renderer/samples/media/expense-5-finish.png</span><br><span class="mono">renderer/samples/media/expense-5-finish.webm</span><br><span class="mono">renderer/samples/walkthrough.form.json</span><br><span class="mono">tests/print-and-archive.spec.js</span><br><span class="mono">tests/walkthrough-slideshow.spec.js</span><br><span class="mono">tests/walkthrough.spec.js</span></td><td>done</td></tr>
+<tr><td>Documents</td><td><p>Update schemas/README.md, README.md, renderer/README.md and docs/form-author-guide.md with the video step and what a description is for, and docs/accessibility-conformance.md under 1.2.1 and 1.4.2 and wherever else it says a form cannot carry media.</p></td><td><span class="mono">README.md</span><br><span class="mono">docs/accessibility-conformance.md</span><br><span class="mono">docs/form-author-guide.md</span><br><span class="mono">renderer/README.md</span><br><span class="mono">schemas/README.md</span></td><td>done</td></tr>
+<tr><td>Container run</td><td><p>Run the whole suite in the Linux container with Podman, as docs/planning/lessons-learned.md gives the command, and fix what it finds.</p></td><td><span class="mono">docs/accessibility-conformance.md</span><br><span class="mono">tests/walkthrough-slideshow.spec.js</span></td><td>done</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[15:47:06]</span> <span class="muted">run-started</span> session=020 mode=pull model=claude-opus-5-6 effort=engine default context_size=engine default</div>
+<div class="line"><span class="at">[15:47:07]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[15:50:05]</span> <span class="muted">run-resumed</span> session=020 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[15:50:05]</span> <span class="muted">answer-taken</span> seq=1 steps=6</div>
+<div class="line"><span class="at">[15:50:05]</span> <span class="muted">plan-accepted</span> steps=[&quot;schema&quot;,&quot;page-and-print&quot;,&quot;slide-show&quot;,&quot;sample-and-tests&quot;,&quot;documents&quot;,&quot;container-run&quot;]</div>
+<div class="line"><span class="at">[15:50:08]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[15:50:08]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=schema</div>
+<div class="line"><span class="at">[15:51:57]</span> <span class="muted">run-resumed</span> session=020 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[15:51:58]</span> <span class="muted">answer-taken</span> seq=2 step=schema status=done notes=A walkthrough step has exactly one of image and video; the video's shape is described and tested</div>
+<div class="line"><span class="at">[15:52:00]</span> <span class="muted">report-accepted</span> seq=2 step=schema files=[&quot;schemas/form-schema.json&quot;,&quot;tests/schema.spec.js&quot;] notes=A walkthrough step has exactly one of image and video; the video's shape is described and tested</div>
+<div class="line"><span class="at">[15:52:00]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=page-and-print</div>
+<div class="line"><span class="at">[15:53:52]</span> <span class="muted">run-resumed</span> session=020 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[15:53:52]</span> <span class="muted">answer-taken</span> seq=3 step=page-and-print status=done notes=The page shows a video step's poster with a play mark and its description; a refused address shows a message; print adds the address</div>
+<div class="line"><span class="at">[15:53:54]</span> <span class="muted">report-accepted</span> seq=3 step=page-and-print files=[&quot;renderer/index.html&quot;] notes=The page shows a video step's poster with a play mark and its description; a refused address shows a message; print adds the address</div>
+<div class="line"><span class="at">[15:53:54]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=slide-show</div>
+<div class="line"><span class="at">[15:55:04]</span> <span class="muted">run-resumed</span> session=020 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[15:55:04]</span> <span class="muted">answer-taken</span> seq=4 step=slide-show status=done notes=A video step plays in the slide show in the browser's own player, pauses on leaving and closing, stops Play, and falls back to poster, description and message</div>
+<div class="line"><span class="at">[15:55:06]</span> <span class="muted">report-accepted</span> seq=4 step=slide-show files=[&quot;renderer/index.html&quot;] notes=A video step plays in the slide show in the browser's own player, pauses on leaving and closing, stops Play, and falls back to poster, description and message</div>
+<div class="line"><span class="at">[15:55:06]</span> <span class="muted">instruction-issued</span> seq=5 kind=step step=sample-and-tests</div>
+<div class="line"><span class="at">[16:01:18]</span> <span class="muted">run-resumed</span> session=020 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[16:01:18]</span> <span class="muted">answer-taken</span> seq=5 step=sample-and-tests status=done notes=The sample has a seven-second WebM step (380 KB); the page, slide show and print tests cover recordings in all three engines. Playwright's WebKit on Windows decodes no media, so there the captions' text is not checked; the container run checks it</div>
+<div class="line"><span class="at">[16:01:22]</span> <span class="muted">report-accepted</span> seq=5 step=sample-and-tests files=[&quot;renderer/samples/media/expense-5-finish.png&quot;,&quot;renderer/samples/media/expense-5-finish.webm&quot;,&quot;renderer/samples/walkthrough.form.json&quot;,&quot;tests/print-and-archive.spec.js&quot;,&quot;tests/walkthrough-slideshow.spec.js&quot;,&quot;tests/walkthrough.spec.js&quot;] notes=The sample has a seven-second WebM step (380 KB); the page, slide show and print tests cover recordings in all three engines. Playwright's WebKit on Windows decodes no media, so there the captions' text is not checked; the container run checks it</div>
+<div class="line"><span class="at">[16:01:22]</span> <span class="muted">instruction-issued</span> seq=6 kind=step step=documents</div>
+<div class="line"><span class="at">[16:02:31]</span> <span class="muted">run-resumed</span> session=020 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[16:02:31]</span> <span class="muted">answer-taken</span> seq=6 step=documents status=done notes=The schema reference, READMEs, author guide and conformance record cover recordings and what a description is for</div>
+<div class="line"><span class="at">[16:02:32]</span> <span class="muted">report-accepted</span> seq=6 step=documents files=[&quot;README.md&quot;,&quot;docs/accessibility-conformance.md&quot;,&quot;docs/form-author-guide.md&quot;,&quot;renderer/README.md&quot;,&quot;schemas/README.md&quot;] notes=The schema reference, READMEs, author guide and conformance record cover recordings and what a description is for</div>
+<div class="line"><span class="at">[16:02:32]</span> <span class="muted">instruction-issued</span> seq=7 kind=step step=container-run</div>
+<div class="line"><span class="at">[16:12:45]</span> <span class="muted">run-resumed</span> session=020 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[16:12:45]</span> <span class="muted">answer-taken</span> seq=7 step=container-run status=done notes=Whole suite in the Linux container: 1479 passed. The first run found that WebKit leaves captions off until the person turns them on; the captions test and the conformance record now say so</div>
+<div class="line"><span class="at">[16:12:47]</span> <span class="muted">report-accepted</span> seq=7 step=container-run files=[&quot;docs/accessibility-conformance.md&quot;,&quot;tests/walkthrough-slideshow.spec.js&quot;] notes=Whole suite in the Linux container: 1479 passed. The first run found that WebKit leaves captions off until the person turns them on; the captions test and the conformance record now say so</div>
+<div class="line"><span class="at">[16:12:47]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[16:12:47]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[16:12:49]</span> <span class="muted">job-started</span> name=verification pid=67812 log=.dabbler/runs/s20/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[16:14:12]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s20/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[16:14:12]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[16:14:12]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[16:14:13]</span> <span class="muted">run-of-record</span> suite=node stage=final-full why=node declares no select command=npm test</div>
+<div class="line"><span class="at">[16:14:14]</span> <span class="muted">job-started</span> name=run of record: node pid=56036 log=.dabbler/runs/s20/driver/jobs/run-of-record-node.log usual=3:41</div>
+<div class="line"><span class="at">[16:22:16]</span> <span class="muted">job-finished</span> name=run of record: node exit=<span class="bad">1</span> log=.dabbler/runs/s20/driver/jobs/run-of-record-node.log</div>
+<div class="line"><span class="at">[16:22:16]</span> <span class="muted">tests-failed</span> command=npm test</div>
+<div class="line"><span class="at">[16:22:16]</span> <span class="muted">instruction-issued</span> seq=8 kind=step step=fix-run-of-record</div>
+<div class="line"><span class="at">[16:24:23]</span> <span class="muted">run-resumed</span> session=020 phase=<span class="milestone">run-of-record</span> mode=pull</div>
+<div class="line"><span class="at">[16:24:23]</span> <span class="muted">answer-taken</span> seq=8 step=fix-run-of-record status=done notes=The marked-complete scan raced the save toast's 220 ms fade-in on a busy machine; the test now waits for the fade to end. 30 of 30 repeats pass; the renderer is unchanged</div>
+<div class="line"><span class="at">[16:24:25]</span> <span class="muted">report-accepted</span> seq=8 step=fix-run-of-record files=[&quot;tests/a11y.spec.js&quot;] notes=The marked-complete scan raced the save toast's 220 ms fade-in on a busy machine; the test now waits for the fade to end. 30 of 30 repeats pass; the renderer is unchanged</div>
+<div class="line"><span class="at">[16:24:27]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[16:24:27]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[16:24:28]</span> <span class="muted">job-started</span> name=verification pid=29624 log=.dabbler/runs/s20/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[16:25:55]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s20/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[16:25:55]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[16:25:55]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[16:25:57]</span> <span class="muted">run-of-record</span> suite=node stage=final-full why=node declares no select command=npm test</div>
+<div class="line"><span class="at">[16:25:58]</span> <span class="muted">job-started</span> name=run of record: node pid=67536 log=.dabbler/runs/s20/driver/jobs/run-of-record-node.log usual=3:41</div>
+<div class="line"><span class="at">[16:33:42]</span> <span class="muted">job-finished</span> name=run of record: node exit=<span class="good">0</span> log=.dabbler/runs/s20/driver/jobs/run-of-record-node.log</div>
+<div class="line"><span class="at">[16:33:42]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[16:33:46]</span> <span class="muted">committing</span> subject=Session 20: A step can be a screen recording</div>
+<div class="line"><span class="at">[16:33:49]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[16:33:54]</span> <span class="muted">landed</span> commit=3d656caecb6700e3c78603a8fb62de6cb5be39fb</div>
+<div class="line"><span class="at">[16:33:54]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[16:33:55]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[16:33:55]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[16:33:57]</span> <span class="muted">job-started</span> name=close pid=58264 log=.dabbler/runs/s20/driver/jobs/close.log</div>
+<div class="line"><span class="at">[16:34:23]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s20/driver/jobs/close.log</div>
+<div class="line"><span class="at">[16:34:23]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[16:34:23]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>mai-code-2</td><td>microsoft</td><td>copilot-cli</td><td><details><summary>2 findings</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>**Nit:** For a refused video `src`, `renderer/index.html` prints no recording address, despite “Print has … the address.” This only affects invalid form addresses.</td><td>not answered</td></tr>
+<tr><td>1</td><td><strong>minor</strong></td><td>**Nit:** `README.md` says recordings must be hosted over HTTPS, while the agreed behavior also permits relative addresses.</td><td>not answered</td></tr>
+</table></td></tr>
+<tr><td>2</td><td>full</td><td><span class="good">VERIFIED</span></td><td>mai-code-2</td><td>microsoft</td><td>copilot-cli</td><td><details><summary>3 findings</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>**Prior Round 1, print address: not answered.** `renderer/index.html` still creates `.walkthrough-address` only for a successfully resolved `src`, so a refused video address is absent from print.</td><td>not answered</td></tr>
+<tr><td>1</td><td><strong>minor</strong></td><td>**Prior Round 1, README relative addresses: not answered.** `README.md` still says recordings must be hosted over HTTPS, although the renderer and schema documentation permit renderer-relative addresses.</td><td>not answered</td></tr>
+<tr><td>2</td><td><strong>minor</strong></td><td>A useful case would be printing a step with `video.src: &quot;data:video/webm;base64,...&quot;` and asserting the original address remains visible; today the print address assertion only covers the valid sample address.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>node</td><td>final-full</td><td><span class="bad">failed</span></td><td>474s</td><td></td><td></td><td></td><td><span class="mono">npm test</span></td></tr>
+<tr><td>node</td><td>final-full</td><td><span class="good">passed</span></td><td>458s</td><td></td><td></td><td></td><td><span class="mono">npm test</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-node</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>
