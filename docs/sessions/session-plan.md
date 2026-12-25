@@ -1307,3 +1307,227 @@ The version is a patch: no form, schema or protocol change.
 passing on Windows, and the container run of step 7 passing in all
 three engines; after the framework pushes, `gh run list` shows the
 workflow green on the pushed commit, with its deploy job run.
+
+### Session 18: A `walkthrough` field that shows a workflow as a series of steps
+
+Asked for by the person, with Sessions 19 and 20: a form is to show a
+workflow as a series of images, mockups before work starts and
+screenshots after, so that a person can say whether the flow is right
+before it is built or before users see it. Dabbler Tracker will use it
+for mockups in clarification and for a business analyst's check of
+what a development run built (its sessions 40 to 43).
+
+Today a form can show an image only inside authored HTML: `<img>` is
+on the sanitizer's list, in `questionHtml` and in an `html-block`.
+That gives no order, no captions the renderer knows of, and nothing a
+question can point at. This session adds the field and shows it in the
+page and in print. Session 19 adds the slide show, and Session 20
+video.
+
+The field is data, not authored HTML: the renderer builds every
+element itself, titles and captions are plain text, and the
+sanitizer's list does not change. The field carries no value, as an
+`html-block` carries none. The renderer stays one file with no
+dependency, and the `postMessage` protocol stays at version 1.
+
+> **For the person:** three choices are made here, and each can be
+> changed before the session starts.
+>
+> - An image's `src` is an `https:` address, a `data:` address of a
+>   PNG, JPEG, GIF or WebP image, or a relative address. A relative
+>   address is resolved against the renderer's page, not against the
+>   form file: a browser gives a page no way to read the files beside
+>   one it was handed. A form opened from a folder therefore carries
+>   its images as `data:` or `https:`.
+> - `alt` is required and not empty. A mockup is never decoration.
+> - `sha256` is optional and the renderer does not check it. It is
+>   kept in what is saved and submitted, so a host that signs a
+>   response has on record which image the person was shown.
+
+1. Register.
+2. In `schemas/form-schema.json`, add the field type `walkthrough`
+   beside `html-block`: `fieldId`, `fieldLabel`, `fieldType`, and
+   `steps`, an array of at least one step, with `visible` and
+   `visibleWhen` as the other fields have them. A step requires
+   `stepId` (an identifier, each once in its field), `title` (plain
+   text, not empty) and `image`, and may have `caption` (plain text).
+   An `image` requires `src` and `alt` and may have `sha256` (64 lower
+   case hexadecimal digits). No other property is allowed at any
+   level. Every existing file still validates. In
+   `tests/schema.spec.js`, small forms built in the test show that a
+   full field validates, and that a step with no `alt`, two steps with
+   one `stepId`, and an unknown property are each refused.
+3. In `renderer/index.html`, show the field where it stands: its
+   label, then the steps in order, each with its number, its title,
+   its image and its caption, the images no wider than the form. An
+   `src` that is not one of the three kinds above is not loaded: the
+   step shows its `alt` and a message, and the form still opens. An
+   image that fails to load does the same. The validation core skips
+   the field, as it skips an `html-block`, and what it returns for
+   every existing form does not change. Saving, and marking complete,
+   keep the field unchanged. In print, every step is shown in order
+   with its title and caption, and an image is not cut by a page
+   break where it fits on a page.
+4. Add `renderer/samples/walkthrough.form.json`, listed the way the
+   other samples are, with three or four steps and a question after
+   them. Its images are screenshots of the renderer's own samples,
+   taken with Playwright, saved as PNG under `renderer/samples/media/`
+   at no more than 200 KB each, and named by relative address.
+5. Add `tests/walkthrough.spec.js`: the steps are shown in order with
+   their titles, captions and `alt`; an `src` beginning `javascript:`,
+   and one beginning `data:text/html`, are not loaded and nothing
+   runs; a title holding markup is shown as text; the field is still
+   in the file after **Save** and in `renderer.submitted`, with
+   `sha256` unchanged; a `visibleWhen` hides and shows it. In
+   `tests/print-and-archive.spec.js`, every step of the sample is in
+   the printed page. The new sample passes `tests/wcag-checks.spec.js`
+   and `tests/a11y.spec.js` as every sample does.
+6. Update the documents: `schemas/README.md` gains the field, with an
+   example and the three kinds of `src`; `README.md`, "Writing a
+   form", says when an AI author uses it, and that it writes `alt`
+   for what the image shows; `docs/form-author-guide.md` says the
+   same for a person; `docs/accessibility-conformance.md` names the
+   field under the criteria it touches.
+
+This session changes layout, so it runs the suite in the Linux
+container with Podman before it reports, as
+`docs/planning/lessons-learned.md` says.
+
+No release session is planned. Nothing is published to a package feed.
+The tag follows Session 20.
+
+**Shown to work by:** the run of record (the `node` suite, `npm test`),
+with `tests/walkthrough.spec.js` and the schema, print and
+accessibility tests passing in all three engines, and the container
+run passing; after the framework pushes, `gh run list` shows the
+workflow green on the pushed commit.
+
+### Session 19: The slide show, and questions that point at a step
+
+Asked for by the person, with Session 18. The steps of a `walkthrough`
+open in a slide show over the page, which can fill the screen and can
+play by itself, and a question can say which step it is about, so that
+an answer is given step by step and not about the workflow as a whole.
+
+The slide show is the page's own: a `<dialog>` element, no library.
+Nothing moves until the person starts it.
+
+> **For the person:** a browser fills the screen only where it lets a
+> page do so. Safari on an iPhone does not, and a renderer embedded in
+> another page needs that page's leave (`allow="fullscreen"` on its
+> frame). Where it cannot, the button is not shown, and the slide show
+> still covers the window.
+
+1. Register.
+2. In `renderer/index.html`, each step's image, and a **View as slide
+   show** button on the field, open the slide show at that step. It
+   shows one step at a time with its number out of the total, its
+   title, its image as large as fits, and its caption. It has Previous
+   and Next buttons, the Left and Right arrow keys, Home and End, and
+   Close, with Escape. Focus moves into it when it opens, stays in it,
+   and returns to what opened it. A change of step is announced to a
+   screen reader with the step's number and title.
+3. Add **Play** and **Full screen**. Play moves to the next step every
+   few seconds, stops at the last, and is a button that shows whether
+   it is playing; any use of Previous, Next or a key pauses it. It
+   never starts by itself, and a person who asks the system for
+   reduced motion gets no transition between steps. Full screen uses
+   the Fullscreen API on the dialog, and its button is shown only
+   where `document.fullscreenEnabled` says the page may.
+4. In `schemas/form-schema.json`, every field that takes an answer may
+   have `aboutStep`: the `fieldId` of a `walkthrough` and a `stepId`
+   in it. The renderer shows beside the question a button naming the
+   step by its number and title, which opens the slide show there. An
+   `aboutStep` that names no such field or step shows no button, and
+   the form still opens. The validation core ignores it. The sample of
+   Session 18 gains a question for each of two steps.
+5. Add `tests/walkthrough-slideshow.spec.js`: opening from an image
+   and from the button; every key; focus on open and on close; Play
+   advances, stops at the last step, and is paused by a key; the
+   reduced-motion setting; the Full screen button absent where the
+   page may not; an `aboutStep` button opens its step, and a broken
+   one shows none. `tests/schema.spec.js` gains `aboutStep`. The open
+   slide show passes the checks of `tests/wcag-checks.spec.js` for
+   contrast, focus indicator and keyboard order.
+6. Update the documents: `schemas/README.md` gains `aboutStep`;
+   `renderer/README.md` says what an embedding page must allow for
+   Full screen; `docs/accessibility-conformance.md` gains the slide
+   show under 2.1.1, 2.1.2, 2.2.2 and 2.4.3, with a line in the manual
+   checklist for a screen reader's pass through it.
+
+This session changes focus and keyboard behaviour, so it runs the
+suite in the Linux container with Podman before it reports.
+
+No release session is planned. Nothing is published to a package feed.
+The tag follows Session 20.
+
+**Shown to work by:** the run of record (the `node` suite, `npm test`),
+with `tests/walkthrough-slideshow.spec.js` passing in all three
+engines, and the container run passing; after the framework pushes,
+`gh run list` shows the workflow green on the pushed commit.
+
+### Session 20: A step can be a screen recording
+
+Asked for by the person, with Session 18. A step of a `walkthrough`
+may be a recording of the screen in place of an image. The recording
+is never inside the form file: the step names where it is, and the
+page plays it in place, with the browser's own controls.
+
+> **For the person:** three choices are made here.
+>
+> - A recording's `src` is an `https:` address or a relative one, and
+>   never `data:`. Its type is MP4 or WebM.
+> - A recording needs a `description`: what it shows, step by step, in
+>   plain text. That is its text alternative, and it is what a printed
+>   or offline copy has in place of the recording.
+> - There is no player from another site, and no frame: a recording on
+>   a video site is linked to from a caption, not played in the form.
+
+1. Register.
+2. In `schemas/form-schema.json`, a step has exactly one of `image`
+   and `video`. A `video` requires `src`, `contentType` (`video/mp4`
+   or `video/webm`), `description` (plain text, not empty) and
+   `poster`, an image as Session 18 defines one, and may have `sha256`
+   and `captions`, the address of a WebVTT file with its language.
+   `tests/schema.spec.js` shows a full step validating, and a step
+   with both, with neither, and with no `description`, each refused.
+3. In `renderer/index.html`, a video step shows its poster with a play
+   mark in the page, and plays in the slide show in a `<video>`
+   element with controls, `preload="metadata"` and its captions track
+   where it has one. It never plays by itself. Play, of Session 19,
+   stops at a video step until the person moves on, and leaving the
+   step pauses the recording. The description is shown under it,
+   always. An `src` of another kind, or a recording that fails to
+   load, shows the poster, the description and a message. In print,
+   the step shows its poster, its description and the recording's
+   address.
+4. The sample gains one video step: a WebM of a few seconds, recorded
+   with Playwright from the renderer's own sample, under 1 MB, in
+   `renderer/samples/media/`. Add to `tests/walkthrough.spec.js` and
+   `tests/walkthrough-slideshow.spec.js`: the poster and description
+   in the page; the recording plays in the slide show, is paused on
+   leaving the step, and does not start by itself; Play stops at it; a
+   `data:` address is not loaded; the printed page has the description
+   and the address.
+5. Update the documents: `schemas/README.md`, `README.md` and
+   `docs/form-author-guide.md` gain the video step, with what a
+   description is for; `docs/accessibility-conformance.md` gains it
+   under 1.2.1 and 1.4.2.
+
+This session changes layout, so it runs the suite in the Linux
+container with Podman before it reports.
+
+No release session is planned. Nothing is published to a package feed.
+Tracker pins a git tag, so after this session closes and the workflow
+is green, the person tags the commit and pushes the tag:
+
+    git tag -a renderer-v1.3.0 -m "Renderer 1.3.0: walkthrough field, slide show, aboutStep, video steps; postMessage protocol version 1"
+    git push origin renderer-v1.3.0
+
+The version is a minor one: every existing form still loads, and the
+protocol does not change.
+
+**Shown to work by:** the run of record (the `node` suite, `npm test`),
+with the walkthrough tests passing in all three engines, and the
+container run passing; after the framework pushes, `gh run list` shows
+the workflow green on the pushed commit.
