@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 019 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 019 transcript</h1>
+<p class="stamp">Rendered 2026-12-25T15:41:15.635Z by dabbler-ai-router 3.48.0 at 916ec22ccede18d4269978c3657c1a88631c5a29.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-25T10:04:21.006-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 19: The slide show, and questions that point at a step</h3>
+<p>Asked for by the person, with Session 18. The steps of a <code>walkthrough</code> open in a slide show over the page, which can fill the screen and can play by itself, and a question can say which step it is about, so that an answer is given step by step and not about the workflow as a whole.</p>
+<p>The slide show is the page's own: a <code>&lt;dialog&gt;</code> element, no library. Nothing moves until the person starts it.</p>
+<p>&gt; <strong>For the person:</strong> a browser fills the screen only where it lets a &gt; page do so. Safari on an iPhone does not, and a renderer embedded in &gt; another page needs that page's leave (<code>allow=&quot;fullscreen&quot;</code> on its &gt; frame). Where it cannot, the button is not shown, and the slide show &gt; still covers the window.</p>
+<ol><li>Register.</li><li>In <code>renderer/index.html</code>, each step's image, and a <strong>View as slide show</strong> button on the field, open the slide show at that step. It shows one step at a time with its number out of the total, its title, its image as large as fits, and its caption. It has Previous and Next buttons, the Left and Right arrow keys, Home and End, and Close, with Escape. Focus moves into it when it opens, stays in it, and returns to what opened it. A change of step is announced to a screen reader with the step's number and title.</li><li>Add <strong>Play</strong> and <strong>Full screen</strong>. Play moves to the next step every few seconds, stops at the last, and is a button that shows whether it is playing; any use of Previous, Next or a key pauses it. It never starts by itself, and a person who asks the system for reduced motion gets no transition between steps. Full screen uses the Fullscreen API on the dialog, and its button is shown only where <code>document.fullscreenEnabled</code> says the page may.</li><li>In <code>schemas/form-schema.json</code>, every field that takes an answer may have <code>aboutStep</code>: the <code>fieldId</code> of a <code>walkthrough</code> and a <code>stepId</code> in it. The renderer shows beside the question a button naming the step by its number and title, which opens the slide show there. An <code>aboutStep</code> that names no such field or step shows no button, and the form still opens. The validation core ignores it. The sample of Session 18 gains a question for each of two steps.</li><li>Add <code>tests/walkthrough-slideshow.spec.js</code>: opening from an image and from the button; every key; focus on open and on close; Play advances, stops at the last step, and is paused by a key; the reduced-motion setting; the Full screen button absent where the page may not; an <code>aboutStep</code> button opens its step, and a broken one shows none. <code>tests/schema.spec.js</code> gains <code>aboutStep</code>. The open slide show passes the checks of <code>tests/wcag-checks.spec.js</code> for contrast, focus indicator and keyboard order.</li><li>Update the documents: <code>schemas/README.md</code> gains <code>aboutStep</code>; <code>renderer/README.md</code> says what an embedding page must allow for Full screen; <code>docs/accessibility-conformance.md</code> gains the slide show under 2.1.1, 2.1.2, 2.2.2 and 2.4.3, with a line in the manual checklist for a screen reader's pass through it.</li></ol>
+<p>This session changes focus and keyboard behaviour, so it runs the suite in the Linux container with Podman before it reports.</p>
+<p>No release session is planned. Nothing is published to a package feed. The tag follows Session 20.</p>
+<p><strong>Shown to work by:</strong> the run of record (the <code>node</code> suite, <code>npm test</code>), with <code>tests/walkthrough-slideshow.spec.js</code> passing in all three engines, and the container run passing; after the framework pushes, <code>gh run list</code> shows the workflow green on the pushed commit.</p>
+<h2>Work Plan</h2>
+<p>Show the steps of a walkthrough in a slide show over the page, built on a &lt;dialog&gt; element with no library: opened from a step's image or from a View as slide show button, moved with buttons and keys, with a Play that never starts by itself and a Full screen button shown only where the browser allows it. Any field that takes an answer may carry aboutStep, naming a walkthrough's fieldId and a stepId in it, and the renderer then shows a button beside the question that opens the slide show at that step; a reference that names nothing shows no button. The validation core ignores aboutStep, and the sanitizer's list and the postMessage protocol do not change. The walkthrough sample gains a question for each of two steps, and tests in all three engines, a run of the suite in the Linux container and the documents go with it.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/html-json-form-app/commit/252188925bba4977982d80b5104a1417583666c1"><code>252188925bba4977982d80b5104a1417583666c1</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Reported</th></tr>
+<tr><td>Slide show</td><td><p>In renderer/index.html add the slide show as one &lt;dialog&gt;: step number out of the total, title, image as large as fits (or the missing-image message) and caption; Previous, Next and Close; Left, Right, Home, End and Escape; focus moves in, stays in and returns to what opened it; each change of step is announced with its number and title. Each step's image and a View as slide show button on the field open it at that step. Neither the buttons nor the dialog print.</p></td><td><span class="mono">renderer/index.html</span></td><td>done</td></tr>
+<tr><td>Play and full screen</td><td><p>Add Play and Full screen to the slide show. Play moves on every few seconds, stops at the last step, shows whether it is playing, is paused by Previous, Next or a key, and never starts by itself; reduced motion gets no transition between steps. Full screen uses the Fullscreen API on the dialog, and its button is shown only where document.fullscreenEnabled is true.</p></td><td><span class="mono">renderer/index.html</span></td><td>done</td></tr>
+<tr><td>About step</td><td><p>In schemas/form-schema.json let every field that takes an answer have aboutStep, an object with the fieldId of a walkthrough and a stepId in it. The renderer shows beside the question a button naming the step by number and title that opens the slide show there, and no button where the reference names no such field or step. Add a question for each of two steps to renderer/samples/walkthrough.form.json.</p></td><td><span class="mono">renderer/index.html</span><br><span class="mono">renderer/samples/walkthrough.form.json</span><br><span class="mono">schemas/form-schema.json</span></td><td>done</td></tr>
+<tr><td>Tests</td><td><p>Add tests/walkthrough-slideshow.spec.js covering opening, every key, focus, Play, reduced motion, Full screen, aboutStep, and the open slide show's contrast, focus indicator and keyboard order; add aboutStep to tests/schema.spec.js and to tests/validation-core.spec.js, where the core ignores it. Update existing tests the new buttons change. Run them in all three engines.</p></td><td><span class="mono">renderer/index.html</span><br><span class="mono">tests/schema.spec.js</span><br><span class="mono">tests/validation-core.spec.js</span><br><span class="mono">tests/walkthrough-slideshow.spec.js</span></td><td>done</td></tr>
+<tr><td>Documents</td><td><p>Update schemas/README.md with aboutStep, renderer/README.md with the slide show and what an embedding page must allow for Full screen, docs/accessibility-conformance.md with the slide show under 2.1.1, 2.1.2, 2.2.2 and 2.4.3 and a screen reader line in the manual checklist, and docs/form-author-guide.md and README.md where they describe the walkthrough or its sample.</p></td><td></td><td>done</td></tr>
+<tr><td>Container run</td><td><p>Run the whole suite in the Linux container with Podman, as docs/planning/lessons-learned.md describes, look at the open slide show in screenshots, and fix what either shows.</p></td><td><span class="mono">README.md</span><br><span class="mono">docs/accessibility-conformance.md</span><br><span class="mono">docs/form-author-guide.md</span><br><span class="mono">renderer/README.md</span><br><span class="mono">schemas/README.md</span></td><td>done</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[15:04:21]</span> <span class="muted">run-started</span> session=019 mode=pull model=claude-opus-5-6 effort=engine default context_size=engine default</div>
+<div class="line"><span class="at">[15:04:24]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[15:07:46]</span> <span class="muted">run-resumed</span> session=019 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[15:07:46]</span> <span class="muted">answer-taken</span> seq=1 steps=6</div>
+<div class="line"><span class="at">[15:07:46]</span> <span class="muted">plan-accepted</span> steps=[&quot;slide-show&quot;,&quot;play-and-full-screen&quot;,&quot;about-step&quot;,&quot;tests&quot;,&quot;documents&quot;,&quot;container-run&quot;]</div>
+<div class="line"><span class="at">[15:07:59]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[15:07:59]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=slide-show</div>
+<div class="line"><span class="at">[15:10:59]</span> <span class="muted">run-resumed</span> session=019 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[15:10:59]</span> <span class="muted">answer-taken</span> seq=2 step=slide-show status=done notes=Slide show dialog added; opens from each image and from View as slide show; keys, focus return and layout seen working in all three engines.</div>
+<div class="line"><span class="at">[15:11:12]</span> <span class="muted">report-accepted</span> seq=2 step=slide-show files=[&quot;renderer/index.html&quot;] notes=Slide show dialog added; opens from each image and from View as slide show; keys, focus return and layout seen working in all three engines.</div>
+<div class="line"><span class="at">[15:11:12]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=play-and-full-screen</div>
+<div class="line"><span class="at">[15:12:18]</span> <span class="muted">run-resumed</span> session=019 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[15:12:18]</span> <span class="muted">answer-taken</span> seq=3 step=play-and-full-screen status=done notes=Play every 5 s and Full screen added and seen working in all three engines. The Fullscreen API refuses a dialog element, so the panel holding everything inside the dialog is what fills the screen.</div>
+<div class="line"><span class="at">[15:12:23]</span> <span class="muted">report-accepted</span> seq=3 step=play-and-full-screen files=[&quot;renderer/index.html&quot;] notes=Play every 5 s and Full screen added and seen working in all three engines. The Fullscreen API refuses a dialog element, so the panel holding everything inside the dialog is what fills the screen.</div>
+<div class="line"><span class="at">[15:12:23]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=about-step</div>
+<div class="line"><span class="at">[15:14:45]</span> <span class="muted">run-resumed</span> session=019 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[15:14:45]</span> <span class="muted">answer-taken</span> seq=4 step=about-step status=done notes=aboutStep added to the schema's base field and the renderer; no button where the reference is broken or its walkthrough is locked or hidden; the sample asks about steps 2 and 3.</div>
+<div class="line"><span class="at">[15:14:50]</span> <span class="muted">report-accepted</span> seq=4 step=about-step files=[&quot;renderer/index.html&quot;,&quot;renderer/samples/walkthrough.form.json&quot;,&quot;schemas/form-schema.json&quot;] notes=aboutStep added to the schema's base field and the renderer; no button where the reference is broken or its walkthrough is locked or hidden; the sample asks about steps 2 and 3.</div>
+<div class="line"><span class="at">[15:14:50]</span> <span class="muted">instruction-issued</span> seq=5 kind=step step=tests</div>
+<div class="line"><span class="at">[15:25:28]</span> <span class="muted">run-resumed</span> session=019 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[15:25:28]</span> <span class="muted">answer-taken</span> seq=5 step=tests status=done notes=tests/walkthrough-slideshow.spec.js added, aboutStep in the schema and validation-core specs; passing in all three engines. The step number now has its own line in the slide show, and the aboutStep text its own line in print.</div>
+<div class="line"><span class="at">[15:25:32]</span> <span class="muted">report-accepted</span> seq=5 step=tests files=[&quot;renderer/index.html&quot;,&quot;tests/schema.spec.js&quot;,&quot;tests/validation-core.spec.js&quot;,&quot;tests/walkthrough-slideshow.spec.js&quot;] notes=tests/walkthrough-slideshow.spec.js added, aboutStep in the schema and validation-core specs; passing in all three engines. The step number now has its own line in the slide show, and the aboutStep text its own line in print.</div>
+<div class="line"><span class="at">[15:25:32]</span> <span class="muted">instruction-issued</span> seq=6 kind=step step=documents</div>
+<div class="line"><span class="at">[15:26:08]</span> <span class="muted">run-resumed</span> session=019 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[15:26:08]</span> <span class="muted">answer-taken</span> seq=6 step=documents status=done notes=aboutStep, the slide show, full screen in a frame, conformance rows 2.1.1, 2.1.2, 2.2.2, 2.4.3 and 4.1.3, the manual screen reader pass, the author guide and the README updated.</div>
+<div class="line"><span class="at">[15:26:14]</span> <span class="muted">report-accepted</span> seq=6 step=documents notes=aboutStep, the slide show, full screen in a frame, conformance rows 2.1.1, 2.1.2, 2.2.2, 2.4.3 and 4.1.3, the manual screen reader pass, the author guide and the README updated.</div>
+<div class="line"><span class="at">[15:26:14]</span> <span class="muted">instruction-issued</span> seq=7 kind=step step=container-run</div>
+<div class="line"><span class="at">[15:31:27]</span> <span class="muted">run-resumed</span> session=019 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[15:31:27]</span> <span class="muted">answer-taken</span> seq=7 step=container-run status=done notes=Whole suite passed in the Linux container with Podman, one container per engine at once: 480 passed in each of Chromium, Firefox and WebKit. Screenshots of the slide show looked at; nothing to fix.</div>
+<div class="line"><span class="at">[15:31:29]</span> <span class="muted">report-accepted</span> seq=7 step=container-run files=[&quot;README.md&quot;,&quot;docs/accessibility-conformance.md&quot;,&quot;docs/form-author-guide.md&quot;,&quot;renderer/README.md&quot;,&quot;schemas/README.md&quot;] notes=Whole suite passed in the Linux container with Podman, one container per engine at once: 480 passed in each of Chromium, Firefox and WebKit. Screenshots of the slide show looked at; nothing to fix.</div>
+<div class="line"><span class="at">[15:31:29]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[15:31:29]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[15:31:31]</span> <span class="muted">job-started</span> name=verification pid=66240 log=.dabbler/runs/s19/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[15:33:17]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s19/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[15:33:17]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[15:33:17]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[15:33:18]</span> <span class="muted">run-of-record</span> suite=node stage=final-full why=node declares no select command=npm test</div>
+<div class="line"><span class="at">[15:33:19]</span> <span class="muted">job-started</span> name=run of record: node pid=36664 log=.dabbler/runs/s19/driver/jobs/run-of-record-node.log usual=3:28</div>
+<div class="line"><span class="at">[15:40:41]</span> <span class="muted">job-finished</span> name=run of record: node exit=<span class="good">0</span> log=.dabbler/runs/s19/driver/jobs/run-of-record-node.log</div>
+<div class="line"><span class="at">[15:40:41]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[15:40:44]</span> <span class="muted">committing</span> subject=Session 19: The slide show, and questions that point at a step</div>
+<div class="line"><span class="at">[15:40:47]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[15:40:52]</span> <span class="muted">landed</span> commit=252188925bba4977982d80b5104a1417583666c1</div>
+<div class="line"><span class="at">[15:40:52]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[15:40:53]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[15:40:53]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[15:40:55]</span> <span class="muted">job-started</span> name=close pid=47644 log=.dabbler/runs/s19/driver/jobs/close.log</div>
+<div class="line"><span class="at">[15:41:15]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s19/driver/jobs/close.log</div>
+<div class="line"><span class="at">[15:41:15]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[15:41:15]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>mai-code-2</td><td>microsoft</td><td>copilot-cli</td><td><details><summary>1 finding</summary></details></td></tr><tr class="findings"><td colspan="7"><table>
+<tr><th>#</th><th>Severity</th><th>Finding</th><th>Response</th></tr>
+<tr><td>0</td><td><strong>minor</strong></td><td>**Nit:** The focus-cycle test treats `document.body` as permissible during Tab cycling, so it does not strictly prove the plan’s “focus stays in it” invariant.</td><td>not answered</td></tr>
+</table></td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>node</td><td>final-full</td><td><span class="good">passed</span></td><td>438s</td><td></td><td></td><td></td><td><span class="mono">npm test</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-node</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>

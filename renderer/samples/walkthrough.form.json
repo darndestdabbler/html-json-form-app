@@ -1,0 +1,140 @@
+{
+  "formTitle": "Expense Report Walkthrough",
+  "formDescription": "Look through the steps of filing an expense report, then say whether the flow is right.",
+  "formVersion": "1.0",
+  "createdBy": "html-json-form-app sample",
+  "createdDate": "2026-12-25T09:00:00Z",
+  "submittedBy": "",
+  "submittedDate": "",
+  "status": "blank",
+  "configuration": {},
+  "sections": [
+    {
+      "sectionId": "flow-review",
+      "sectionTitle": "Filing an Expense Report",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "expense-flow",
+          "fieldLabel": "The flow, from a blank report to a finished one",
+          "fieldType": "walkthrough",
+          "steps": [
+            {
+              "stepId": "open-report",
+              "title": "Open a blank report",
+              "image": {
+                "src": "samples/media/expense-1-open.png",
+                "alt": "A blank expense report. A panel lists the fields that still need an answer, and the navigation counts eight: four under Employee Information, three under Expense Line Items and one under Approval.",
+                "sha256": "40405f887ce844695e17c45ce1c15a637be3c9c8f6b6cbc797f718384a07e559"
+              },
+              "caption": "The employee sees at once what the report needs."
+            },
+            {
+              "stepId": "describe-trip",
+              "title": "Say who traveled and when",
+              "image": {
+                "src": "samples/media/expense-2-trip.png",
+                "alt": "The Employee Information section filled in for Avery Stone in Sales, with a trip from 9 to 11 November 2026. The navigation now counts four fields left.",
+                "sha256": "f98b36dd4d0959a8402104928184fe453df96032f7924cbabab3f4407b6bffe9"
+              },
+              "caption": "The count beside a section goes away once the section is finished."
+            },
+            {
+              "stepId": "add-expense",
+              "title": "Add each expense",
+              "image": {
+                "src": "samples/media/expense-3-line.png",
+                "alt": "The Expense Line Items section with one row: lodging on 10 November 2026 for 184.50 dollars, with the note \"One night near the client\".",
+                "sha256": "d6dc459549e54128a7fc030d637c8bd35694e77b6c3aa9f9fa6ab41c30ddb2d1"
+              },
+              "caption": "Add Row, under the last expense, starts another one."
+            },
+            {
+              "stepId": "approve-report",
+              "title": "The manager approves the report",
+              "image": {
+                "src": "samples/media/expense-4-approve.png",
+                "alt": "The Approval section with Approved chosen and the manager comment \"Within policy.\" Below it, a message says all required fields are complete, and Mark Feedback as Complete can now be clicked.",
+                "sha256": "053eb50a6cc887f224b27dc09e9516d455266f2344285d35092ffd986c299f92"
+              }
+            },
+            {
+              "stepId": "watch-approval",
+              "title": "Watch the approval, from start to finish",
+              "video": {
+                "src": "samples/media/expense-5-finish.webm",
+                "contentType": "video/webm",
+                "description": "1. The Approval section is empty, and Mark Feedback as Complete cannot be clicked.\n2. The manager chooses Approved. The navigation stops counting a field left, and the button can be clicked.\n3. The manager types \"Within policy.\" under Manager Comments.\n4. The manager clicks Mark Feedback as Complete, and a message says \"Saved and marked submitted.\"",
+                "poster": {
+                  "src": "samples/media/expense-5-finish.png",
+                  "alt": "The Approval section before the manager answers: Approved, Denied and Needs Revision, none of them chosen, and an empty box for Manager Comments.",
+                  "sha256": "417c5ea558d6deb685f143344e60438f9d44294b23841cf6ac2911faf9b92dcb"
+                },
+                "sha256": "594004cf2234295a6194f4d3756b6919b14dfe978e9852fc58acdf621705ffcc"
+              },
+              "caption": "The recording lasts seven seconds and has no sound."
+            }
+          ]
+        },
+        {
+          "fieldId": "flow-is-right",
+          "fieldLabel": "Is this flow right?",
+          "fieldType": "radio",
+          "required": true,
+          "value": null,
+          "options": [
+            {
+              "value": "yes",
+              "label": "Yes, as shown"
+            },
+            {
+              "value": "no",
+              "label": "No, something should change"
+            }
+          ]
+        },
+        {
+          "fieldId": "what-to-change",
+          "fieldLabel": "What should change, and at which step?",
+          "fieldType": "textarea",
+          "value": "",
+          "visibleWhen": {
+            "fieldId": "flow-is-right",
+            "operator": "equals",
+            "value": "no"
+          }
+        },
+        {
+          "fieldId": "trip-details-enough",
+          "fieldLabel": "Does this step ask for everything you need to know about a trip?",
+          "fieldType": "radio",
+          "value": null,
+          "aboutStep": {
+            "fieldId": "expense-flow",
+            "stepId": "describe-trip"
+          },
+          "options": [
+            {
+              "value": "yes",
+              "label": "Yes"
+            },
+            {
+              "value": "no",
+              "label": "No, something is missing"
+            }
+          ]
+        },
+        {
+          "fieldId": "missing-categories",
+          "fieldLabel": "Which expense categories should this step offer?",
+          "fieldType": "textarea",
+          "value": "",
+          "aboutStep": {
+            "fieldId": "expense-flow",
+            "stepId": "add-expense"
+          }
+        }
+      ]
+    }
+  ]
+}

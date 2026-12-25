@@ -1,0 +1,40 @@
+{
+  "formTitle": "Contrast Warning Demo",
+  "formDescription": "Sample with a deliberately-failing brand palette so the renderer's WCAG 2.1 AA contrast warnings are visible. All four audited pairs (primary, onSurface, secondary, danger on surface) are set to mid-grey shades that fail the 4.5:1 threshold against a slightly different mid-grey surface.",
+  "formVersion": "1.0",
+  "createdBy": "html-json-form-app sample",
+  "createdDate": "2026-05-20T00:00:00Z",
+  "submittedBy": "",
+  "submittedDate": "",
+  "status": "blank",
+  "configuration": {
+    "activeTabs": {}
+  },
+  "branding": {
+    "appName": "Contrast Demo",
+    "colors": {
+      "primary": "#888888",
+      "surface": "#999999",
+      "onSurface": "#a0a0a0",
+      "secondary": "#909090",
+      "danger": "#a85959"
+    }
+  },
+  "sections": [
+    {
+      "sectionId": "demo",
+      "sectionTitle": "Demo Section",
+      "sectionType": "standard",
+      "fields": [
+        {
+          "fieldId": "note",
+          "fieldLabel": "Note",
+          "fieldType": "text",
+          "required": false,
+          "placeholder": "Optional",
+          "helpText": "This sample exists only to surface the contrast warnings on load."
+        }
+      ]
+    }
+  ]
+}
