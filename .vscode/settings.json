@@ -1,3 +1,4 @@
 {
-  "dabbler.reviewerTransport": "copilot-cli"
+  "dabbler.reviewerTransport": "copilot-cli",
+  "dabbler.reviewerModel": "mai-code-2"
 }
