@@ -426,9 +426,9 @@
     {
       "number": 20,
       "title": "A step can be a screen recording",
-      "status": "in-progress",
+      "status": "complete",
       "startedAt": "2026-12-25T10:46:38.081000-05:00",
-      "completedAt": null,
+      "completedAt": "2026-12-25T11:34:08.840000-05:00",
       "orchestrator": {
         "engine": "claude-code",
         "provider": "anthropic",
