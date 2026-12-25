@@ -378,9 +378,9 @@
     {
       "number": 18,
       "title": "A `walkthrough` field that shows a workflow as a series of steps",
-      "status": "in-progress",
+      "status": "complete",
       "startedAt": "2026-12-25T08:53:41.625000-05:00",
-      "completedAt": null,
+      "completedAt": "2026-12-25T09:29:03.855000-05:00",
       "orchestrator": {
         "engine": "claude-code",
         "provider": "anthropic",
