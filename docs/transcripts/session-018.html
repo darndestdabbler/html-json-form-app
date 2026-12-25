@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session 018 transcript</title>
+<style>
+:root {
+  --page: #ffffff;
+  --ink: #1f1f1f;
+  --faint: #e4e4e4;
+  --panel: #f6f6f6;
+  --tone-milestone: #2a5db0;
+  --tone-good: #256029;
+  --tone-warn: #8a6100;
+  --tone-bad: #a31515;
+  --tone-muted: #6b6b6b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #1e1e1e;
+    --ink: #d4d4d4;
+    --faint: #3a3a3a;
+    --panel: #252526;
+  --tone-milestone: #3874db;
+  --tone-good: #54a33b;
+  --tone-warn: #b79427;
+  --tone-bad: #f14c4c;
+  --tone-muted: #8c8c8c;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 16px 64px;
+  background: var(--page);
+  color: var(--ink);
+  font: 14px/1.6 ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+}
+main { max-width: 68rem; margin: 0 auto; }
+h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+h2 { font-size: 1.05rem; margin: 2.5rem 0 .75rem; border-bottom: 1px solid var(--faint); padding-bottom: .3rem; }
+.stamp { color: var(--tone-muted); font-size: .85rem; margin: 0 0 .25rem; }
+.mono, pre, code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.lines { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+.line { white-space: pre-wrap; word-break: break-word; padding-left: 10.5ch; text-indent: -10.5ch; }
+.at { color: var(--tone-muted); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid var(--faint); vertical-align: top; }
+th { color: var(--tone-muted); font-weight: 600; }
+details { margin: .5rem 0; }
+summary { cursor: pointer; }
+td details { margin: 0; }
+tr:has(details:not([open])) + tr.findings { display: none; }
+tr.findings > td { padding: 0 0 .5rem 1.5rem; }
+pre { background: var(--panel); padding: .75rem; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+.stop, .cancelled { border-left: 3px solid var(--tone-bad); background: var(--panel); padding: .6rem .9rem; }
+.milestone { color: var(--tone-milestone); }
+.good { color: var(--tone-good); }
+.warn { color: var(--tone-warn); }
+.bad { color: var(--tone-bad); }
+.muted { color: var(--tone-muted); }
+</style>
+</head>
+<body>
+<main>
+<h1>Session 018 transcript</h1>
+<p class="stamp">Rendered 2026-12-25T14:29:27.646Z by dabbler-ai-router 3.48.0 at a98715873d6266f9a34c9be482a32869720505ff.</p>
+<p class="stamp">Engine cli, last phase <span class="milestone">log</span>, started 2026-12-25T08:54:06.694-05:00.</p>
+<h2>Session Plan</h2>
+<h3>Session 18: A <code>walkthrough</code> field that shows a workflow as a series of steps</h3>
+<p>Asked for by the person, with Sessions 19 and 20: a form is to show a workflow as a series of images, mockups before work starts and screenshots after, so that a person can say whether the flow is right before it is built or before users see it. Dabbler Tracker will use it for mockups in clarification and for a business analyst's check of what a development run built (its sessions 40 to 43).</p>
+<p>Today a form can show an image only inside authored HTML: <code>&lt;img&gt;</code> is on the sanitizer's list, in <code>questionHtml</code> and in an <code>html-block</code>. That gives no order, no captions the renderer knows of, and nothing a question can point at. This session adds the field and shows it in the page and in print. Session 19 adds the slide show, and Session 20 video.</p>
+<p>The field is data, not authored HTML: the renderer builds every element itself, titles and captions are plain text, and the sanitizer's list does not change. The field carries no value, as an <code>html-block</code> carries none. The renderer stays one file with no dependency, and the <code>postMessage</code> protocol stays at version 1.</p>
+<p>&gt; <strong>For the person:</strong> three choices are made here, and each can be &gt; changed before the session starts. &gt; &gt; - An image's <code>src</code> is an <code>https:</code> address, a <code>data:</code> address of a &gt;   PNG, JPEG, GIF or WebP image, or a relative address. A relative &gt;   address is resolved against the renderer's page, not against the &gt;   form file: a browser gives a page no way to read the files beside &gt;   one it was handed. A form opened from a folder therefore carries &gt;   its images as <code>data:</code> or <code>https:</code>. &gt; - <code>alt</code> is required and not empty. A mockup is never decoration. &gt; - <code>sha256</code> is optional and the renderer does not check it. It is &gt;   kept in what is saved and submitted, so a host that signs a &gt;   response has on record which image the person was shown.</p>
+<ol><li>Register.</li><li>In <code>schemas/form-schema.json</code>, add the field type <code>walkthrough</code> beside <code>html-block</code>: <code>fieldId</code>, <code>fieldLabel</code>, <code>fieldType</code>, and <code>steps</code>, an array of at least one step, with <code>visible</code> and <code>visibleWhen</code> as the other fields have them. A step requires <code>stepId</code> (an identifier, each once in its field), <code>title</code> (plain text, not empty) and <code>image</code>, and may have <code>caption</code> (plain text). An <code>image</code> requires <code>src</code> and <code>alt</code> and may have <code>sha256</code> (64 lower case hexadecimal digits). No other property is allowed at any level. Every existing file still validates. In <code>tests/schema.spec.js</code>, small forms built in the test show that a full field validates, and that a step with no <code>alt</code>, two steps with one <code>stepId</code>, and an unknown property are each refused.</li><li>In <code>renderer/index.html</code>, show the field where it stands: its label, then the steps in order, each with its number, its title, its image and its caption, the images no wider than the form. An <code>src</code> that is not one of the three kinds above is not loaded: the step shows its <code>alt</code> and a message, and the form still opens. An image that fails to load does the same. The validation core skips the field, as it skips an <code>html-block</code>, and what it returns for every existing form does not change. Saving, and marking complete, keep the field unchanged. In print, every step is shown in order with its title and caption, and an image is not cut by a page break where it fits on a page.</li><li>Add <code>renderer/samples/walkthrough.form.json</code>, listed the way the other samples are, with three or four steps and a question after them. Its images are screenshots of the renderer's own samples, taken with Playwright, saved as PNG under <code>renderer/samples/media/</code> at no more than 200 KB each, and named by relative address.</li><li>Add <code>tests/walkthrough.spec.js</code>: the steps are shown in order with their titles, captions and <code>alt</code>; an <code>src</code> beginning <code>javascript:</code>, and one beginning <code>data:text/html</code>, are not loaded and nothing runs; a title holding markup is shown as text; the field is still in the file after <strong>Save</strong> and in <code>renderer.submitted</code>, with <code>sha256</code> unchanged; a <code>visibleWhen</code> hides and shows it. In <code>tests/print-and-archive.spec.js</code>, every step of the sample is in the printed page. The new sample passes <code>tests/wcag-checks.spec.js</code> and <code>tests/a11y.spec.js</code> as every sample does.</li><li>Update the documents: <code>schemas/README.md</code> gains the field, with an example and the three kinds of <code>src</code>; <code>README.md</code>, &quot;Writing a form&quot;, says when an AI author uses it, and that it writes <code>alt</code> for what the image shows; <code>docs/form-author-guide.md</code> says the same for a person; <code>docs/accessibility-conformance.md</code> names the field under the criteria it touches.</li></ol>
+<p>This session changes layout, so it runs the suite in the Linux container with Podman before it reports, as <code>docs/planning/lessons-learned.md</code> says.</p>
+<p>No release session is planned. Nothing is published to a package feed. The tag follows Session 20.</p>
+<p><strong>Shown to work by:</strong> the run of record (the <code>node</code> suite, <code>npm test</code>), with <code>tests/walkthrough.spec.js</code> and the schema, print and accessibility tests passing in all three engines, and the container run passing; after the framework pushes, <code>gh run list</code> shows the workflow green on the pushed commit.</p>
+<h2>Work Plan</h2>
+<p>Add a display-only <code>walkthrough</code> field type that shows a workflow as an ordered series of steps, each with a number, a title, an image and an optional caption. The schema gains the type; the renderer builds every element itself from plain text, loads only https:, data: PNG/JPEG/GIF/WebP and relative image addresses, shows the alt text and a message where an image is refused or fails, hides and shows the field by visibleWhen, prints every step, and keeps the field unchanged in what is saved and submitted. A sample with screenshots of the renderer's own samples, tests in all three engines, and the documents go with it. The sanitizer's list, the postMessage protocol version and what the validation core returns for existing forms do not change. The slide show and video are Sessions 19 and 20.</p>
+<p>Landed <a href="https://github.com/darndestdabbler/html-json-form-app/commit/f985e42fa68d47c296bf2f6e31837d3bf1a8131e"><code>f985e42fa68d47c296bf2f6e31837d3bf1a8131e</code></a>.</p>
+<table>
+<tr><th>Step</th><th>Ask</th><th>Files</th><th>Reported</th></tr>
+<tr><td>Schema</td><td><p>In schemas/form-schema.json add the walkthrough field type beside html-block, with its steps and image definitions and no other property allowed at any level. In tests/schema.spec.js show that a full field validates and that a step with no alt, two steps with one stepId, and an unknown property at each level are refused. JSON Schema has no keyword for an array item property being unique, so the stepId rule is stated in the schema's description and checked by tests/utils/schema-validator.js beside Ajv.</p></td><td><span class="mono">schemas/form-schema.json</span><br><span class="mono">tests/schema.spec.js</span><br><span class="mono">tests/utils/schema-validator.js</span></td><td>done</td></tr>
+<tr><td>Renderer</td><td><p>In renderer/index.html render the walkthrough field: label, then the steps in order with number, title, image and caption, images no wider than the form; refuse an src that is not one of the three kinds and show alt and a message for a refused or failed image; treat the field as display-only so the validation core skips it; make visibleWhen hide and show it; add the print rules. Add walkthrough to the skipped types in tests/validation-core.spec.js.</p></td><td><span class="mono">renderer/README.md</span><br><span class="mono">renderer/index.html</span><br><span class="mono">tests/validation-core.spec.js</span></td><td>done</td></tr>
+<tr><td>Sample</td><td><p>Take screenshots of the renderer's own samples with Playwright, save them as PNG of at most 200 KB each under renderer/samples/media/, and add renderer/samples/walkthrough.form.json with three or four steps naming them by relative address and a question after them. List the sample where the other samples are listed.</p></td><td><span class="mono">README.md</span><br><span class="mono">renderer/samples/media/expense-1-open.png</span><br><span class="mono">renderer/samples/media/expense-2-trip.png</span><br><span class="mono">renderer/samples/media/expense-3-line.png</span><br><span class="mono">renderer/samples/media/expense-4-approve.png</span><br><span class="mono">renderer/samples/walkthrough.form.json</span><br><span class="mono">schemas/README.md</span><br><span class="mono">tests/validation-core.spec.js</span></td><td>done</td></tr>
+<tr><td>Tests</td><td><p>Add tests/walkthrough.spec.js covering order, titles, captions and alt, refused and failed images, markup in a title shown as text, Save and renderer.submitted keeping the field with sha256, and visibleWhen. In tests/print-and-archive.spec.js check that every step of the sample is in the printed page. Run the new and affected specs in all three engines.</p></td><td><span class="mono">tests/print-and-archive.spec.js</span><br><span class="mono">tests/walkthrough.spec.js</span></td><td>done</td></tr>
+<tr><td>Documents</td><td><p>Update schemas/README.md (the field, an example, the three kinds of src, the stepId rule), README.md Writing a form, docs/form-author-guide.md and docs/accessibility-conformance.md for the walkthrough field.</p></td><td><span class="mono">README.md</span><br><span class="mono">docs/accessibility-conformance.md</span><br><span class="mono">docs/form-author-guide.md</span><br><span class="mono">schemas/README.md</span></td><td>done</td></tr>
+<tr><td>Container run</td><td><p>Run the whole suite in the Linux container with Podman, as docs/planning/lessons-learned.md says, and fix what it finds.</p></td><td></td><td>done</td></tr>
+</table>
+<h2>What the framework said</h2>
+<div class="lines"><div class="line"><span class="at">[13:54:06]</span> <span class="muted">run-started</span> session=018 mode=pull model=claude-opus-5-6 effort=engine default context_size=engine default</div>
+<div class="line"><span class="at">[13:54:08]</span> <span class="muted">instruction-issued</span> seq=1 kind=step step=plan</div>
+<div class="line"><span class="at">[13:56:14]</span> <span class="muted">run-resumed</span> session=018 phase=<span class="milestone">plan</span> mode=pull</div>
+<div class="line"><span class="at">[13:56:14]</span> <span class="muted">answer-taken</span> seq=1 steps=6</div>
+<div class="line"><span class="at">[13:56:14]</span> <span class="muted">plan-accepted</span> steps=[&quot;schema&quot;,&quot;renderer&quot;,&quot;sample&quot;,&quot;tests&quot;,&quot;documents&quot;,&quot;container-run&quot;]</div>
+<div class="line"><span class="at">[13:56:19]</span> <span class="milestone">phase</span> phase=<span class="milestone">work</span></div>
+<div class="line"><span class="at">[13:56:19]</span> <span class="muted">instruction-issued</span> seq=2 kind=step step=schema</div>
+<div class="line"><span class="at">[13:57:37]</span> <span class="muted">run-resumed</span> session=018 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[13:57:38]</span> <span class="muted">answer-taken</span> seq=2 step=schema status=done notes=walkthrough field type in the schema; stepId uniqueness checked by the schema-validator helper, since JSON Schema cannot state it</div>
+<div class="line"><span class="at">[13:57:41]</span> <span class="muted">report-accepted</span> seq=2 step=schema files=[&quot;schemas/form-schema.json&quot;,&quot;tests/schema.spec.js&quot;,&quot;tests/utils/schema-validator.js&quot;] notes=walkthrough field type in the schema; stepId uniqueness checked by the schema-validator helper, since JSON Schema cannot state it</div>
+<div class="line"><span class="at">[13:57:41]</span> <span class="muted">instruction-issued</span> seq=3 kind=step step=renderer</div>
+<div class="line"><span class="at">[14:06:02]</span> <span class="muted">run-resumed</span> session=018 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[14:06:02]</span> <span class="muted">answer-taken</span> seq=3 step=renderer status=done notes=walkthrough rendered, hidden and shown by visibleWhen, skipped by validateForm. Printing used to stop after page 1 of any form (body one window tall, overflow hidden); the print styles now release that height and print grids as blocks, so every step prints. One webkit a11y test failed once on the save toast mid-fade and passed 15 of 15 on repeat; that code is unchanged</div>
+<div class="line"><span class="at">[14:06:08]</span> <span class="muted">report-accepted</span> seq=3 step=renderer files=[&quot;renderer/README.md&quot;,&quot;renderer/index.html&quot;,&quot;tests/validation-core.spec.js&quot;] notes=walkthrough rendered, hidden and shown by visibleWhen, skipped by validateForm. Printing used to stop after page 1 of any form (body one window tall, overflow hidden); the print styles now release that height and print grids as blocks, so every step prints. One webkit a11y test failed once on the save toast mid-fade and passed 15 of 15 on repeat; that code is unchanged</div>
+<div class="line"><span class="at">[14:06:08]</span> <span class="muted">instruction-issued</span> seq=4 kind=step step=sample</div>
+<div class="line"><span class="at">[14:09:14]</span> <span class="muted">run-resumed</span> session=018 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[14:09:14]</span> <span class="muted">answer-taken</span> seq=4 step=sample status=done notes=walkthrough.form.json: four screenshots of the expense-report sample (each under 60 KB), then a question. validation-core.spec.js now reads only *.form.json from samples/, since media/ is a folder there</div>
+<div class="line"><span class="at">[14:09:18]</span> <span class="muted">report-accepted</span> seq=4 step=sample files=[&quot;README.md&quot;,&quot;renderer/samples/media/expense-1-open.png&quot;,&quot;renderer/samples/media/expense-2-trip.png&quot;,&quot;renderer/samples/media/expense-3-line.png&quot;,&quot;renderer/samples/media/expense-4-approve.png&quot;,&quot;renderer/samples/walkthrough.form.json&quot;,&quot;schemas/README.md&quot;,&quot;tests/validation-core.spec.js&quot;] notes=walkthrough.form.json: four screenshots of the expense-report sample (each under 60 KB), then a question. validation-core.spec.js now reads only *.form.json from samples/, since media/ is a folder there</div>
+<div class="line"><span class="at">[14:09:18]</span> <span class="muted">instruction-issued</span> seq=5 kind=step step=tests</div>
+<div class="line"><span class="at">[14:11:41]</span> <span class="muted">run-resumed</span> session=018 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[14:11:41]</span> <span class="muted">answer-taken</span> seq=5 step=tests status=done notes=tests/walkthrough.spec.js added, and a printed-page test for the sample that also checks nothing clips the steps</div>
+<div class="line"><span class="at">[14:11:45]</span> <span class="muted">report-accepted</span> seq=5 step=tests files=[&quot;tests/print-and-archive.spec.js&quot;,&quot;tests/walkthrough.spec.js&quot;] notes=tests/walkthrough.spec.js added, and a printed-page test for the sample that also checks nothing clips the steps</div>
+<div class="line"><span class="at">[14:11:45]</span> <span class="muted">instruction-issued</span> seq=6 kind=step step=documents</div>
+<div class="line"><span class="at">[14:12:20]</span> <span class="muted">run-resumed</span> session=018 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[14:12:20]</span> <span class="muted">answer-taken</span> seq=6 step=documents status=done notes=schemas/README.md, README.md, form-author-guide.md and accessibility-conformance.md cover the walkthrough field; the schema README example validates and every test title named exists</div>
+<div class="line"><span class="at">[14:12:23]</span> <span class="muted">report-accepted</span> seq=6 step=documents files=[&quot;README.md&quot;,&quot;docs/accessibility-conformance.md&quot;,&quot;docs/form-author-guide.md&quot;,&quot;schemas/README.md&quot;] notes=schemas/README.md, README.md, form-author-guide.md and accessibility-conformance.md cover the walkthrough field; the schema README example validates and every test title named exists</div>
+<div class="line"><span class="at">[14:12:23]</span> <span class="muted">instruction-issued</span> seq=7 kind=step step=container-run</div>
+<div class="line"><span class="at">[14:16:29]</span> <span class="muted">run-resumed</span> session=018 phase=<span class="milestone">work</span> mode=pull</div>
+<div class="line"><span class="at">[14:16:29]</span> <span class="muted">answer-taken</span> seq=7 step=container-run status=done notes=Whole suite in the Linux container with fonts-dejavu-core: 1374 passed, none retried, nothing to fix</div>
+<div class="line"><span class="at">[14:16:34]</span> <span class="muted">report-accepted</span> seq=7 step=container-run files=[] notes=Whole suite in the Linux container with fonts-dejavu-core: 1374 passed, none retried, nothing to fix</div>
+<div class="line"><span class="at">[14:16:34]</span> <span class="milestone">phase</span> phase=<span class="milestone">preverify</span></div>
+<div class="line"><span class="at">[14:16:35]</span> <span class="milestone">phase</span> phase=<span class="milestone">verify</span></div>
+<div class="line"><span class="at">[14:16:39]</span> <span class="muted">job-started</span> name=verification pid=51172 log=.dabbler/runs/s18/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[14:18:30]</span> <span class="muted">job-finished</span> name=verification exit=<span class="good">0</span> log=.dabbler/runs/s18/driver/jobs/verification.log</div>
+<div class="line"><span class="at">[14:18:30]</span> <span class="muted">verification-passed</span></div>
+<div class="line"><span class="at">[14:18:30]</span> <span class="milestone">phase</span> phase=<span class="milestone">run-of-record</span></div>
+<div class="line"><span class="at">[14:18:34]</span> <span class="muted">run-of-record</span> suite=node stage=final-full why=node declares no select command=npm test</div>
+<div class="line"><span class="at">[14:18:36]</span> <span class="muted">job-started</span> name=run of record: node pid=69788 log=.dabbler/runs/s18/driver/jobs/run-of-record-node.log usual=3:18</div>
+<div class="line"><span class="at">[14:27:55]</span> <span class="muted">job-finished</span> name=run of record: node exit=<span class="good">0</span> log=.dabbler/runs/s18/driver/jobs/run-of-record-node.log</div>
+<div class="line"><span class="at">[14:27:55]</span> <span class="milestone">phase</span> phase=<span class="milestone">land</span></div>
+<div class="line"><span class="at">[14:28:10]</span> <span class="muted">committing</span> subject=Session 18: A `walkthrough` field that shows a workflow as a series of…</div>
+<div class="line"><span class="at">[14:28:19]</span> <span class="muted">pushing</span></div>
+<div class="line"><span class="at">[14:28:35]</span> <span class="muted">landed</span> commit=f985e42fa68d47c296bf2f6e31837d3bf1a8131e</div>
+<div class="line"><span class="at">[14:28:35]</span> <span class="milestone">phase</span> phase=<span class="milestone">publish</span></div>
+<div class="line"><span class="at">[14:28:36]</span> <span class="muted">publish-skipped</span> reason=an ordinary session never publishes</div>
+<div class="line"><span class="at">[14:28:36]</span> <span class="milestone">phase</span> phase=<span class="milestone">close</span></div>
+<div class="line"><span class="at">[14:28:38]</span> <span class="muted">job-started</span> name=close pid=40112 log=.dabbler/runs/s18/driver/jobs/close.log</div>
+<div class="line"><span class="at">[14:29:27]</span> <span class="muted">job-finished</span> name=close exit=<span class="good">0</span> log=.dabbler/runs/s18/driver/jobs/close.log</div>
+<div class="line"><span class="at">[14:29:27]</span> <span class="milestone">phase</span> phase=<span class="milestone">log</span></div>
+<div class="line"><span class="at">[14:29:27]</span> <span class="muted">transcript-rendering</span> carry=outline</div></div>
+<h2>Verification</h2>
+<table>
+<tr><th>Round</th><th>Phase</th><th>Verdict</th><th>Reviewer</th><th>Provider</th><th>Transport</th><th>Findings</th></tr>
+<tr><td>1</td><td>full</td><td><span class="good">VERIFIED</span></td><td>mai-code-2</td><td>microsoft</td><td>copilot-cli</td><td>0</td></tr>
+</table>
+<h2>Test runs</h2>
+<table>
+<tr><th>Suite</th><th>Stage</th><th>Outcome</th><th>Duration</th><th>Passed</th><th>Failed</th><th>Skipped</th><th>Command</th></tr>
+<tr><td>node</td><td>final-full</td><td><span class="good">passed</span></td><td>551s</td><td></td><td></td><td></td><td><span class="mono">npm test</span></td></tr>
+</table>
+<h2>Jobs</h2>
+<div><strong>close</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>run-of-record-node</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+<div><strong>verification</strong> exit <span class="good">0</span> <span class="muted">(passed -- output not carried; dabbler transcript --full carries it)</span></div>
+</main>
+</body>
+</html>
