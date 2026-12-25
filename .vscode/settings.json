@@ -1,0 +1,5 @@
+{
+  "dabbler.reviewerTransport": "copilot-cli",
+  "dabbler.reviewerModel": "mai-code-2",
+  "dabbler.auxiliaryModel": "gpt-6.1-terra"
+}
