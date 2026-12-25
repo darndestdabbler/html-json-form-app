@@ -47,6 +47,26 @@ function walkthrough() {
   };
 }
 
+/** A walkthrough whose one step is a recording that uses every property it may have. */
+function videoWalkthrough() {
+  return {
+    ...walkthrough(),
+    steps: [{
+      stepId: 'watch',
+      title: 'Watch the approval',
+      video: {
+        src: 'https://example.com/approve.webm',
+        contentType: 'video/webm',
+        description: 'The manager chooses Approved, then saves.',
+        poster: { src: 'media/approve.png', alt: 'The Approval section', sha256: '0123456789abcdef'.repeat(4) },
+        sha256: 'fedcba9876543210'.repeat(4),
+        captions: { src: 'media/approve.vtt', language: 'en-US' },
+      },
+      caption: 'It takes a few seconds.',
+    }],
+  };
+}
+
 test.describe('form schema', () => {
   test('compiles and refuses an empty object', () => {
     // Requiring the helper compiles the schema in strict mode; a schema mistake throws here.
@@ -194,6 +214,63 @@ test.describe('form schema', () => {
     ]) {
       const field = walkthrough();
       change(field.steps[0]);
+      expect(validateForm(formWithField(field)).valid, change.toString()).toBe(false);
+    }
+  });
+
+  test('accepts a full video step, and one with only what it requires', () => {
+    const field = videoWalkthrough();
+    expect(validateForm(formWithField(field)).errors).toEqual([]);
+
+    const { video } = field.steps[0];
+    delete video.sha256;
+    delete video.captions;
+    video.contentType = 'video/mp4';
+    expect(validateForm(formWithField(field)).errors).toEqual([]);
+  });
+
+  test('refuses a step with both an image and a video, and a step with neither', () => {
+    const both = videoWalkthrough();
+    both.steps[0].image = walkthrough().steps[0].image;
+    const neither = videoWalkthrough();
+    delete neither.steps[0].video;
+    for (const field of [both, neither]) {
+      expect(validateForm(formWithField(field)).errors).toContainEqual(
+        expect.objectContaining({ keyword: 'oneOf', instancePath: '/sections/0/fields/0/steps/0' }),
+      );
+    }
+  });
+
+  test('refuses a video missing its src, contentType, description or poster, and captions missing theirs', () => {
+    const videoPath = '/sections/0/fields/0/steps/0/video';
+    for (const [path, missingProperty] of [
+      [videoPath, 'src'],
+      [videoPath, 'contentType'],
+      [videoPath, 'description'],
+      [videoPath, 'poster'],
+      [`${videoPath}/captions`, 'src'],
+      [`${videoPath}/captions`, 'language'],
+    ]) {
+      const field = videoWalkthrough();
+      const { video } = field.steps[0];
+      delete (path === videoPath ? video : video.captions)[missingProperty];
+      expect(validateForm(formWithField(field)).errors, `no ${missingProperty}`).toContainEqual(
+        expect.objectContaining({ keyword: 'required', instancePath: path, params: { missingProperty } }),
+      );
+    }
+  });
+
+  test('refuses an empty description, another contentType, a language that is no tag, and an unknown property', () => {
+    for (const change of [
+      (video) => { video.description = ''; },
+      (video) => { video.contentType = 'video/ogg'; },
+      (video) => { video.sha256 = 'A'.repeat(64); },
+      (video) => { video.captions.language = 'English (US)'; },
+      (video) => { video.captions.label = 'English'; },
+      (video) => { video.autoplay = true; },
+    ]) {
+      const field = videoWalkthrough();
+      change(field.steps[0].video);
       expect(validateForm(formWithField(field)).valid, change.toString()).toBe(false);
     }
   });

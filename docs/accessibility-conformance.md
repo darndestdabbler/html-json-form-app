@@ -33,19 +33,19 @@ lists each and the warning that tells them when the renderer can tell.
 
 | SC | Name | Level | Applies | How the renderer meets it | What shows it |
 | --- | --- | --- | --- | --- | --- |
-| 1.1.1 | Non-text content | A | Yes | Renderer icons are text or hidden from assistive technology; the logo takes `branding.logoAlt`, which the schema requires whenever `logoUrl` is set; an authored image with no `alt` is warned about at load. Every image in a `walkthrough` has an `alt`, which the schema requires and does not let be empty; an image that is refused or fails to load shows its `alt` as text. | `axe-core scan: ${sampleName}`; `collectAuthoredHtmlWarnings: image without alt, link without text, h4 before h3`; `shows the label, then every step in order with its number, title, image and caption`; `an image that fails to load shows its alt and a message, and the form still works`; `refuses an empty title or alt, and a sha256 that is not 64 lower case hexadecimal digits` |
-| 1.2.1 | Audio-only and video-only (prerecorded) | A | No: the sanitizer strips `audio`, `video`, `iframe`, `object` and `embed`, so a form cannot carry media. | — | `disallowed tags are stripped while surrounding text is preserved` |
-| 1.2.2 | Captions (prerecorded) | A | No: no media (see 1.2.1). | — | `disallowed tags are stripped while surrounding text is preserved` |
-| 1.2.3 | Audio description or media alternative (prerecorded) | A | No: no media (see 1.2.1). | — | `disallowed tags are stripped while surrounding text is preserved` |
-| 1.2.4 | Captions (live) | AA | No: no media (see 1.2.1). | — | `disallowed tags are stripped while surrounding text is preserved` |
-| 1.2.5 | Audio description (prerecorded) | AA | No: no media (see 1.2.1). | — | `disallowed tags are stripped while surrounding text is preserved` |
+| 1.1.1 | Non-text content | A | Yes | Renderer icons are text or hidden from assistive technology; the logo takes `branding.logoAlt`, which the schema requires whenever `logoUrl` is set; an authored image with no `alt` is warned about at load. Every image in a `walkthrough` has an `alt`, which the schema requires and does not let be empty; an image that is refused or fails to load shows its `alt` as text. A recording's poster has an `alt` too. | `axe-core scan: ${sampleName}`; `collectAuthoredHtmlWarnings: image without alt, link without text, h4 before h3`; `shows the label, then every step in order with its number, title, image and caption`; `an image that fails to load shows its alt and a message, and the form still works`; `refuses an empty title or alt, and a sha256 that is not 64 lower case hexadecimal digits` |
+| 1.2.1 | Audio-only and video-only (prerecorded) | A | Yes | The only media a form can show is a screen recording that is a step of a `walkthrough`. Its `description`, which the schema requires and does not let be empty, says in text what happens in it, and always shows under it, in the page, in the slide show and in print. In authored HTML the sanitizer strips `audio`, `video`, `iframe`, `object` and `embed`. Whether the description says what happens is the author's: manual. | `a recording shows its poster with a play mark, its description and no player`; `that is refused or fails to load has its poster, its description and a message`; `refuses a video missing its src, contentType, description or poster, and captions missing theirs`; `disallowed tags are stripped while surrounding text is preserved`; manual |
+| 1.2.2 | Captions (prerecorded) | A | Yes | A recording may name a WebVTT file as its `captions`, which the player shows from the start, or in Safari as the person's caption settings say; its own menu turns them on and off. A recording with speech needs them, and giving them is the author's. | `has a captions track where the form names one, and none for a refused address`; manual |
+| 1.2.3 | Audio description or media alternative (prerecorded) | A | Yes | The `description` is the media alternative (see 1.2.1). For a recording with speech it also has to give what is said, which is the author's. | `a recording shows its poster with a play mark, its description and no player`; manual |
+| 1.2.4 | Captions (live) | AA | No: a recording is a file, never live. | — | `disallowed tags are stripped while surrounding text is preserved` |
+| 1.2.5 | Audio description (prerecorded) | AA | Yes | It asks nothing of a recording with no sound. In one with speech, what is said has to cover what is shown, which is the author's. | manual |
 | 1.3.1 | Info and relationships | A | Yes | Native labels, `fieldset`/`legend` and radio groups, real headings, `header`/`aside`/`main` landmarks, tab roles on tabbed sections, tables only from authored table markup; an authored `h4` with no `h3` before it is warned about. A `walkthrough` is an ordered list named by its field label. | `axe-core scan: ${sampleName}`; `shows the label, then every step in order with its number, title, image and caption`; `axe-core state: each tab of a tabbed section`; `collectAuthoredHtmlWarnings: image without alt, link without text, h4 before h3` |
 | 1.3.2 | Meaningful sequence | A | Yes | The DOM order is the reading order; no CSS reorders content. Tab order follows document order. The steps of a `walkthrough` are numbered in words and follow the order of the file. Whether the order makes sense is also a judgment: manual. | `shows the label, then every step in order with its number, title, image and caption`; `keyboard: Tab from the top reaches and leaves every control in document order — ${sample}`; manual |
 | 1.3.3 | Sensory characteristics | A | Yes | The renderer's instructions name controls by their text ("Add Row", "Mark Feedback as Complete"), not by shape, place or colour. Authored instructions are the author's. | manual |
 | 1.3.4 | Orientation | AA | Yes | No orientation lock; the layout reflows for portrait widths down to 320 px. | `reflow at ${width}px: ${sample}` |
 | 1.3.5 | Identify input purpose | AA | Yes | A text, email or phone field may set `autocomplete` in the form file; the schema accepts only HTML autofill token lists, and the renderer puts it on the control, in every repeating row too. Choosing it is the author's (see the author's part). | `input purpose: every field with autocomplete renders it on its control — ${sample}`; `accepts HTML autofill token lists and refuses anything else as autocomplete` |
 | 1.4.1 | Use of colour | A | Yes | Errors are text tied to their field; required fields carry an asterisk and `required`; warnings and counts are words and numbers. Whether colour is ever the only cue is a judgment: manual. | manual |
-| 1.4.2 | Audio control | A | No: no audio (the sanitizer strips media; see 1.2.1). | — | `disallowed tags are stripped while surrounding text is preserved` |
+| 1.4.2 | Audio control | A | Yes | Nothing makes a sound by itself: a recording in a `walkthrough` starts only when the person plays it, has the browser's own pause and volume controls, and is paused when the person leaves its step or closes the slide show. The sanitizer strips media from authored HTML. | `has the browser's controls, does not start by itself, plays, and is paused on leaving the step`; `disallowed tags are stripped while surrounding text is preserved` |
 | 1.4.3 | Contrast (minimum) | AA | Yes | The renderer's palette clears 4.5:1 (3:1 for large text) on every sample; no gradient sits under text, so axe can decide every element. Authored HTML cannot set colour. Brand colours that fail are warned about at load, non-blocking. | `axe-core scan: ${sampleName}`; `collectContrastWarnings: skips when colors missing, flags failing pairs, passes good pairs`; `validation summary surfaces non-blocking brand-contrast warnings` |
 | 1.4.4 | Resize text | AA | Yes | Sizes are in relative units and the layout reflows; 640 px wide is a 1280 px window at 200%. The page at 200% browser zoom is also checked by hand. | `reflow at ${width}px: ${sample}`; manual |
 | 1.4.5 | Images of text | AA | Yes | The renderer draws no images of text. A logo is exempt. An authored image of text is the author's; a screenshot or mockup in a `walkthrough` is essential to what it shows, and its `alt` says it in text. | manual |
@@ -57,8 +57,8 @@ lists each and the warning that tells them when the renderer can tell.
 | 2.1.2 | No keyboard trap | A | Yes | Tab leaves every control, the rich-text editor included (Tab is not captured there). The open slide show keeps focus off the page it covers, as a modal dialog does, and Escape or Close always leaves it. | `keyboard: Tab from the top reaches and leaves every control in document order — ${sample}`; `focus moves in, never reaches the page behind, and returns to what opened it` |
 | 2.1.4 | Character key shortcuts | A | Yes | No single-character shortcuts: the editor's bold and italic need Ctrl or Cmd, and Esc in the access-code input acts only while it has focus. | manual |
 | 2.2.1 | Timing adjustable | A | No: nothing has a time limit. The save toast fades, but it reports what the save state already shows and asks for nothing. | — | manual |
-| 2.2.2 | Pause, stop, hide | A | Yes | Nothing moves, blinks or updates on its own; transitions last at most 220 ms, and authored HTML cannot animate. The slide show plays only after a person presses Play: the same button then says Pause, any move by button or key pauses it too, and it stops at the last step. With reduced motion asked for, steps change with no fade. | `never starts by itself; moves on, says it is playing, and stops at the last step`; `is paused by Pause, Previous, Next, each key and Close`; `a step fades in, and does not for a person who asks for reduced motion`; manual |
-| 2.3.1 | Three flashes or below threshold | A | No: nothing flashes. | — | manual |
+| 2.2.2 | Pause, stop, hide | A | Yes | Nothing moves, blinks or updates on its own; transitions last at most 220 ms, and authored HTML cannot animate. The slide show plays only after a person presses Play: the same button then says Pause, any move by button or key pauses it too, and it stops at a recording and at the last step. A recording never starts by itself. With reduced motion asked for, steps change with no fade. | `never starts by itself; moves on, says it is playing, and stops at the last step`; `is paused by Pause, Previous, Next, each key and Close`; `Play stops at it until the person moves on`; `a step fades in, and does not for a person who asks for reduced motion`; manual |
+| 2.3.1 | Three flashes or below threshold | A | Yes | The renderer draws nothing that flashes. What a recording in a `walkthrough` shows is the author's. | manual |
 | 2.4.1 | Bypass blocks | A | Yes | `header`, a labelled navigation `aside` and `main` landmarks, section headings, and a navigation pane (Jump to Section when narrow) that moves straight to any section. | `axe-core scan: ${sampleName}`; `Responsive jump control reaches the requested section on narrow screens` |
 | 2.4.2 | Page titled | A | Yes | "Form App" before a form is open, then "<form title> \| Form App". | `axe-core scan: ${sampleName}`; `axe-core state: the welcome page before a form is opened` |
 | 2.4.3 | Focus order | A | Yes | Tab follows document order; after an unlock, focus moves to the first revealed section; a pre-fill issue moves focus to its field. Opening the slide show moves focus to its Next button, and closing it returns focus to the control that opened it. | `keyboard: Tab from the top reaches and leaves every control in document order — ${sample}`; `focus moves in, never reaches the page behind, and returns to what opened it`; `After unlock, keyboard focus moves to the first revealed section heading`; `Clicking an issue moves keyboard focus to the offending field` |
@@ -96,6 +96,9 @@ panel and the validation summary.
 | Brand colours (`branding.colors`) | 1.4.3 | A "Brand contrast" warning for each pair below 4.5:1, with the measured ratio. |
 | An image in question HTML, an html-block or the footer | 1.1.1 | An "Authored content" warning when an image has no `alt`. Use `alt=""` only for a decorative image. |
 | The `alt` of each `walkthrough` image | 1.1.1, 1.4.5 | Schema validation: `alt` is required and not empty. Whether it says what the image shows, including the text in a screenshot that matters, is checked by hand. |
+| The `description` of each `walkthrough` recording | 1.2.1, 1.2.3 | Schema validation: `description` is required and not empty. Whether it says what happens in the recording, and what is said in it, is checked by hand. |
+| `captions` for a recording with speech, and speech that covers what is shown | 1.2.2, 1.2.5 | No warning: the renderer cannot tell whether a recording has sound. |
+| A recording that flashes | 2.3.1 | No warning: checked by hand. |
 | A link in authored HTML | 2.4.4 | An "Authored content" warning when a link has no text (or holds no image with `alt`). |
 | Headings in authored HTML | 1.3.1 | An "Authored content" warning when an `h4` has no `h3` before it in the same block. |
 | A field's question HTML (`questionHtml`) | 4.1.2, 2.4.6 | An "Authored content" warning when it has no text; the renderer shows the `fieldLabel` in its place so the field keeps a name. |
@@ -105,7 +108,8 @@ panel and the validation summary.
 | Images of text in authored HTML | 1.4.5 | No warning: checked by hand. |
 | The language of the form | 3.1.1, 3.1.2 | No warning, and no way yet to say it: the page is marked English. Write forms in English until the schema can carry a language. |
 
-What the sanitizer already rules out, so no author can break it: colour
+What the sanitizer already rules out of authored HTML, so no author can
+break it there: colour
 and inline style (1.4.1, 1.4.3), scripts, media, autoplay and animation
 (1.2.x, 1.4.2, 2.2.2), form controls, ARIA, `role` and `tabindex`
 (4.1.2, 2.4.3), new-window targets (3.2.x), and headings other than `h3`
@@ -134,7 +138,9 @@ manual above.
      the step's number and title, each move by button, key or Play
      announces the new step once, the image's `alt` and the caption can be
      read, and closing it returns to the control that opened it (2.1.1,
-     2.1.2, 2.2.2, 2.4.3, 4.1.3).
+     2.1.2, 2.2.2, 2.4.3, 4.1.3). At the step that is a recording, the
+     player announces its name, can be played and paused from the keyboard,
+     and its description can be read (1.2.1, 1.4.2, 2.1.1).
 2. **200% zoom.** In Chrome at a 1280 px wide window, zoom to 200% on
    `branded-contact.form.json` and `expense-report.form.json`: all text
    is readable, nothing overlaps or is cut off, and nothing needs a
@@ -164,7 +170,8 @@ manual above.
    2.5.4).
 8. **Nothing timed, moving or flashing; one page.** Confirm no time limit,
    no moving or flashing content and no second page has been added; the
-   slide show in `walkthrough.form.json` moves only after Play is pressed
+   slide show in `walkthrough.form.json` moves only after Play is pressed,
+   its recording plays only when played, and nothing in the recording flashes
    (2.2.1, 2.2.2, 2.3.1, 2.4.5).
 9. **Images of text and language.** Confirm the samples carry no images
    of text other than the screenshots in `walkthrough.form.json`, that the

@@ -31,7 +31,7 @@ The numbered sessions are declared from `session-plan.md`; each one's task is wh
 | 17 | Pass the accessibility suite on the Linux runner | no | 2026-12-24 |
 | 18 | A `walkthrough` field that shows a workflow as a series of steps | no | 2026-12-25 |
 | 19 | The slide show, and questions that point at a step | no | 2026-12-25 |
-| 20 | A step can be a screen recording | — | not declared |
+| 20 | A step can be a screen recording | no | 2026-12-25 |
 
 ### Session 1 — Author or import the change plan
 
@@ -171,3 +171,9 @@ Add a display-only `walkthrough` field type that shows a workflow as an ordered 
 **Releasable: no.**
 
 Show the steps of a walkthrough in a slide show over the page, built on a <dialog> element with no library: opened from a step's image or from a View as slide show button, moved with buttons and keys, with a Play that never starts by itself and a Full screen button shown only where the browser allows it. Any field that takes an answer may carry aboutStep, naming a walkthrough's fieldId and a stepId in it, and the renderer then shows a button beside the question that opens the slide show at that step; a reference that names nothing shows no button. The validation core ignores aboutStep, and the sanitizer's list and the postMessage protocol do not change. The walkthrough sample gains a question for each of two steps, and tests in all three engines, a run of the suite in the Linux container and the documents go with it.
+
+### Session 20 — A step can be a screen recording
+
+**Releasable: no.**
+
+Let a step of a walkthrough be a screen recording in place of an image. The schema gives a step exactly one of image and video; a video names its address, type, text description and poster image, and may have a sha256 and captions. The renderer shows the poster with a play mark and the description in the page, and plays the recording in the slide show in a native video element with controls, never by itself; Play stops at a video step, and leaving the step pauses the recording. An address that is not https: or relative, or a recording that fails to load, leaves the poster, the description and a message. Print has the poster, the description and the address. The walkthrough sample gains one short WebM step, and tests in all three engines, a run of the suite in the Linux container with Podman and the documents go with it. The sanitizer's list, the postMessage protocol and the validation core do not change, and nothing is released or tagged.

@@ -370,6 +370,10 @@ test.describe('axe-core scans of the states a person reaches', () => {
     await markComplete.click();
     await downloadPromise;
     await expect(page.locator('#status-pill')).toHaveAttribute('data-status', 'submitted');
+    // Scanned while it still fades in, the save toast has less contrast than a
+    // person reads it with.
+    await expect(page.locator('#save-toast')).toHaveText('Saved and marked submitted.');
+    await page.evaluate(() => Promise.allSettled(document.getAnimations().map((animation) => animation.finished)));
     await expectAxeClean(page, 'simple-contact.form.json (marked complete)');
   });
 

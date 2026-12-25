@@ -744,8 +744,43 @@
             border-radius: var(--radius-sm);
         }
 
+        .walkthrough-play-mark {
+            position: absolute;
+            inset: 0;
+            width: 64px;
+            height: 64px;
+            margin: auto;
+            border: 3px solid #ffffff;
+            border-radius: 50%;
+            background: var(--accent-strong);
+        }
+
+        .walkthrough-play-mark::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            width: 0;
+            height: 0;
+            margin: auto;
+            translate: 3px 0;
+            border-block: 13px solid transparent;
+            border-inline-start: 21px solid #ffffff;
+        }
+
+        .walkthrough-description,
         .walkthrough-caption {
             margin: 10px 0 0;
+        }
+
+        /* A description may give each thing that happens a line of its own. */
+        .walkthrough-description,
+        .slide-show-description {
+            white-space: pre-line;
+        }
+
+        /* On paper, where the recording is stands in for playing it. */
+        .walkthrough-address {
+            display: none;
         }
 
         .walkthrough-missing {
@@ -781,6 +816,7 @@
         }
 
         .slide-show-title,
+        .slide-show-description,
         .slide-show-caption {
             margin: 0;
         }
@@ -801,12 +837,29 @@
             height: 0;
         }
 
-        .slide-show-image .walkthrough-image {
+        .slide-show-image .walkthrough-image,
+        .slide-show-video {
             width: 100%;
             height: 100%;
             border: 0;
             border-radius: 0;
             object-fit: contain;
+        }
+
+        .slide-show-video:focus-visible {
+            outline: 3px solid var(--accent-strong);
+            outline-offset: 2px;
+        }
+
+        .slide-show-image .walkthrough-missing-recording {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .slide-show-image .walkthrough-missing-recording .walkthrough-image {
+            flex: 1;
+            min-height: 0;
         }
 
         .slide-show-controls {
@@ -1615,6 +1668,7 @@
             .unsupported-note,
             .save-toast,
             .walkthrough-view,
+            .walkthrough-play-mark,
             .slide-show,
             .branding-footer {
                 display: none !important;
@@ -1717,6 +1771,11 @@
             .walkthrough-title {
                 page-break-after: avoid;
                 break-after: avoid;
+            }
+
+            .walkthrough-address {
+                display: block;
+                margin: 10px 0 0;
             }
 
             .print-footer {
@@ -1975,6 +2034,7 @@
         <div id="slide-show-panel" class="slide-show-panel">
             <h2 id="slide-show-title" class="slide-show-title" aria-live="polite" aria-atomic="true"></h2>
             <div id="slide-show-image" class="slide-show-image"></div>
+            <p id="slide-show-description" class="slide-show-description"></p>
             <p id="slide-show-caption" class="slide-show-caption"></p>
             <div class="slide-show-controls">
                 <button id="slide-show-previous" class="button secondary" type="button">Previous</button>
@@ -2712,6 +2772,7 @@
         const slideShow = document.getElementById("slide-show");
         const slideShowTitle = document.getElementById("slide-show-title");
         const slideShowImage = document.getElementById("slide-show-image");
+        const slideShowDescription = document.getElementById("slide-show-description");
         const slideShowCaption = document.getElementById("slide-show-caption");
         const slideShowPrevious = document.getElementById("slide-show-previous");
         const slideShowNext = document.getElementById("slide-show-next");
@@ -2720,6 +2781,7 @@
         const slideShowClose = document.getElementById("slide-show-close");
         const slideShowPanel = document.getElementById("slide-show-panel");
         const SLIDE_PLAY_MS = 5000;
+        const RECORDING_REFUSED = "This recording was not loaded: its address is not one a form may use.";
         // What the open slide show is showing, the control that opened it, and
         // the timer that moves it on while it plays.
         const slides = { steps: [], index: 0, opener: null, playTimer: null };
@@ -3824,23 +3886,49 @@
                 number.className = "walkthrough-number";
                 number.textContent = `Step ${index + 1}`;
                 title.append(number, " ", step.title || "");
-                item.append(title, renderWalkthroughImage(step.image || {}, function wrapInButton(img) {
+                item.appendChild(title);
+
+                const wrapInButton = (img) => {
                     const button = document.createElement("button");
                     button.type = "button";
                     button.className = "walkthrough-open";
                     const action = document.createElement("span");
                     action.className = "sr-only";
-                    action.textContent = `View step ${index + 1} in the slide show: `;
+                    action.textContent = step.video
+                        ? `View step ${index + 1}, a recording, in the slide show: `
+                        : `View step ${index + 1} in the slide show: `;
                     button.append(action, img);
+                    if (step.video) {
+                        const playMark = document.createElement("span");
+                        playMark.className = "walkthrough-play-mark";
+                        playMark.setAttribute("aria-hidden", "true");
+                        button.appendChild(playMark);
+                    }
                     button.addEventListener("click", () => openSlideShow(steps, index, button));
                     return button;
-                }));
+                };
+                const appendText = (className, text) => {
+                    const paragraph = document.createElement("p");
+                    paragraph.className = className;
+                    paragraph.textContent = text;
+                    item.appendChild(paragraph);
+                };
+
+                if (step.video) {
+                    const address = resolveWalkthroughSrc(step.video.src);
+                    item.appendChild(address
+                        ? renderWalkthroughImage(step.video.poster || {}, wrapInButton)
+                        : renderMissingRecording(step.video, RECORDING_REFUSED));
+                    appendText("walkthrough-description", step.video.description || "");
+                    if (address) {
+                        appendText("walkthrough-address", `Recording: ${address}`);
+                    }
+                } else {
+                    item.appendChild(renderWalkthroughImage(step.image || {}, wrapInButton));
+                }
 
                 if (step.caption) {
-                    const caption = document.createElement("p");
-                    caption.className = "walkthrough-caption";
-                    caption.textContent = step.caption;
-                    item.appendChild(caption);
+                    appendText("walkthrough-caption", step.caption);
                 }
 
                 list.appendChild(item);
@@ -3849,10 +3937,70 @@
             return list;
         }
 
+        // A recording in the browser's own player. It plays only when the person
+        // presses its play button.
+        function renderRecording(video, stepNumber) {
+            const src = resolveWalkthroughSrc(video.src);
+            if (!src) {
+                return renderMissingRecording(video, RECORDING_REFUSED);
+            }
+
+            const player = document.createElement("video");
+            player.className = "slide-show-video";
+            player.controls = true;
+            player.preload = "metadata";
+            // Without this an iPhone plays it outside the page.
+            player.playsInline = true;
+            player.poster = resolveWalkthroughSrc((video.poster || {}).src, { allowImageData: true });
+            player.setAttribute("aria-label", `Recording of step ${stepNumber}`);
+
+            const showMissing = () => {
+                player.replaceWith(renderMissingRecording(video, "This recording could not be loaded."));
+            };
+            const source = document.createElement("source");
+            source.src = src;
+            source.type = video.contentType || "";
+            // An address that fails is told to the source; a recording that
+            // breaks off or cannot be decoded is told to the player.
+            source.addEventListener("error", showMissing);
+            player.addEventListener("error", showMissing);
+            player.appendChild(source);
+
+            const captionsSrc = resolveWalkthroughSrc((video.captions || {}).src);
+            if (captionsSrc) {
+                // A browser reads captions from another site only for a player
+                // that asks both servers for leave.
+                if (new URL(captionsSrc).origin !== window.location.origin) {
+                    player.crossOrigin = "anonymous";
+                }
+                const track = document.createElement("track");
+                track.kind = "captions";
+                track.srclang = video.captions.language || "";
+                track.label = track.srclang;
+                track.src = captionsSrc;
+                track.default = true;
+                player.appendChild(track);
+            }
+
+            return player;
+        }
+
+        // What takes the place of a recording that cannot be shown. Its
+        // description is under it, as it is under every recording.
+        function renderMissingRecording(video, message) {
+            const box = document.createElement("div");
+            box.className = "walkthrough-missing walkthrough-missing-recording";
+            const note = document.createElement("p");
+            note.className = "field-help";
+            note.textContent = message;
+            box.append(renderWalkthroughImage(video.poster || {}), note);
+            return box;
+        }
+
         // wrapImage may put the image inside another element; a message takes
         // the place of both where the image cannot be shown.
         function renderWalkthroughImage(image, wrapImage = (img) => img) {
-            const src = resolveWalkthroughImageSrc(image.src);
+            const src = resolveWalkthroughSrc(image.src, { allowImageData: true });
             if (!src) {
                 return renderMissingImage(image.alt, "This image was not loaded: its address is not one a form may use.");
             }
@@ -3884,10 +4032,10 @@
             return box;
         }
 
-        // The full address of an image a walkthrough may load, or "" when src is
-        // not an https: address, a data: address of a PNG, JPEG, GIF or WebP
-        // image, or an address relative to this page.
-        function resolveWalkthroughImageSrc(src) {
+        // The full address of a file a walkthrough may load, or "" when src is
+        // not an https: address or an address relative to this page. An image
+        // may also be a data: address of a PNG, JPEG, GIF or WebP image.
+        function resolveWalkthroughSrc(src, { allowImageData = false } = {}) {
             if (!isNonEmptyString(src)) {
                 return "";
             }
@@ -3903,7 +4051,7 @@
             const absolute = parse(src);
             if (absolute) {
                 const isAllowed = absolute.protocol === "https:"
-                    || /^data:image\/(png|jpeg|gif|webp)[;,]/i.test(absolute.href);
+                    || (allowImageData && /^data:image\/(png|jpeg|gif|webp)[;,]/i.test(absolute.href));
                 return isAllowed ? absolute.href : "";
             }
 
@@ -3957,12 +4105,17 @@
                 return;
             }
 
+            pauseRecording();
             slides.index = index;
             const number = document.createElement("span");
             number.className = "walkthrough-number";
             number.textContent = `Step ${index + 1} of ${slides.steps.length}`;
             slideShowTitle.replaceChildren(number, " ", step.title || "");
-            slideShowImage.replaceChildren(renderWalkthroughImage(step.image || {}));
+            slideShowImage.replaceChildren(step.video
+                ? renderRecording(step.video, index + 1)
+                : renderWalkthroughImage(step.image || {}));
+            slideShowDescription.textContent = step.video ? step.video.description || "" : "";
+            slideShowDescription.hidden = !step.video;
             slideShowCaption.textContent = step.caption || "";
             slideShowCaption.hidden = !step.caption;
             // Not `disabled`, which would drop the focus of the button just used.
@@ -3972,6 +4125,11 @@
 
         function handleSlideShowKeydown(event) {
             if (!slideShow.open || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
+                return;
+            }
+
+            // The recording's own controls use these keys to move through it.
+            if (event.target instanceof HTMLVideoElement) {
                 return;
             }
 
@@ -4000,13 +4158,19 @@
             }
 
             const lastIndex = slides.steps.length - 1;
-            if (slides.index === lastIndex) {
-                goToSlide(0);
+            // A recording takes as long as it takes, so Play waits at one for
+            // the person, who moves on from it with Play or as from any step.
+            const stopsHere = () => slides.index === lastIndex || Boolean(slides.steps[slides.index].video);
+            if (stopsHere()) {
+                goToSlide(slides.index === lastIndex ? 0 : slides.index + 1);
+                if (stopsHere()) {
+                    return;
+                }
             }
             slideShowPlay.textContent = "Pause";
             slides.playTimer = window.setInterval(function playNextSlide() {
                 goToSlide(slides.index + 1);
-                if (slides.index === lastIndex) {
+                if (stopsHere()) {
                     pauseSlides();
                 }
             }, SLIDE_PLAY_MS);
@@ -4016,6 +4180,13 @@
             window.clearInterval(slides.playTimer);
             slides.playTimer = null;
             slideShowPlay.textContent = "Play";
+        }
+
+        function pauseRecording() {
+            const player = slideShowImage.querySelector("video");
+            if (player) {
+                player.pause();
+            }
         }
 
         // Browsers refuse to fill the screen with a <dialog> itself, so what
@@ -4032,6 +4203,7 @@
         // would not return focus to it.
         function handleSlideShowClose() {
             pauseSlides();
+            pauseRecording();
             if (document.fullscreenElement) {
                 document.exitFullscreen().catch(() => {});
             }

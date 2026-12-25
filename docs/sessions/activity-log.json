@@ -190,6 +190,13 @@
       "dateTime": "2026-12-25T10:07:51.737000-05:00",
       "task": "Show the steps of a walkthrough in a slide show over the page, built on a <dialog> element with no library: opened from a step's image or from a View as slide show button, moved with buttons and keys, with a Play that never starts by itself and a Full screen button shown only where the browser allows it. Any field that takes an answer may carry aboutStep, naming a walkthrough's fieldId and a stepId in it, and the renderer then shows a button beside the question that opens the slide show at that step; a reference that names nothing shows no button. The validation core ignores aboutStep, and the sanitizer's list and the postMessage protocol do not change. The walkthrough sample gains a question for each of two steps, and tests in all three engines, a run of the suite in the Linux container and the documents go with it.",
       "releasable": false
+    },
+    {
+      "kind": "task-declaration",
+      "sessionNumber": 20,
+      "dateTime": "2026-12-25T10:50:06.647000-05:00",
+      "task": "Let a step of a walkthrough be a screen recording in place of an image. The schema gives a step exactly one of image and video; a video names its address, type, text description and poster image, and may have a sha256 and captions. The renderer shows the poster with a play mark and the description in the page, and plays the recording in the slide show in a native video element with controls, never by itself; Play stops at a video step, and leaving the step pauses the recording. An address that is not https: or relative, or a recording that fails to load, leaves the poster, the description and a message. Print has the poster, the description and the address. The walkthrough sample gains one short WebM step, and tests in all three engines, a run of the suite in the Linux container with Podman and the documents go with it. The sanitizer's list, the postMessage protocol and the validation core do not change, and nothing is released or tagged.",
+      "releasable": false
     }
   ]
 }

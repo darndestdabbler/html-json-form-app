@@ -57,6 +57,22 @@
                 "alt": "The Approval section with Approved chosen and the manager comment \"Within policy.\" Below it, a message says all required fields are complete, and Mark Feedback as Complete can now be clicked.",
                 "sha256": "053eb50a6cc887f224b27dc09e9516d455266f2344285d35092ffd986c299f92"
               }
+            },
+            {
+              "stepId": "watch-approval",
+              "title": "Watch the approval, from start to finish",
+              "video": {
+                "src": "samples/media/expense-5-finish.webm",
+                "contentType": "video/webm",
+                "description": "1. The Approval section is empty, and Mark Feedback as Complete cannot be clicked.\n2. The manager chooses Approved. The navigation stops counting a field left, and the button can be clicked.\n3. The manager types \"Within policy.\" under Manager Comments.\n4. The manager clicks Mark Feedback as Complete, and a message says \"Saved and marked submitted.\"",
+                "poster": {
+                  "src": "samples/media/expense-5-finish.png",
+                  "alt": "The Approval section before the manager answers: Approved, Denied and Needs Revision, none of them chosen, and an empty box for Manager Comments.",
+                  "sha256": "417c5ea558d6deb685f143344e60438f9d44294b23841cf6ac2911faf9b92dcb"
+                },
+                "sha256": "594004cf2234295a6194f4d3756b6919b14dfe978e9852fc58acdf621705ffcc"
+              },
+              "caption": "The recording lasts seven seconds and has no sound."
             }
           ]
         },

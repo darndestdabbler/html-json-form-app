@@ -56,7 +56,7 @@ logic and any external producer stay consistent.
 | `currency` | `number` or `null` | Numeric entry formatted by the renderer |
 | `label` | `fieldLabel` text | Static instructional/display text rendered from `fieldLabel` |
 | `html-block` | none — display-only | Renders sanitized AI-authored HTML between fields. Requires `questionHtml`; forbids `value`. Skipped by validation and the pre-fill issues panel. See AI-authored question presentation below |
-| `walkthrough` | none — display-only | Shows a workflow as numbered steps, each with a title, an image and an optional caption. Requires `steps`; forbids `value`. Skipped by validation and the pre-fill issues panel. See Workflow steps below |
+| `walkthrough` | none — display-only | Shows a workflow as numbered steps, each with a title, an image or a screen recording, and an optional caption. Requires `steps`; forbids `value`. Skipped by validation and the pre-fill issues panel. See Workflow steps below |
 
 ## Input purpose — `autocomplete`
 
@@ -92,6 +92,8 @@ the form:
 | --- | --- | --- |
 | `branding.colors` | 1.4.3 | A "Brand contrast" warning for each pair below 4.5:1. |
 | The `alt` of each `walkthrough` image | 1.1.1 | Schema validation: required and not empty. Whether it says what the image shows, no check can tell. |
+| The `description` of each `walkthrough` recording | 1.2.1, 1.2.3 | Schema validation: required and not empty. Whether it says what happens in the recording, no check can tell. |
+| Captions for a `walkthrough` recording with speech | 1.2.2 | No warning: the renderer cannot tell whether a recording has sound. |
 | An image in `questionHtml`, an `html-block` or `footer.html` | 1.1.1 | An "Authored content" warning for an image with no `alt`. |
 | A link in authored HTML | 2.4.4 | An "Authored content" warning for a link with no text. |
 | Headings in authored HTML | 1.3.1 | An "Authored content" warning for an `h4` with no `h3` before it. |
@@ -334,7 +336,7 @@ Future allowlist changes go through a new session set and re-run the mutation-XS
 
 ## Workflow steps — `walkthrough`
 
-A `walkthrough` shows a workflow as a series of images, so a person can say whether the flow is right: mockups before the work starts, or screenshots after it. Put the questions about it in the fields that follow.
+A `walkthrough` shows a workflow as a series of images or screen recordings, so a person can say whether the flow is right: mockups before the work starts, or screenshots after it. Put the questions about it in the fields that follow.
 
 ```json
 {
@@ -361,14 +363,16 @@ A `walkthrough` shows a workflow as a series of images, so a person can say whet
 | `steps` | yes | At least one step, in the order they are shown. The renderer numbers them. |
 | `stepId` | yes | Names the step: lower case letters, digits and hyphens, used once in the field. |
 | `title` | yes | Plain text beside the step number. |
+| `image` | one of the two | The step's image. A step has exactly one of `image` and `video`. |
+| `video` | one of the two | The step's screen recording; see [A step that is a recording](#a-step-that-is-a-recording--video). |
 | `image.src` | yes | Where the image is; see below. |
 | `image.alt` | yes | What the image shows. Never empty: a step's image is never decoration. |
 | `image.sha256` | no | SHA-256 of the image's bytes, as 64 lower case hexadecimal digits. The renderer does not check it. |
-| `caption` | no | Plain text under the image. |
+| `caption` | no | Plain text under the image or recording. |
 
 `visible` and `visibleWhen` work as on other fields. No other property is allowed at any level.
 
-**The three kinds of `src`.** The renderer loads nothing else.
+**The three kinds of image `src`.** The renderer loads nothing else.
 
 | `src` | Example | Use it when |
 | --- | --- | --- |
@@ -385,6 +389,43 @@ Where an `src` is of another kind, or its image fails to load, the step shows `a
 - **A repeated `stepId` passes a JSON Schema validator**, because JSON Schema has no keyword for that rule. Check it yourself when you write or accept a form; `tests/utils/schema-validator.js` shows how.
 
 The person can also look through the steps in a slide show, opened from any step's image or from **View as slide show**.
+
+### A step that is a recording — `video`
+
+Where movement matters, a step may have a `video` in place of its `image`:
+
+```json
+{
+  "stepId": "approve",
+  "title": "Approve a request",
+  "video": {
+    "src": "https://example.com/recordings/approve.webm",
+    "contentType": "video/webm",
+    "description": "1. The manager opens the first request.\n2. The manager clicks Approve, and the request leaves the list.",
+    "poster": {
+      "src": "https://example.com/recordings/approve.png",
+      "alt": "The first request, open, with an Approve and a Decline button."
+    },
+    "captions": { "src": "https://example.com/recordings/approve.vtt", "language": "en" }
+  }
+}
+```
+
+| Property | Required | Meaning |
+| --- | --- | --- |
+| `video.src` | yes | Where the recording is: an `https:` address, or one relative to the renderer's page. **Never `data:`**: a recording is not carried inside the form file. |
+| `video.contentType` | yes | `"video/mp4"` or `"video/webm"`. |
+| `video.description` | yes | What the recording shows, step by step, in plain text. Line breaks are kept. |
+| `video.poster` | yes | The image shown until the recording plays, and in print. It has the properties of `image`. |
+| `video.sha256` | no | SHA-256 of the recording's bytes, as for an image. The renderer does not check it. |
+| `video.captions` | no | Captions for what is said: `src`, the address of a WebVTT file (`https:` or relative), and `language`, a language tag such as `"en"` or `"pt-BR"`. Both are required. |
+
+- **The description is the recording's text alternative.** It is always shown under the recording, and is what a person has who cannot see or play it, or who reads a printed or offline copy. Write what happens and in what order, not only what the recording is about.
+- **The page shows the poster with a play mark**; the recording plays in the slide show, with the browser's own controls, and never starts by itself. The slide show's **Play** stops at it until the person moves on, and leaving the step pauses it.
+- **In print**, the step has its poster, its description and the recording's address.
+- **Where the `src` is of another kind, or the recording fails to load**, the step shows the poster, the description and a message.
+- **Captions on another site** than the renderer load only if the servers of both the captions and the recording allow the renderer's page to read them (CORS). Without that leave the browser refuses the recording as well, so open the form and play it before you send it.
+- **There is no player from another site.** A page on a video site is not a recording. Put its address in the caption, which shows it as plain text.
 
 ### Questions about one step — `aboutStep`
 
@@ -522,7 +563,7 @@ Sample `.form.json` files live under `renderer/samples/`:
 - `access-coded-sample.form.json` — a small form with an `accessCode` block; the visible intro section stays in the open while a gated `private-details` section requires the access code
 - `ai-question-html.form.json` — benign demonstration of `questionHtml` on typed fields and a standalone `html-block` between fields
 - `follow-up-review.form.json` — a second-round form: open and addressed `followUp`s (one in a tab that is not the first, one on a blank optional field), a `requiresHumanReview` value, and navigation whose counts and **Needs attention** filter show what is left
-- `walkthrough.form.json` — a `walkthrough` of four steps, with its images in `renderer/samples/media/` named by relative address, a question about the whole flow after them, and a question about each of two steps (`aboutStep`)
+- `walkthrough.form.json` — a `walkthrough` of four images and a screen recording, with its files in `renderer/samples/media/` named by relative address, a question about the whole flow after them, and a question about each of two steps (`aboutStep`)
 - `xss-regression.form.json` — deliberately malicious sample for regression testing; surfaces `<script>`, `onerror=`, `javascript:` URIs, and a mutation-XSS template-parsing payload that the sanitizer must strip
 
 Every sample is validated against this schema by `tests/schema.spec.js`, which runs under `npm test`. The spec reads the list of samples from `renderer/samples/`, so a new `*.form.json` file there is checked without editing the spec. It compiles the schema with Ajv in strict mode and leaves `format` unchecked (draft 2020-12 treats it as an annotation); the `pattern`s carry those checks.

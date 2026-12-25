@@ -9,6 +9,8 @@ const SAMPLE = require('../renderer/samples/walkthrough.form.json');
 
 const STEPS = SAMPLE.sections[0].fields[0].steps || [];
 const LAST = STEPS.length - 1;
+/** The one step that is a recording, which is the last. */
+const RECORDING = STEPS.findIndex((step) => step.video);
 const SAMPLE_URL = '/index.html?sample=samples/walkthrough.form.json';
 const PLAY_MS = 5000;
 
@@ -35,13 +37,16 @@ async function serveChanged(page, change) {
 }
 
 test.describe('slide show', () => {
-  test('opens from a step\'s image at that step, with its image and caption', async ({ page }) => {
+  test('opens from a step\'s image at that step, with its image or recording and caption', async ({ page }) => {
     await openSample(page);
-    for (const [index, { image, caption }] of STEPS.entries()) {
+    for (const [index, { image, video, caption }] of STEPS.entries()) {
       await imageButton(page, index).click();
       await expect(page.getByRole('dialog', { name: `Step ${index + 1} of ${STEPS.length}` })).toBeVisible();
       await expectStep(page, index);
-      await expect(slideShow(page).getByRole('img', { name: image.alt, exact: true })).toBeVisible();
+      if (video) await expect(slideShow(page).locator('video')).toBeVisible();
+      else await expect(slideShow(page).getByRole('img', { name: image.alt, exact: true })).toBeVisible();
+      if (video) await expect(page.locator('#slide-show-description')).toHaveText(video.description, { useInnerText: true });
+      else await expect(page.locator('#slide-show-description')).toBeHidden();
       if (caption) await expect(page.locator('#slide-show-caption')).toHaveText(caption);
       else await expect(page.locator('#slide-show-caption')).toBeHidden();
       await control(page, 'Close').click();
@@ -208,6 +213,136 @@ test.describe('slide show: Play', () => {
   });
 });
 
+test.describe('slide show: a recording', () => {
+  const player = (page) => slideShow(page).locator('video');
+  const isPaused = (video) => video.evaluate((/** @type {HTMLVideoElement} */ el) => el.paused);
+
+  /** Starts the recording. Each engine draws its own play button, out of a test's reach. */
+  const start = (video) => video.evaluate((/** @type {HTMLVideoElement} */ el) => { el.play().catch(() => {}); });
+
+  /** Puts the recording second, so that there are steps on both sides of it. */
+  const recordingSecond = (form) => {
+    const { steps } = form.sections[0].fields[0];
+    steps.splice(1, 0, ...steps.splice(RECORDING, 1));
+  };
+  const expectNumber = (page, number) => expect(page.locator('#slide-show-title')).toContainText(`Step ${number} of ${STEPS.length}`);
+
+  test('has the browser\'s controls, does not start by itself, plays, and is paused on leaving the step', async ({ page }) => {
+    await serveChanged(page, recordingSecond);
+    await openSample(page);
+    for (const leave of [
+      () => control(page, 'Next').click(),
+      () => control(page, 'Previous').click(),
+      () => page.keyboard.press('End'),
+      () => control(page, 'Close').click(),
+      () => page.keyboard.press('Escape'),
+    ]) {
+      await imageButton(page, 1).click();
+      await expectNumber(page, 2);
+      await expect(player(page)).toHaveAttribute('controls');
+      await expect(player(page)).toHaveAttribute('preload', 'metadata');
+      expect(await player(page).getAttribute('autoplay')).toBe(null);
+      const video = await player(page).elementHandle();
+      await page.waitForTimeout(300);
+      expect(await isPaused(video)).toBe(true);
+
+      await start(video);
+      await expect.poll(() => video?.evaluate((/** @type {any} */ el) => !el.paused && el.currentTime > 0)).toBe(true);
+      await leave();
+      await expect.poll(() => isPaused(video)).toBe(true);
+      if (await slideShow(page).isVisible()) await control(page, 'Close').click();
+    }
+  });
+
+  test('Play stops at it until the person moves on', async ({ page }) => {
+    await page.clock.install();
+    await serveChanged(page, recordingSecond);
+    await openSample(page);
+    await viewButton(page).click();
+    await control(page, 'Play').click();
+    await page.clock.runFor(PLAY_MS);
+    await expectNumber(page, 2);
+    await expect(control(page, 'Play')).toBeVisible();
+    expect(await isPaused(player(page))).toBe(true);
+    await page.clock.runFor(PLAY_MS * 2);
+    await expectNumber(page, 2);
+
+    // Play again moves on at once, and keeps playing.
+    await control(page, 'Play').click();
+    await expectNumber(page, 3);
+    await expect(control(page, 'Pause')).toBeVisible();
+    await page.clock.runFor(PLAY_MS);
+    await expectNumber(page, 4);
+  });
+
+  test('keeps the arrow, Home and End keys while it has focus', async ({ page }) => {
+    await serveChanged(page, recordingSecond);
+    await openSample(page);
+    await imageButton(page, 1).click();
+    for (const key of ['ArrowLeft', 'ArrowRight', 'Home', 'End']) {
+      await player(page).press(key);
+      await expectNumber(page, 2);
+    }
+    await control(page, 'Next').focus();
+    await page.keyboard.press('ArrowRight');
+    await expectNumber(page, 3);
+  });
+
+  test('that is refused or fails to load has its poster, its description and a message', async ({ page }) => {
+    const { video } = STEPS[RECORDING];
+    const requested = [];
+    page.on('request', (request) => requested.push(request.url()));
+    for (const [src, message] of [
+      ['data:video/webm;base64,GkXfow==', 'This recording was not loaded: its address is not one a form may use.'],
+      ['samples/media/no-such-recording.webm', 'This recording could not be loaded.'],
+    ]) {
+      await page.unrouteAll();
+      await serveChanged(page, (form) => { form.sections[0].fields[0].steps[RECORDING].video.src = src; });
+      await openSample(page);
+      await viewButton(page).click();
+      await page.keyboard.press('End');
+      await expect(slideShow(page)).toContainText(message);
+      await expect(slideShow(page).getByRole('img', { name: video?.poster.alt, exact: true })).toBeVisible();
+      await expect(page.locator('#slide-show-description')).toBeVisible();
+      await expect(player(page)).toHaveCount(0);
+    }
+    expect(requested.filter((url) => url.startsWith('data:video'))).toEqual([]);
+  });
+
+  test('has a captions track where the form names one, and none for a refused address', async ({ page }) => {
+    for (const [src, tracks, crossOrigin] of /** @type {const} */ ([
+      ['samples/media/captions.vtt', 1, null],
+      ['https://captions.example/captions.vtt', 1, 'anonymous'],
+      ['data:text/vtt,WEBVTT', 0, null],
+    ])) {
+      await page.unrouteAll();
+      await page.route('**/captions.vtt', (route) => route.fulfill({
+        contentType: 'text/vtt',
+        headers: { 'access-control-allow-origin': '*' },
+        body: 'WEBVTT\n\n00:00.000 --> 00:05.000\nApproved.\n',
+      }));
+      await serveChanged(page, (form) => { form.sections[0].fields[0].steps[RECORDING].video.captions = { src, language: 'en' }; });
+      await openSample(page);
+      await imageButton(page, RECORDING).click();
+      const track = player(page).locator('track[kind="captions"][srclang="en"]');
+      await expect(track, src).toHaveCount(tracks);
+      expect(await player(page).getAttribute('crossorigin'), src).toBe(crossOrigin);
+      // Playwright's WebKit on Windows decodes no recording, and a player with
+      // nothing decoded reads no captions.
+      const isDecoded = await player(page).evaluate((/** @type {HTMLVideoElement} */ el) => el.readyState > 0 || Promise.race([
+        new Promise((resolve) => { el.addEventListener('loadedmetadata', () => resolve(true)); }),
+        new Promise((resolve) => { setTimeout(() => resolve(false), 3000); }),
+      ]));
+      if (tracks && isDecoded) {
+        // As the player's captions menu does: WebKit leaves captions off until
+        // the person, or their system's settings, turns them on.
+        await track.evaluate((/** @type {HTMLTrackElement} */ el) => { el.track.mode = 'showing'; });
+        await expect.poll(() => track.evaluate((/** @type {HTMLTrackElement} */ el) => el.track.cues?.length), src).toBe(1);
+      }
+    }
+  });
+});
+
 test.describe('slide show: Full screen', () => {
   test('fills the screen and leaves it, and Close leaves it too', async ({ page }) => {
     await openSample(page);
@@ -313,14 +448,21 @@ test.describe('aboutStep', () => {
 });
 
 test.describe('open slide show: WCAG checks', () => {
-  for (const [name, viewport] of Object.entries({ desktop: { width: 1280, height: 800 }, narrow: { width: 320, height: 500 } })) {
+  const viewports = { desktop: { width: 1280, height: 800 }, narrow: { width: 320, height: 500 } };
+  const cases = Object.entries(viewports).flatMap(([name, viewport]) => [
+    { name, viewport, index: 1 },
+    { name: `${name}, a recording`, viewport, index: RECORDING },
+  ]);
+  for (const { name, viewport, index } of cases) {
     test(`contrast, focus indicator, reflow and text spacing — ${name}`, async ({ page }) => {
       await page.setViewportSize(viewport);
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await openSample(page);
-      await imageButton(page, 1).click();
+      await imageButton(page, index).click();
 
-      const results = await new AxeBuilder({ page }).include('#slide-show')
+      // video-caption asks a person whether a recording with no captions has
+      // speech in it. The sample's has no sound.
+      const results = await new AxeBuilder({ page }).include('#slide-show').disableRules(['video-caption'])
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze();
       expect(results.violations).toEqual([]);
       expect(results.incomplete).toEqual([]);

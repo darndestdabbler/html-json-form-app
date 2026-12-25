@@ -1228,13 +1228,77 @@
       },
       "additionalProperties": false
     },
+    "walkthroughVideo": {
+      "type": "object",
+      "description": "The screen recording of one walkthrough step. It is never inside the form file: src says where it is.",
+      "required": [
+        "src",
+        "contentType",
+        "description",
+        "poster"
+      ],
+      "properties": {
+        "src": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Where the recording is: an https: address, or a relative address, which is resolved against the renderer's page and not against the form file. The renderer loads nothing else, a data: address included; it shows the poster, the description and a message instead."
+        },
+        "contentType": {
+          "type": "string",
+          "enum": [
+            "video/mp4",
+            "video/webm"
+          ],
+          "description": "The type of the recording."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the recording shows, step by step, in plain text; line breaks are kept. It is always shown under the recording: it is the recording's text alternative, and what a printed or offline copy has in its place."
+        },
+        "poster": {
+          "$ref": "#/$defs/walkthroughImage",
+          "description": "The image shown in place of the recording until it plays, and in print."
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "SHA-256 of the recording's bytes, in lower case hexadecimal. The renderer does not check it; it is kept in what is saved and submitted, as a record of which recording the person was shown."
+        },
+        "captions": {
+          "type": "object",
+          "description": "Captions for what is said in the recording.",
+          "required": [
+            "src",
+            "language"
+          ],
+          "properties": {
+            "src": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Where the WebVTT file is: an https: or a relative address, as for the recording. Where it is on another site than the renderer, the servers of both the captions and the recording must allow the renderer's page to read them (CORS)."
+            },
+            "language": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$",
+              "description": "The language of the captions, as a language tag such as en or pt-BR."
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
     "walkthroughStep": {
       "type": "object",
-      "description": "One step of a walkthrough.",
+      "description": "One step of a walkthrough. It has exactly one of image and video.",
       "required": [
         "stepId",
-        "title",
-        "image"
+        "title"
+      ],
+      "oneOf": [
+        { "properties": { "image": true }, "required": ["image"] },
+        { "properties": { "video": true }, "required": ["video"] }
       ],
       "properties": {
         "stepId": {
@@ -1249,16 +1313,19 @@
         "image": {
           "$ref": "#/$defs/walkthroughImage"
         },
+        "video": {
+          "$ref": "#/$defs/walkthroughVideo"
+        },
         "caption": {
           "type": "string",
-          "description": "Plain text shown under the image."
+          "description": "Plain text shown under the image, or under the recording and its description."
         }
       },
       "additionalProperties": false
     },
     "walkthroughField": {
       "type": "object",
-      "description": "Display-only field that shows a workflow as a series of steps, each with a title, an image and an optional caption. Carries no value and is skipped by validation and the pre-fill issues panel. Everything in it is data: the renderer builds the elements and shows titles and captions as plain text.",
+      "description": "Display-only field that shows a workflow as a series of steps, each with a title, an image or a screen recording, and an optional caption. Carries no value and is skipped by validation and the pre-fill issues panel. Everything in it is data: the renderer builds the elements and shows titles, captions and descriptions as plain text.",
       "required": [
         "fieldId",
         "fieldLabel",

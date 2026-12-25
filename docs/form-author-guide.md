@@ -118,8 +118,8 @@ words themselves should carry the urgency.
 
 When you need someone to say whether a workflow is right, show it to them
 with a `walkthrough` field: mockups before the work starts, or screenshots
-once it is done. Each step has a title, an image and, if you want one, a
-caption. The renderer numbers the steps and prints all of them, and the
+once it is done. Each step has a title, an image or a screen recording and,
+if you want one, a caption. The renderer numbers the steps and prints all of them, and the
 person can look through them in a slide show. Ask your questions in the
 fields after it.
 
@@ -144,6 +144,32 @@ fields after it.
 
 If an image cannot be loaded, the person sees its `alt` and a message in
 its place.
+
+### When a step is a recording
+
+Use a screen recording where a picture cannot show the point: something
+that moves, or an order of clicks. Give the step a `video` in place of its
+`image`. The page shows a still picture, the `poster`, and the person plays
+the recording in the slide show.
+
+- **Host the recording.** It is an MP4 or WebM file at an `https:` address,
+  or at one relative to the renderer's page. It is never inside the form
+  file, so the person needs to be online to play it.
+- **Write the `description` for someone who will never see it play.** Say
+  what happens, in order: "1. The manager chooses Approved. 2. A message
+  says the report is saved." Someone who cannot see the recording, or who
+  has the form on paper or offline, answers from this text alone. It is
+  required, and it always shows under the recording.
+- **Keep it short, and leave the sound out if you can.** A recording with
+  speech needs `captions`, a WebVTT file and its language, for people who
+  cannot hear it. If the captions are on another site than the renderer,
+  both files need a server that allows other sites to read them (CORS).
+- **Avoid anything that flashes** more than three times in a second.
+- **A recording on a video site does not play in the form.** Write its
+  address in a caption instead.
+
+If a recording cannot be loaded, the person sees its poster, its
+description and a message.
 
 `renderer/samples/walkthrough.form.json` is a working example, and
 `schemas/README.md` lists every property.

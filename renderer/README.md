@@ -71,7 +71,12 @@ adds a pass in real Safari. Older browser releases are not supported.
   Next, or the Left, Right, Home and End keys; **Play**, which moves on every
   5 seconds and never starts by itself; **Full screen**; and Close, or
   Escape. A question with `aboutStep` has a button that opens it at that
-  step.
+  step. A step may be a screen recording in place of an image: the page shows
+  its poster and its description, and the slide show plays it with the
+  browser's own controls. It never starts by itself, **Play** stops at it
+  until the person moves on, and leaving the step pauses it. While the
+  recording has focus, the arrow, Home and End keys are its own. Print has
+  the poster, the description and the recording's address.
 - Validation: `required`, `minLength`/`maxLength`, `pattern`,
   `min`/`max`/`step`, `inputMask` for text and phone fields, and simple
   cross-field `customRule` expressions.

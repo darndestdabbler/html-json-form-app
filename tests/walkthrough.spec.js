@@ -60,14 +60,45 @@ test.describe('walkthrough field', () => {
     const items = list.getByRole('listitem');
     await expect(items).toHaveCount(SAMPLE_STEPS.length);
 
-    for (const [index, { title, image, caption }] of SAMPLE_STEPS.entries()) {
+    for (const [index, { title, image, video, caption }] of SAMPLE_STEPS.entries()) {
       const item = items.nth(index);
       await expect(item.locator('.walkthrough-title')).toHaveText(`Step ${index + 1} ${title}`);
-      const img = item.getByRole('img', { name: image.alt, exact: true });
+      const img = item.getByRole('img', { name: (image || video.poster).alt, exact: true });
       await expect(img).toBeVisible();
       await expect.poll(() => img.evaluate((/** @type {HTMLImageElement} */ el) => el.naturalWidth)).toBeGreaterThan(0);
       if (caption) await expect(item.locator('.walkthrough-caption')).toHaveText(caption);
       else await expect(item.locator('.walkthrough-caption')).toHaveCount(0);
+    }
+  });
+
+  test('a recording shows its poster with a play mark, its description and no player', async ({ page }) => {
+    await openForm(page, SAMPLE);
+    const index = SAMPLE_STEPS.findIndex(({ video }) => video);
+    const { description, poster } = SAMPLE_STEPS[index].video;
+    const item = page.locator('.walkthrough-step').nth(index);
+    await expect(item.getByRole('button', { name: `View step ${index + 1}, a recording, in the slide show: ${poster.alt}` })).toBeVisible();
+    await expect(item.locator('.walkthrough-play-mark')).toBeVisible();
+    await expect(item.locator('.walkthrough-description')).toBeVisible();
+    await expect(item.locator('.walkthrough-description')).toHaveText(description, { useInnerText: true });
+    await expect(page.locator('video')).toHaveCount(0);
+    await expect(page.locator('.walkthrough-play-mark')).toHaveCount(1);
+  });
+
+  test('a recording with a refused address shows its poster, description and a message, and no button', async ({ page }) => {
+    const refused = ['data:video/webm;base64,GkXfow==', 'http://refused.example/a.webm', '//refused.example/a.webm', 'javascript:alert(1)'];
+    await openForm(page, formWith(walkthrough(refused.map((src, index) => ({
+      stepId: `refused-${index}`,
+      title: 'Watch',
+      video: { src, contentType: 'video/webm', description: '<b>What</b> happens', poster: { src: PNG, alt: 'The poster' } },
+    })))));
+    const items = page.locator('.walkthrough-step');
+    await expect(items).toHaveCount(refused.length);
+    for (const [index, src] of refused.entries()) {
+      const item = items.nth(index);
+      await expect(item.getByRole('img', { name: 'The poster' }), src).toBeVisible();
+      await expect(item, src).toContainText('This recording was not loaded: its address is not one a form may use.');
+      await expect(item.locator('.walkthrough-description'), src).toHaveText('<b>What</b> happens');
+      await expect(item.locator('button, .walkthrough-address'), src).toHaveCount(0);
     }
   });
 
